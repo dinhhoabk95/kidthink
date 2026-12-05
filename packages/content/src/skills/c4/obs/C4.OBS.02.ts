@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_OBS_02_IDENTITY: SkillIdentity = {
   code: "C4.OBS.02",
+  taxonomy_key: "discovery.science.observe-compare-two-similar",
   strand_code: "C4.OBS",
   competency_code: "C4",
   name: "So hai vật cùng loại",

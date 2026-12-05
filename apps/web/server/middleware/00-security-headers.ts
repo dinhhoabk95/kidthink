@@ -1,5 +1,6 @@
 import { canonicalizeRequestPath } from "@mindkid/shared";
 import { defineEventHandler, getRequestURL, setHeader } from "h3";
+import { permissionsPolicyHeader } from "#server/utils/permissions-policy";
 
 /**
  * `nuxt-security` sở hữu CSP của **trang**: plugin `70-securityHeaders` chạy ở
@@ -24,11 +25,6 @@ export default defineEventHandler((event) => {
   setHeader(event, "X-Content-Type-Options", "nosniff");
   setHeader(event, "X-Frame-Options", "DENY");
   setHeader(event, "Referrer-Policy", "strict-origin-when-cross-origin");
-  setHeader(
-    event,
-    "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=()"
-  );
   if (!import.meta.dev) {
     setHeader(
       event,
@@ -40,6 +36,7 @@ export default defineEventHandler((event) => {
   const pathname = canonicalizeRequestPath(
     event.path || getRequestURL(event).pathname
   );
+  setHeader(event, "Permissions-Policy", permissionsPolicyHeader(pathname));
   if (isApiPath(pathname)) {
     setHeader(event, "Content-Security-Policy", JSON_RESPONSE_CSP);
   }

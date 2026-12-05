@@ -57,7 +57,7 @@ export const ChildAgeOutOfRangeError = defineError<{
   readonly birth_year?: number;
 }>({
   code: "CHILD_AGE_OUT_OF_RANGE",
-  message: "Độ tuổi của bé phải từ 3 đến 6 tuổi.",
+  message: "Độ tuổi của bé phải từ 2 đến 6 tuổi.",
   status: 422,
 });
 

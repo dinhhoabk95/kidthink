@@ -17,39 +17,52 @@ import {
 import { DB_AUTH_METHOD, DB_MANAGER_ROLE } from "./enum-values.js";
 import { deriveInstanceSecret } from "./hmac-secret.js";
 import {
+  handleManagerSignInBefore,
+  handleManagerTwoFactorAfter,
+  type ManagerAuthCallbacks,
+  type ManagerSignInBody,
+  resolveManagerIsRemembered,
+  shouldInvalidateManagerGetSession,
+} from "./manager-auth-helpers.js";
+import {
   MFA_LOCK_SECONDS,
   MFA_MAX_FAILURES,
   MfaAttemptGuard,
 } from "./mfa-lockout.js";
-import {
-  getDummyPasswordHash,
-  hashPassword,
-  verifyPassword,
-} from "./password.js";
+import { hashPassword, verifyPassword } from "./password.js";
 import {
   createRedisSecondaryStorage,
   type MinimalRedisClient,
 } from "./redis-secondary-storage.js";
 import {
   alignNewSessionCookies,
-  clearPending2faAccountByCookie,
   computeSessionReauthAt,
-  consumePending2faRemember,
   enforcePasskeyMutationBeforeHook,
+  extractClientIp,
+  revokeOtherInstanceSessions,
+  sanitizeAccountTokens,
+} from "./user-auth-helpers.js";
+import {
   enforceTotpStepUpForSensitiveMfaAction,
   handleTwoFactorVerifyBeforeHook,
   issueTwoFactorChallengeAndRevokeSession,
-  proveSignInPassword,
-  readCookieFromHeader,
   resolvePendingTwoFactorAccountId,
-  revokeOtherInstanceSessions,
-  setPending2faRemember,
-} from "./user-auth-helpers.js";
+} from "./user-auth-mfa-hooks.js";
+import {
+  clearPending2faAccountByCookie,
+  readCookieFromHeader,
+} from "./user-auth-pending-state.js";
 import {
   REAUTH_FRESH_AGE_SECONDS,
   REMEMBER_MAX_TTL_SECONDS,
   SESSION_DEFAULT_TTL_SECONDS,
 } from "./user-better-auth.js";
+
+export type {
+  ManagerAuditAction,
+  ManagerAuthCallbacks,
+  ManagerStatusSnapshot,
+} from "./manager-auth-helpers.js";
 
 export interface ManagerAuthSchemaTables {
   readonly managers: SQLiteTable;
@@ -58,59 +71,6 @@ export interface ManagerAuthSchemaTables {
   readonly managerVerifications: SQLiteTable;
   readonly managerTwoFactors: SQLiteTable;
   readonly managerPasskeys: SQLiteTable;
-}
-
-export interface ManagerStatusSnapshot {
-  readonly id: number;
-  readonly uuid?: string;
-  readonly isActive: boolean;
-  readonly role: string | number;
-  readonly sessionVersion?: number;
-  readonly mfaEnabled?: boolean;
-  /** Hash credential, chỉ để chứng minh mật khẩu trước khi lộ trạng thái ngừng hoạt động (BR-LGN-03). */
-  readonly passwordHash?: string | null;
-}
-
-export type ManagerAuditAction =
-  | "manager_login"
-  | "manager_login_failed"
-  | "manager_mfa_failed";
-
-export interface ManagerAuthCallbacks {
-  readonly getManagerStatusByEmail?: (
-    email: string
-  ) => Promise<ManagerStatusSnapshot | null>;
-  readonly getManagerStatusById?: (
-    managerId: number
-  ) => Promise<ManagerStatusSnapshot | null>;
-  readonly mirrorCredentialPassword?: (
-    managerId: number,
-    passwordHash: string
-  ) => Promise<void>;
-  readonly recordManagerAudit?: (input: {
-    readonly action: ManagerAuditAction;
-    readonly managerId: number | null;
-    readonly ipAddress: string;
-    readonly userAgent: string;
-    readonly metadata?: { readonly email?: string };
-  }) => Promise<void>;
-  readonly enforceRateLimit?: (input: {
-    readonly routeClass: string;
-    readonly ipAddress: string;
-    readonly identifier?: string;
-    /** IP đã được middleware đếm trong cùng request — chỉ đếm trục account. */
-    readonly skipIpCheck?: boolean;
-  }) => Promise<void>;
-  readonly verifySessionReauth?: (input: {
-    readonly managerId: number;
-    readonly sessionId: string;
-    readonly createdAt: Date;
-    readonly dbReauthAt: Date | null;
-  }) => Promise<void>;
-  readonly revokeOtherSessions?: (
-    managerId: number,
-    keepSessionToken: string
-  ) => Promise<void>;
 }
 
 export interface CreateMindKidManagerAuthDeps {
@@ -125,211 +85,8 @@ export interface CreateMindKidManagerAuthDeps {
   readonly callbacks?: ManagerAuthCallbacks;
 }
 
-interface ManagerSignInBody {
-  email?: string;
-  password?: string;
-  rememberMe?: boolean;
-  callbackURL?: string;
-}
-
-function extractIp(headers: Headers | undefined): string {
-  const realIp = headers?.get("x-real-ip")?.trim();
-  return realIp && realIp.length > 0 ? realIp : "127.0.0.1";
-}
-
 function extractUa(headers: Headers | undefined): string {
   return headers?.get("user-agent")?.trim() || "MindKid Admin Browser";
-}
-
-function hasDontRememberManagerCookie(headers: Headers | undefined): boolean {
-  return Boolean(
-    readCookieFromHeader(headers, "mindkid-manager.dont_remember") ||
-      readCookieFromHeader(headers, "__Secure-mindkid-manager.dont_remember")
-  );
-}
-
-function sanitizeManagerAccountTokens<T extends object>(
-  account: T
-): Promise<{ data: T }> {
-  const sanitized = {
-    ...account,
-    accessToken: null as string | undefined | null,
-    refreshToken: null as string | undefined | null,
-    idToken: null as string | undefined | null,
-    accessTokenExpiresAt: null as Date | undefined | null,
-    refreshTokenExpiresAt: null as Date | undefined | null,
-  };
-  return Promise.resolve({ data: sanitized as T });
-}
-
-async function resolveManagerIsRemembered(
-  pathStr: string,
-  userId: string,
-  body: { rememberMe?: boolean } | null,
-  headers: Headers | undefined,
-  redis: MinimalRedisClient
-): Promise<boolean> {
-  if (pathStr === "/sign-in/email") {
-    return body?.rememberMe === true;
-  }
-  if (!pathStr.startsWith("/two-factor/")) {
-    return false;
-  }
-  const stored = await consumePending2faRemember(redis, "manager", userId);
-  if (stored !== undefined) {
-    return stored;
-  }
-  if (typeof body?.rememberMe === "boolean") {
-    return body.rememberMe;
-  }
-  return !hasDontRememberManagerCookie(headers);
-}
-
-export async function handleManagerSignInBefore(
-  body: ManagerSignInBody,
-  ipAddress: string,
-  userAgent: string,
-  callbacks: ManagerAuthCallbacks | undefined,
-  redis: MinimalRedisClient
-) {
-  const email = (body.email ?? "").trim().toLowerCase();
-  await runBetterAuthCallback(async () => {
-    await callbacks?.enforceRateLimit?.({
-      routeClass: "auth:login",
-      ipAddress,
-      identifier: email ? `manager:${email}` : undefined,
-    });
-  });
-  const normalizedRemember = body.rememberMe === true;
-
-  if (email && callbacks?.getManagerStatusByEmail) {
-    const getByEmail = callbacks.getManagerStatusByEmail;
-    const snapshot = await runBetterAuthCallback(() => getByEmail(email));
-    if (!snapshot) {
-      await verifyPassword(body.password ?? "", getDummyPasswordHash());
-      await runBetterAuthCallback(async () => {
-        await callbacks.recordManagerAudit?.({
-          action: "manager_login_failed",
-          managerId: null,
-          ipAddress,
-          userAgent,
-          metadata: { email },
-        });
-      });
-      throw new APIError("UNAUTHORIZED", {
-        code: "INVALID_CREDENTIALS",
-        message: "Email hoặc mật khẩu không chính xác.",
-      });
-    }
-    if (!snapshot.isActive) {
-      const proven = await proveSignInPassword(
-        body.password ?? "",
-        snapshot.passwordHash
-      );
-      if (!proven) {
-        throw new APIError("UNAUTHORIZED", {
-          code: "INVALID_CREDENTIALS",
-          message: "Email hoặc mật khẩu không chính xác.",
-        });
-      }
-      throw new APIError("FORBIDDEN", {
-        code: "ACCOUNT_SUSPENDED",
-        message: "Tài khoản quản trị đang ngừng hoạt động.",
-      });
-    }
-    await setPending2faRemember(
-      redis,
-      "manager",
-      String(snapshot.id),
-      normalizedRemember
-    );
-  }
-
-  return {
-    context: {
-      body: {
-        ...body,
-        rememberMe: normalizedRemember,
-      },
-    },
-  };
-}
-
-async function shouldInvalidateManagerGetSession(
-  returned: {
-    user?: {
-      id?: string | number;
-      isActive?: boolean;
-      uuid?: string;
-      sessionVersion?: number | string;
-    };
-  } | null,
-  callbacks: ManagerAuthCallbacks | undefined
-): Promise<boolean> {
-  if (!returned || isAPIError(returned) || !returned.user) {
-    return false;
-  }
-  let activeFlag = returned.user.isActive !== false;
-  if (callbacks?.getManagerStatusById && returned.user.id !== undefined) {
-    const getById = callbacks.getManagerStatusById;
-    const mgrIdNum = Number(returned.user.id);
-    const live = await runBetterAuthCallback(() => getById(mgrIdNum));
-    if (live === null) {
-      return true;
-    }
-    if (returned.user.uuid && live.uuid && returned.user.uuid !== live.uuid) {
-      return true;
-    }
-    if (
-      returned.user.sessionVersion !== undefined &&
-      live.sessionVersion !== undefined &&
-      Number(returned.user.sessionVersion) !== Number(live.sessionVersion)
-    ) {
-      return true;
-    }
-    activeFlag = live.isActive;
-  }
-  return !activeFlag;
-}
-
-async function handleManagerTwoFactorAfter(
-  pendingMgrId: number | undefined,
-  newSessionUserId: string | number | undefined,
-  returnedIsError: boolean,
-  ipAddress: string,
-  userAgent: string,
-  mfaGuard: MfaAttemptGuard,
-  callbacks: ManagerAuthCallbacks | undefined
-): Promise<void> {
-  if (newSessionUserId !== undefined) {
-    const mgrId = Number(newSessionUserId);
-    await runBetterAuthCallback(() => mfaGuard.reset("manager", mgrId));
-    await runBetterAuthCallback(async () => {
-      await callbacks?.recordManagerAudit?.({
-        action: "manager_login",
-        managerId: mgrId,
-        ipAddress,
-        userAgent,
-      });
-    });
-    return;
-  }
-  if (!returnedIsError) {
-    return;
-  }
-  if (pendingMgrId !== undefined) {
-    await runBetterAuthCallback(() =>
-      mfaGuard.recordFailure("manager", pendingMgrId)
-    );
-  }
-  await runBetterAuthCallback(async () => {
-    await callbacks?.recordManagerAudit?.({
-      action: "manager_mfa_failed",
-      managerId: pendingMgrId ?? null,
-      ipAddress,
-      userAgent,
-    });
-  });
 }
 
 export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
@@ -466,7 +223,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
         {
           matcher: () => true,
           handler: createAuthMiddleware(async (ctx) => {
-            const ipAddress = extractIp(ctx.headers);
+            const ipAddress = extractClientIp(ctx.headers);
             const userAgent = extractUa(ctx.headers);
 
             if (ctx.path === "/get-session") {
@@ -652,7 +409,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        const ipAddress = extractIp(ctx.headers);
+        const ipAddress = extractClientIp(ctx.headers);
         const userAgent = extractUa(ctx.headers);
         const path = ctx.path ?? "";
 
@@ -747,7 +504,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
     databaseHooks: {
       account: {
         create: {
-          before: sanitizeManagerAccountTokens,
+          before: (account) => sanitizeAccountTokens(account),
           after: async (account) => {
             if (
               account.providerId === "credential" &&
@@ -763,7 +520,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
           },
         },
         update: {
-          before: sanitizeManagerAccountTokens,
+          before: (account) => sanitizeAccountTokens(account),
           after: async (account) => {
             if (
               account.providerId === "credential" &&

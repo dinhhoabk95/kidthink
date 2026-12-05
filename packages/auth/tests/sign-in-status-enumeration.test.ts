@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hashPassword, InMemoryRedisClient } from "#src/index";
-import { handleManagerSignInBefore } from "#src/manager-better-auth";
+import { handleManagerSignInBefore } from "#src/manager-auth-helpers";
 import { handleUserSignInBefore } from "#src/user-auth-helpers";
 
 const GOOD_PASSWORD = "MatKhauDung-12345";

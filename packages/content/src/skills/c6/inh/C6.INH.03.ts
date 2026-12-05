@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_INH_03_IDENTITY: SkillIdentity = {
   code: "C6.INH.03",
+  taxonomy_key: "cognition.executive-function.inhibition-follow-signal",
   strand_code: "C6.INH",
   competency_code: "C6",
   name: "Làm theo hiệu lệnh",

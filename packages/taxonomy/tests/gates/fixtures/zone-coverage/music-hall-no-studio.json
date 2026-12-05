@@ -1,0 +1,28 @@
+{
+  "note": "Fixture ca âm: music-hall chỉ có activity, thiếu studio tự do.",
+  "lessons": [
+    {
+      "key": "arts.music.sing-along.clap-song",
+      "title_vi": "Vỗ tay hát theo",
+      "kind": "activity",
+      "skill_keys": ["arts.music.sing-along"],
+      "age": { "min": 2, "max": 6 },
+      "channels": ["touch"],
+      "alternative_channels": [],
+      "sensory_friendly": false,
+      "players": { "min": 1, "max": 1 },
+      "suggested_minutes": 8,
+      "entitlement_key": null,
+      "approaches": ["playfulness"],
+      "tags": [],
+      "playfulness": {
+        "joyful": "Bé vỗ tay theo nhịp",
+        "meaningful": "Bài hát quen thuộc",
+        "actively-engaging": "Bé tự vỗ",
+        "iterative": "Hát lại nhiều lần",
+        "socially-interactive": "Hát cùng người lớn"
+      },
+      "primitive": { "id": "tap-select", "params": {} }
+    }
+  ]
+}

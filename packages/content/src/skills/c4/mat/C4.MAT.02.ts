@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_MAT_02_IDENTITY: SkillIdentity = {
   code: "C4.MAT.02",
+  taxonomy_key: "discovery.science.matter-hot-cold",
   strand_code: "C4.MAT",
   competency_code: "C4",
   name: "Nóng – lạnh",

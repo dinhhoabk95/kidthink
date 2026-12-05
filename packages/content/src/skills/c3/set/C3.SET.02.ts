@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_SET_02_IDENTITY: SkillIdentity = {
   code: "C3.SET.02",
+  taxonomy_key: "cognition.reasoning.set-odd-one-out",
   strand_code: "C3.SET",
   competency_code: "C3",
   name: "Vật lạ trong nhóm",

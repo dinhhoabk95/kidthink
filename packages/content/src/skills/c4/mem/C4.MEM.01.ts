@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_MEM_01_IDENTITY: SkillIdentity = {
   code: "C4.MEM.01",
+  taxonomy_key: "discovery.science.memory-flip-card-pairs",
   strand_code: "C4.MEM",
   competency_code: "C4",
   name: "Lật thẻ tìm cặp",

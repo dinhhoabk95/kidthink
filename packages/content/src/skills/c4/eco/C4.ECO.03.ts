@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_ECO_03_IDENTITY: SkillIdentity = {
   code: "C4.ECO.03",
+  taxonomy_key: "discovery.nature.eco-sort-trash",
   strand_code: "C4.ECO",
   competency_code: "C4",
   name: "Phân loại rác",

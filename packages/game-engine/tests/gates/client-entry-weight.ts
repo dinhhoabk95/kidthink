@@ -9,8 +9,9 @@ export interface StaticImportViolation {
 const STATIC_IMPORT_REGEX =
   /(?:^|\n)\s*(?:import|export)\s+(?:(?:(?:\*\s+as\s+\w+|[\w$,\s{}]+)\s+from\s+)|)['"]([^'"]+)['"]/g;
 
+/** Session/fixtures của template và mã primitive (nạp lười qua `primitives/loader`). */
 const FORBIDDEN_IMPORT_PATTERN =
-  /(?:templates\/GT-[^/]+\/(?:session|fixtures)|#src\/templates\/GT-[^/]+\/(?:session|fixtures))/;
+  /(?:templates\/GT-[^/]+\/(?:session|fixtures)|#src\/templates\/GT-[^/]+\/(?:session|fixtures)|primitives\/(?:select|place|grid-rule|sequence|timing|dial|pair|stroke|intro)\/)/;
 
 const JS_EXT_REGEX = /\.js$/;
 

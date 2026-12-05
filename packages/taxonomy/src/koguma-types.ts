@@ -74,6 +74,8 @@ export interface KogumaRawUnitInput {
   readonly age_band: KogumaAgeBand;
   readonly title_vi: string;
   readonly kuno_concept_ja: string;
+  /** Khóa slug skill chính (`domain.strand.skill`), cạnh mã legacy; nguồn legacy-map.json. */
+  readonly primary_skill_key: string;
   readonly primary_skill_code: string;
   readonly support_skill_codes: readonly string[];
   readonly recommended_templates: readonly string[];
@@ -114,6 +116,8 @@ export interface KogumaUnitDef {
   readonly age_band: KogumaAgeBand;
   readonly title_vi: string;
   readonly kuno_concept_ja: string;
+  /** Khóa slug skill chính (`domain.strand.skill`), cạnh mã legacy; nguồn legacy-map.json. */
+  readonly primary_skill_key: string;
   readonly primary_skill_code: string;
   readonly support_skill_codes: readonly string[];
   readonly recommended_templates: readonly string[];
@@ -406,6 +410,7 @@ export function hydrateKogumaUnit(raw: KogumaRawUnitInput): KogumaUnitDef {
     title_vi: raw.title_vi,
     kuno_concept_ja: raw.kuno_concept_ja,
     primary_skill_code: raw.primary_skill_code,
+    primary_skill_key: raw.primary_skill_key,
     support_skill_codes: raw.support_skill_codes,
     recommended_templates: raw.recommended_templates,
     moet_theme: raw.moet_theme,

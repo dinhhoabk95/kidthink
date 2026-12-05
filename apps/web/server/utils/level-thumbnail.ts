@@ -1,4 +1,5 @@
 import { CONTENT_THEMES } from "@mindkid/shared";
+import { stableHash } from "#server/utils/stable-hash";
 
 /**
  * Emoji hiển thị cho thẻ level trên bề mặt trẻ (chưa biết đọc nên hình là
@@ -12,16 +13,6 @@ export interface LevelEmojiSource {
   readonly code: string;
   readonly themeId?: string | null;
   readonly thumbnailEmoji?: string | null;
-}
-
-const HASH_MODULUS = 2_147_483_647;
-
-function stableHash(text: string): number {
-  let hash = 0;
-  for (const ch of text) {
-    hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) % HASH_MODULUS;
-  }
-  return hash;
 }
 
 export function resolveLevelThumbnailEmoji(level: LevelEmojiSource): string {

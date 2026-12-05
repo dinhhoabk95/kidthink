@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_MEM_03_IDENTITY: SkillIdentity = {
   code: "C4.MEM.03",
+  taxonomy_key: "discovery.science.memory-remember-color-sequence",
   strand_code: "C4.MEM",
   competency_code: "C4",
   name: "Nhớ chuỗi màu",

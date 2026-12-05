@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_OBS_01_IDENTITY: SkillIdentity = {
   code: "C4.OBS.01",
+  taxonomy_key: "discovery.science.observe-with-purpose",
   strand_code: "C4.OBS",
   competency_code: "C4",
   name: "Quan sát có mục đích",

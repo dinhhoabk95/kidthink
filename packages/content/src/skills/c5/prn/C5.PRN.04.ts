@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_PRN_04_IDENTITY: SkillIdentity = {
   code: "C5.PRN.04",
+  taxonomy_key: "language.pre-reading.print-word-spacing",
   strand_code: "C5.PRN",
   competency_code: "C5",
   name: "Khoảng cách giữa các từ",

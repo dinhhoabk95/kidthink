@@ -392,6 +392,13 @@
   import type { ManagerRole } from "~/composables/nav-config";
   import { useAdminAuth } from "~/composables/use-admin-auth";
   import { apiFetch } from "~/composables/use-api-client";
+  import { formatDate, formatVnd } from "~/utils/formatters";
+  import {
+    PACKAGE_NAME_MAP,
+    REJECT_REASON_OPTIONS,
+    type RejectReason,
+    statusBadgeClass,
+  } from "~/utils/payment-helpers";
 
   definePageMeta({ layout: "manager" });
   useHead({ title: "Đối chiếu & Duyệt đơn chuyển khoản" });
@@ -402,13 +409,6 @@
   const isSuperAdmin = computed(
     () => (user.value as { role?: ManagerRole } | null)?.role === "super_admin"
   );
-
-  type RejectReason =
-    | "amount_mismatch"
-    | "invalid_proof"
-    | "duplicate_txn_ref"
-    | "transfer_not_found"
-    | "other";
 
   interface OrderDetailPayload {
     order: {
@@ -446,46 +446,6 @@
     order?: { status: string; order_code?: string };
     entitlement?: { uuid: string; ends_at: string };
   }
-
-  const PACKAGE_NAME_MAP: Record<string, string> = {
-    "PKG-standard": "Gói Tiêu chuẩn",
-    "PKG-premium": "Gói Premium",
-    "PKG-addon_curriculum": "Add-on Lộ trình tùy chỉnh",
-    "PKG-addon_custom_game": "Add-on Trò chơi tùy chỉnh",
-    "PKG-addon_ai": "Add-on AI Assistant",
-    standard: "Gói Gia Đình",
-    teacher_pro: "Gói Giáo Viên",
-  };
-
-  const REJECT_REASON_OPTIONS: ReadonlyArray<{
-    value: RejectReason;
-    label: string;
-  }> = [
-    {
-      value: "amount_mismatch",
-      label: "Sai lệch số tiền chuyển khoản (amount_mismatch)",
-    },
-    {
-      value: "invalid_proof",
-      label: "Ảnh chứng từ không hợp lệ / không đọc được (invalid_proof)",
-    },
-    {
-      value: "duplicate_txn_ref",
-      label: "Mã giao dịch ngân hàng bị trùng lặp (duplicate_txn_ref)",
-    },
-    {
-      value: "transfer_not_found",
-      label: "Chưa nhận được giao dịch trên sao kê (transfer_not_found)",
-    },
-    { value: "other", label: "Lý do khác (other)" },
-  ];
-
-  const STATUS_BADGE_MAP: Record<string, string> = {
-    submitted: "bg-warning-100 text-warning-800",
-    under_review: "bg-brand-100 text-brand-800",
-    approved: "bg-success-100 text-success-800",
-    rejected: "bg-danger-100 text-danger-800",
-  };
 
   const detail = ref<OrderDetailPayload | null>(null);
   const loading = ref(true);
@@ -782,18 +742,6 @@
     } finally {
       submitting.value = false;
     }
-  }
-
-  function statusBadgeClass(status: string): string {
-    return STATUS_BADGE_MAP[status] || "bg-surface-100 text-surface-700";
-  }
-
-  function formatVnd(amount: number): string {
-    return `${amount.toLocaleString("vi-VN")} ₫`;
-  }
-
-  function formatDate(isoStr: string | null): string {
-    return isoStr ? new Date(isoStr).toLocaleString("vi-VN") : "—";
   }
 
   onMounted(initWorkspace);

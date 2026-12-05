@@ -165,6 +165,8 @@
           />
         </div>
       </div>
+
+      <LibraryFilterBar v-model="filterState" />
     </div>
 
     <!-- Loading State -->
@@ -404,6 +406,7 @@
       data-testid="create-collection-modal"
       role="dialog"
       v-if="isCreateCollectionModalOpen"
+      ref="createCollectionDialogRef"
     >
       <div
         class="bg-white dark:bg-surface-800 rounded-3xl p-6 max-w-md w-full shadow-xl space-y-4 border-2 border-surface-200 dark:border-surface-700"
@@ -483,6 +486,10 @@
   import { computed, ref, watch } from "vue";
   import { useRouter } from "vue-router";
   import { definePageMeta, useFetch } from "#imports";
+  import LibraryFilterBar, {
+    type LibraryFilterState,
+  } from "~/components/library-filter-bar.vue";
+  import { useFocusTrap } from "~/composables/play/use-focus-trap";
   import { useApi } from "~/composables/use-api";
 
   definePageMeta({ middleware: ["user-auth"] });
@@ -540,6 +547,11 @@
   const selectedCollectionId = ref<number | null>(null);
   const searchQuery = ref("");
   const debouncedQuery = ref("");
+  const filterState = ref<LibraryFilterState>({
+    domains: [],
+    profile: null,
+    excludeCamera: false,
+  });
 
   let searchTimeout: ReturnType<typeof setTimeout> | null = null;
   watch(searchQuery, (newVal) => {
@@ -552,6 +564,10 @@
   });
 
   const isCreateCollectionModalOpen = ref(false);
+  const createCollectionDialogRef = ref<HTMLElement | null>(null);
+  useFocusTrap(createCollectionDialogRef, isCreateCollectionModalOpen, {
+    onEscape: () => closeCreateCollectionModal(),
+  });
   const newCollectionName = ref("");
   const isCreatingCollection = ref(false);
   const collectionError = ref<string | null>(null);
@@ -570,6 +586,12 @@
       entity_type: selectedType.value || undefined,
       collection_id: selectedCollectionId.value || undefined,
       q: debouncedQuery.value || undefined,
+      domains:
+        filterState.value.domains.length > 0
+          ? filterState.value.domains.join(",")
+          : undefined,
+      age_profile: filterState.value.profile || undefined,
+      exclude_camera: filterState.value.excludeCamera ? "true" : undefined,
     })),
   });
 

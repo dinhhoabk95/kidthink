@@ -77,13 +77,15 @@ Spec này ép **chất lượng biên soạn bài học và trò chơi**, tuyệ
 
 Bảng trần giới hạn sư phạm theo band tuổi (Nguồn: Khung giáo dục mầm non Thông tư 51/2020/TT-BGDĐT & Thuyết phát triển nhận thức Piaget):
 
-| Chỉ số trần | Band `3-4` (Mầm) | Band `4-5` (Chồi) | Band `5-6` (Lá) | Nguồn căn cứ sư phạm |
-|---|:---:|:---:|:---:|---|
-| `difficulty_max` | **2** | **3** | **5** | Thang đo độ khó 1-5; lứa 3 tuổi chỉ thao tác nhận diện trực quan |
-| `estimated_minutes_max` | **12 phút** | **18 phút** | **25 phút** | Khoảng chú ý tập trung có chủ đích tối đa theo lứa tuổi |
-| `step_count_max` | **2 bước** | **3 bước** | **4 bước** | Khả năng duy trì mạch hoạt động trong một tiết học |
-| `concurrent_items_max` | **4 vật** | **6 vật** | **8 vật** | Dung lượng trí nhớ làm việc (working memory span) |
-| `criteria_max` | **1 tiêu chí** | **2 tiêu chí** | **3 tiêu chí** | Khả năng phân loại đa chiều (ví dụ: chỉ màu sắc vs màu + hình) |
+| Chỉ số trần | Band `toddler` (2-3 tuổi) | Band `3-4` (Mầm) | Band `4-5` (Chồi) | Band `5-6` (Lá) | Nguồn căn cứ sư phạm |
+|---|:---:|:---:|:---:|:---:|---|
+| `difficulty_max` | **1** | **2** | **3** | **5** | Thang đo độ khó 1-5; lứa 3 tuổi chỉ thao tác nhận diện trực quan |
+| `estimated_minutes_max` | **8 phút** | **12 phút** | **18 phút** | **25 phút** | Khoảng chú ý tập trung có chủ đích tối đa theo lứa tuổi |
+| `step_count_max` | **1 bước** | **2 bước** | **3 bước** | **4 bước** | Khả năng duy trì mạch hoạt động trong một tiết học |
+| `concurrent_items_max` | **3 vật** | **4 vật** | **6 vật** | **8 vật** | Dung lượng trí nhớ làm việc (working memory span) |
+| `criteria_max` | **1 tiêu chí** | **1 tiêu chí** | **2 tiêu chí** | **3 tiêu chí** | Khả năng phân loại đa chiều (ví dụ: chỉ màu sắc vs màu + hình) |
+
+Band `toddler` (2-3 tuổi) thêm theo change `pedagogy-taxonomy` (spec `age-profiles`): trần không lỏng hơn band `3-4` (chặt hơn ở độ khó, thời lượng, số bước, số vật thể); cổng chọn `toddler` khi level khai `age_min <= 2` và `age_max <= 3`. Ba band legacy giữ nguyên giá trị.
 
 ## 8. API contract
 

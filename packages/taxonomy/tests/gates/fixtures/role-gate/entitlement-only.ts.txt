@@ -1,0 +1,5 @@
+// Fixture ca dương: chỉ gate bằng khóa tính năng.
+export function show(has: (key: string) => boolean): boolean {
+  return has("classroom_tools");
+}
+export const label = "Góc lớp học";

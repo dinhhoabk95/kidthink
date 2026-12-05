@@ -1,8 +1,15 @@
 {
   "date": "2026-09-03",
-  "version": "1.0",
-  "description": "Trần giới hạn sư phạm biên soạn theo band tuổi mầm non (Task #159 / BR-PAR-01..07)",
+  "version": "1.1",
+  "description": "Trần giới hạn sư phạm biên soạn theo band tuổi mầm non (Task #159 / BR-PAR-01..07) Thêm band `toddler` (2-3 tuổi, change pedagogy-taxonomy): chặt hơn band 3-4 ở độ khó, thời lượng, số bước, tối đa 3 vật thể mỗi màn (spec age-profiles).",
   "bands": {
+    "toddler": {
+      "difficulty_max": 1,
+      "estimated_minutes_max": 8,
+      "step_count_max": 1,
+      "concurrent_items_max": 3,
+      "criteria_max": 1
+    },
     "3-4": {
       "difficulty_max": 2,
       "estimated_minutes_max": 12,

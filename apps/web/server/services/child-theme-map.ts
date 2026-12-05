@@ -10,12 +10,12 @@ import {
   type DbExecutor,
   PLAY_COMPLETION_STATUS,
 } from "@mindkid/db";
-import {
-  createRepositories,
-  type MindKidRepositories,
-} from "@mindkid/db/repositories";
+import type { MindKidRepositories } from "@mindkid/db/repositories";
 import { deriveAgeBand } from "@mindkid/shared";
-import { useOwnerRepositories } from "#server/utils/repositories";
+import {
+  resolveOwnerRepositories,
+  useOwnerRepositories,
+} from "#server/utils/repositories";
 
 const FALLBACK_LEVEL_EMOJI = "🎯";
 
@@ -98,21 +98,6 @@ const THEME_EMOJI_MAP: Record<string, string> = {
   "Sudoku tư duy hình ảnh sáng tạo": "🔢",
   "Hành trang vào lớp Một — Chinh phục đỉnh cao": "🎓",
 };
-
-function isRepositories(
-  target: DbExecutor | MindKidRepositories
-): target is MindKidRepositories {
-  return "curricula" in target;
-}
-
-function toRepositories(
-  target?: DbExecutor | MindKidRepositories
-): MindKidRepositories {
-  if (!target) {
-    return useOwnerRepositories();
-  }
-  return isRepositories(target) ? target : createRepositories(target);
-}
 
 export function resolveThemeEmoji(themeTitle: string): string {
   for (const [key, emoji] of Object.entries(THEME_EMOJI_MAP)) {
@@ -379,7 +364,7 @@ export async function getChildThemeMap(
 ): Promise<ChildThemeMapResponse> {
   const isLegacyCall = maybeInput !== undefined;
   const repos = isLegacyCall
-    ? toRepositories(first as DbExecutor | MindKidRepositories)
+    ? resolveOwnerRepositories(first as DbExecutor | MindKidRepositories)
     : useOwnerRepositories();
   const input = isLegacyCall ? maybeInput : (first as GetChildThemeMapInput);
 

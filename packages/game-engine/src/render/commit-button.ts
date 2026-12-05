@@ -7,29 +7,9 @@
  * (`CONTENT_TOP_PX` → `h - SAFE_MARGIN_PX`).
  */
 
-import type { AgeBand } from "#src/contracts/types";
-import { getTouchFloor, type LogicSpace } from "#src/layout/constants";
 import type { ZoneRect } from "#src/layout/stage-zones";
 import { designTokens } from "#src/systems/designTokens";
 import type { RenderSystem } from "#src/systems/render-system";
-
-/** Id entity của nút trong `getView()` — đường bàn phím và screen reader. */
-export const COMMIT_ENTITY_ID = "commit:done";
-
-/** Nhãn đọc được của nút — chỉ cho nút DOM trợ năng; canvas vẽ dấu ✓. */
-export const COMMIT_BUTTON_LABEL = "Xong";
-
-/**
- * Lề đáy của nút — hẹp hơn `SAFE_MARGIN_PX` (32) có chủ đích. Ở khung ngang
- * nhỏ nhất (960x540), đáy lưới `grid-2x4` hai hàng nằm ở 424 px; lề 32 sẽ đẩy
- * đỉnh nút lên 432 và chỉ chừa 8 px thở giữa vật và nút.
- */
-const BUTTON_BOTTOM_MARGIN_PX = 16;
-
-/** Bề ngang tối đa: nhãn ngắn, nút rộng quá thì át lưới vật. */
-const BUTTON_MAX_WIDTH_PX = 176;
-
-const BUTTON_SIDE_MARGIN_PX = 32;
 
 const BUTTON_CORNER_RADIUS_PX = 18;
 
@@ -38,32 +18,6 @@ const CHECK_ICON_RATIO = 0.5;
 
 /** Nút mờ khi chưa chọn vật nào (`N1`) — vẫn thấy, nhưng rõ là chưa bấm được. */
 const DISABLED_ALPHA = 0.45;
-
-export interface CommitButtonRect {
-  /** Tâm nút theo không gian logic. */
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
-
-/**
- * Hình chữ nhật nút Xong. Cao bằng đúng sàn chạm của band tuổi
- * (`BR-A11-04`, `BR-ENG-05`) — nút là đích chạm như mọi đích chạm khác.
- */
-export function commitButtonRect(
-  space: LogicSpace,
-  ageBand: AgeBand
-): CommitButtonRect {
-  const h = getTouchFloor(ageBand);
-  const w = Math.min(BUTTON_MAX_WIDTH_PX, space.w - 2 * BUTTON_SIDE_MARGIN_PX);
-  return {
-    x: space.w / 2,
-    y: space.h - BUTTON_BOTTOM_MARGIN_PX - h / 2,
-    w,
-    h,
-  };
-}
 
 /**
  * Icon của nút hành động (`BR-PSZ-05`): ✓ nộp (mặc định), ▶ chạy chương trình
@@ -209,7 +163,7 @@ const ICON_PAINTERS: Record<
 export function drawCommitButton(
   ctx: CanvasRenderingContext2D,
   rs: RenderSystem,
-  rect: CommitButtonRect | ZoneRect,
+  rect: ZoneRect,
   options: CommitButtonOptions
 ): void {
   const isTopLeft = options.origin === "top-left";

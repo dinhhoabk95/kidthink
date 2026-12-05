@@ -89,6 +89,12 @@ export interface GameTemplate<
   status: ContentStatus;
   version: number;
   input?: EngineInputConfig;
+  /**
+   * Cờ sandbox / free-play (`sandbox-free-play`): không điều kiện thắng, không
+   * điểm, không kết thúc cưỡng bức; chỉ phát sự kiện sử dụng ẩn danh. Thiếu =
+   * false. Chưa template legacy nào bật; phiên dựng bằng `SandboxSession` của kernel.
+   */
+  sandbox?: boolean;
 }
 
 export interface TemplateDefinition<
@@ -105,48 +111,15 @@ export function defineTemplate<
   return def;
 }
 
-export type FeedbackKind =
-  | "none"
-  | "amber_soft"
-  | "pop_celebrate"
-  | "level_celebrate";
-
-export type GameActionValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | object;
-
-export type TelemetryEventData = Record<string, GameActionValue>;
-
-/** A player interaction handed to `validateAction`. */
-export interface GameAction {
-  type: string;
-  data: GameActionValue;
-}
-
-/** Verdict of `validateAction` — pure, no side effects (BR-ENG-13). */
-export interface ActionResult {
-  valid: boolean;
-  feedback: FeedbackKind;
-}
-
-/** Action the session does not handle — no feedback owed. */
-export const ACTION_IGNORED: ActionResult = Object.freeze({
-  valid: false,
-  feedback: "none",
-});
-
-/** Correct answer — small pop at the touch point (BR-ENG-08). */
-export const ACTION_CORRECT: ActionResult = Object.freeze({
-  valid: true,
-  feedback: "pop_celebrate",
-});
-
-/** Wrong answer — amber nudge, never punitive, never silent (BR-ENG-07). */
-export const ACTION_RETRY: ActionResult = Object.freeze({
-  valid: false,
-  feedback: "amber_soft",
-});
+// Hợp đồng phiên sống ở `@mindkid/kernel` (thuần TS); giữ đường import cũ để
+// mọi template và test không phải đổi. Cùng một đối tượng frozen ở mọi nơi.
+export {
+  ACTION_CORRECT,
+  ACTION_IGNORED,
+  ACTION_RETRY,
+  type ActionResult,
+  type FeedbackKind,
+  type GameAction,
+  type GameActionValue,
+  type TelemetryEventData,
+} from "@mindkid/kernel";

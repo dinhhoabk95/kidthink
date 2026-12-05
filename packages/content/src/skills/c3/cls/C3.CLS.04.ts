@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_CLS_04_IDENTITY: SkillIdentity = {
   code: "C3.CLS.04",
+  taxonomy_key: "cognition.reasoning.classify-by-function",
   strand_code: "C3.CLS",
   competency_code: "C3",
   name: "Phân loại theo chức năng",

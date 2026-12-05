@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_ALG_01_IDENTITY: SkillIdentity = {
   code: "C3.ALG.01",
+  taxonomy_key: "cognition.problem-solving.algorithm-two-steps",
   strand_code: "C3.ALG",
   competency_code: "C3",
   name: "Làm theo hai bước",

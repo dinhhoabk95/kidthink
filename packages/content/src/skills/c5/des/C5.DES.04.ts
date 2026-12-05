@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_DES_04_IDENTITY: SkillIdentity = {
   code: "C5.DES.04",
+  taxonomy_key: "language.speaking.describe-explain-choice",
   strand_code: "C5.DES",
   competency_code: "C5",
   name: "Giải thích lý do chọn",

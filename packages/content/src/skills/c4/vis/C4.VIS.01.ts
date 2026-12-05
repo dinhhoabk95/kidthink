@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_VIS_01_IDENTITY: SkillIdentity = {
   code: "C4.VIS.01",
+  taxonomy_key: "discovery.science.visual-attention-spot-differences",
   strand_code: "C4.VIS",
   competency_code: "C4",
   name: "Tìm điểm khác giữa hai tranh",

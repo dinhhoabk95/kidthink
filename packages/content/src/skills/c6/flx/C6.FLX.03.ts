@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_FLX_03_IDENTITY: SkillIdentity = {
   code: "C6.FLX.03",
+  taxonomy_key: "cognition.executive-function.flexibility-switch-between-tasks",
   strand_code: "C6.FLX",
   competency_code: "C6",
   name: "Chuyển giữa hai nhiệm vụ",

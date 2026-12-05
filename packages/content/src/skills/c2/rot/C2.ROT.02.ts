@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_ROT_02_IDENTITY: SkillIdentity = {
   code: "C2.ROT.02",
+  taxonomy_key: "mathematics.shapes-space.rotate-rotate-back",
   strand_code: "C2.ROT",
   competency_code: "C2",
   name: "Xoay ngược hình lại",

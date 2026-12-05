@@ -57,8 +57,8 @@ từng spec nằm trong git và ở `docs/tasks/`, không chép lại ở đây.
 | [actors](00-foundation/actors.md) | P0 | Guest · User · Child · Manager, hai guard |  |
 | [child-data-compliance](00-foundation/child-data-compliance.md) | P0 | **Luật 91/2025 + Nghị định 13**, danh sách đóng field trẻ |  |
 | [access-ladder](00-foundation/access-ladder.md) | P0 | 4 bậc bao hàm, mặc-định-đóng | [#308](../tasks/308-foundation-gaps-plan.md) |
-| [entitlement-model](00-foundation/entitlement-model.md) | P0 | 16 entitlement key, quota |  |
-| [package-catalog](00-foundation/package-catalog.md) | P0 | 2 SKU MVP + 4 add-on Cấm chưa bán |  |
+| [entitlement-model](00-foundation/entitlement-model.md) | P0 | 20 entitlement key, quota |  |
+| [package-catalog](00-foundation/package-catalog.md) | P0 | 2 SKU MVP + add-on Cấm chưa bán (curriculum, custom game, AI, pack, educator) |  |
 | [payment-flow](00-foundation/payment-flow.md) | P2 | Máy trạng thái VietQR duyệt tay |  |
 | [error-codes](00-foundation/error-codes.md) | P0 | Registry mã lỗi |  |
 | [api-error-client](00-foundation/api-error-client.md) | P1 | Tầng xử lý lỗi API phía client, interceptor chuẩn hoá | [#308](../tasks/308-foundation-gaps-plan.md) |

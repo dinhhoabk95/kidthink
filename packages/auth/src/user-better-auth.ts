@@ -31,29 +31,33 @@ import {
 import {
   alignNewSessionCookies,
   assertActiveOrPendingUserStatus,
-  clearPending2faAccountByCookie,
   computeSessionReauthAt,
-  consumePendingConsentMeta,
   enforcePasskeyMutationBeforeHook,
-  enforceTotpStepUpForSensitiveMfaAction,
   enforceUserLinkOrUnlinkRules,
   extractClientIp,
   extractUserAgent,
-  handleOAuthSignInMfaAfter,
-  handleTwoFactorVerifyBeforeHook,
   handleUserSignInBefore,
   handleUserSignUpBefore,
-  issueTwoFactorChallengeAndRevokeSession,
-  readCookieFromHeader,
-  resolvePendingTwoFactorAccountId,
   resolveUserIsRemembered,
   revokeOtherInstanceSessions,
   type SignInBodyPayload,
   type SignUpBodyPayload,
   sanitizeAccountTokens,
-  setPendingConsentMeta,
   shouldInvalidateGetSessionUser,
 } from "./user-auth-helpers.js";
+import {
+  enforceTotpStepUpForSensitiveMfaAction,
+  handleOAuthSignInMfaAfter,
+  handleTwoFactorVerifyBeforeHook,
+  issueTwoFactorChallengeAndRevokeSession,
+  resolvePendingTwoFactorAccountId,
+} from "./user-auth-mfa-hooks.js";
+import {
+  clearPending2faAccountByCookie,
+  consumePendingConsentMeta,
+  readCookieFromHeader,
+  setPendingConsentMeta,
+} from "./user-auth-pending-state.js";
 import type {
   OAuthClientCredentials,
   UserAuthCallbacks,

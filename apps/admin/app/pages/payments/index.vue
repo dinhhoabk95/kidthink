@@ -526,6 +526,21 @@
   import ForbiddenState from "~/components/forbidden-state.vue";
   import { useAdminAuth } from "~/composables/use-admin-auth";
   import { apiFetch } from "~/composables/use-api-client";
+  import { formatDate, formatVnd } from "~/utils/formatters";
+  import {
+    getOrderCode,
+    getPackageLabel,
+    getWaitingHours,
+    hasProof,
+    type OrderQueueItem,
+    type OrderQueueResponse,
+    type OrderQueueStats,
+    STATUS_PARAM_MAP,
+    type StatusTabKey,
+    statusBadgeClass,
+    statusLabel,
+    STATUS_TABS as statusTabs,
+  } from "~/utils/payment-helpers";
 
   definePageMeta({
     layout: "manager",
@@ -540,113 +555,6 @@
   const isSuperAdmin = computed(() => {
     return user.value?.role === "super_admin";
   });
-
-  type OrderStatus =
-    | "draft"
-    | "pending"
-    | "pending_proof"
-    | "submitted"
-    | "under_review"
-    | "approved"
-    | "rejected"
-    | "expired"
-    | "cancelled";
-
-  interface OrderQueueItem {
-    uuid: string;
-    order_code?: string;
-    status: OrderStatus;
-    package_code: string;
-    package_name_vi?: string;
-    offer_code?: string;
-    amount_vnd: number;
-    bank_txn_ref: string | null;
-    transfer_note: string | null;
-    transferred_at?: string | null;
-    submitted_at: string | null;
-    created_at: string;
-    expires_at: string | null;
-    has_proof?: boolean;
-    has_proof_image?: boolean;
-    user: {
-      id?: number;
-      uuid?: string;
-      email: string;
-      display_name: string | null;
-      child_profiles_count?: number;
-    };
-    flags: {
-      duplicate_bank_txn_ref: boolean;
-      user_has_prior_rejected_order: boolean;
-    };
-  }
-
-  interface OrderQueueStats {
-    pending_count: number;
-    submitted_count: number;
-    under_review_count: number;
-    oldest_waiting_hours: number;
-  }
-
-  interface OrderQueueResponse {
-    items: OrderQueueItem[];
-    next_cursor: string | null;
-    stats: {
-      pending_count?: number;
-      submitted_count?: number;
-      under_review_count?: number;
-      oldest_waiting_hours: number;
-    };
-  }
-
-  type StatusTabKey =
-    | "pending_review"
-    | "approved"
-    | "rejected"
-    | "expired"
-    | "all";
-
-  const statusTabs: ReadonlyArray<{ key: StatusTabKey; label: string }> = [
-    { key: "pending_review", label: "Chờ duyệt & Đang đối chiếu" },
-    { key: "approved", label: "Đã duyệt" },
-    { key: "rejected", label: "Đã từ chối" },
-    { key: "expired", label: "Hết hạn" },
-    { key: "all", label: "Tất cả đơn" },
-  ];
-
-  const STATUS_PARAM_MAP: Record<StatusTabKey, string> = {
-    pending_review: "submitted,under_review",
-    approved: "approved",
-    rejected: "rejected",
-    expired: "expired",
-    all: "draft,pending,pending_proof,submitted,under_review,approved,rejected,expired,cancelled",
-  };
-
-  const STATUS_LABEL_MAP: Record<OrderStatus, string> = {
-    draft: "Bản nháp",
-    pending: "Chờ thanh toán",
-    pending_proof: "Chờ chứng từ",
-    submitted: "Chờ duyệt",
-    under_review: "Đang đối chiếu",
-    approved: "Đã duyệt",
-    rejected: "Từ chối",
-    expired: "Hết hạn",
-    cancelled: "Đã huỷ",
-  };
-
-  const STATUS_BADGE_MAP: Partial<Record<OrderStatus, string>> = {
-    submitted: "bg-warning-100 text-warning-800",
-    under_review: "bg-brand-100 text-brand-800",
-    approved: "bg-success-100 text-success-800",
-    rejected: "bg-danger-100 text-danger-800",
-  };
-
-  const PACKAGE_NAME_MAP: Record<string, string> = {
-    "PKG-standard": "Gói Tiêu chuẩn",
-    "PKG-premium": "Gói Premium",
-    standard: "Gói Gia Đình",
-    teacher_pro: "Gói Giáo Viên",
-  };
 
   const activeStatusTab = ref<StatusTabKey>("pending_review");
   const orders = ref<OrderQueueItem[]>([]);
@@ -684,32 +592,6 @@
 
   function resolveStatusParam(tab: StatusTabKey): string | undefined {
     return STATUS_PARAM_MAP[tab];
-  }
-
-  function getOrderCode(item: OrderQueueItem): string {
-    if (item.order_code) {
-      return item.order_code;
-    }
-    if (item.transfer_note) {
-      return item.transfer_note;
-    }
-    const clean = item.uuid
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .slice(0, 8)
-      .toUpperCase();
-    return `TM${clean}`;
-  }
-
-  function getPackageLabel(item: OrderQueueItem): string {
-    if (item.package_name_vi) {
-      return `${item.package_name_vi} (${item.package_code})`;
-    }
-    const name = PACKAGE_NAME_MAP[item.package_code];
-    return name ? `${name} (${item.package_code})` : item.package_code;
-  }
-
-  function hasProof(item: OrderQueueItem): boolean {
-    return Boolean(item.has_proof_image ?? item.has_proof);
   }
 
   function buildOrderQueryParams(): Record<string, string | number> {
@@ -885,40 +767,11 @@
     proofModal.url = "";
   }
 
-  function getWaitingHours(item: OrderQueueItem): number {
-    const refIso = item.submitted_at || item.created_at;
-    const ms = Date.now() - new Date(refIso).getTime();
-    return Math.max(0, Math.round((ms / 3_600_000) * 10) / 10);
-  }
-
   function isWaitingOver24h(item: OrderQueueItem): boolean {
     if (item.status !== "submitted" && item.status !== "under_review") {
       return false;
     }
     return getWaitingHours(item) > 24;
-  }
-
-  function statusLabel(status: OrderStatus): string {
-    return STATUS_LABEL_MAP[status] ?? status;
-  }
-
-  function statusBadgeClass(status: OrderStatus): string {
-    return STATUS_BADGE_MAP[status] ?? "bg-surface-100 text-surface-700";
-  }
-
-  function formatVnd(amount: number): string {
-    return `${amount.toLocaleString("vi-VN")} ₫`;
-  }
-
-  function formatDate(isoStr: string): string {
-    if (!isoStr) {
-      return "—";
-    }
-    try {
-      return new Date(isoStr).toLocaleString("vi-VN");
-    } catch {
-      return isoStr;
-    }
   }
 
   watch(isSuperAdmin, (allowed) => {

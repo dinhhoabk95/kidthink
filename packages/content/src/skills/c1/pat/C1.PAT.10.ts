@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_PAT_10_IDENTITY: SkillIdentity = {
   code: "C1.PAT.10",
+  taxonomy_key: "mathematics.patterns.pattern-color",
   strand_code: "C1.PAT",
   competency_code: "C1",
   name: "Quy luật màu sắc",

@@ -3,6 +3,7 @@ import { numeralItem } from "#src/inventories/index";
 
 export const C1_NCOMP_07_IDENTITY: SkillIdentity = {
   code: "C1.NCOMP.07",
+  taxonomy_key: "mathematics.operations.number-composition-split-eight",
   strand_code: "C1.NCOMP",
   competency_code: "C1",
   name: "Tách số 8",

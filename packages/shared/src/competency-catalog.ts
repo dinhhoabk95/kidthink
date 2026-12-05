@@ -19,6 +19,11 @@ import type { CompetencyTier } from "./taxonomy-types.js";
 
 export interface CompetencyCatalogEntry {
   readonly code: CompetencyCode;
+  /**
+   * Khóa domain mới (hoặc `cognition.executive-function` cho C6) theo legacy-map.json;
+   * C1 và C2 cùng về `mathematics`.
+   */
+  readonly taxonomy_key: string;
   /** Tên tiếng Việt — nguyên văn `docs/taxonomy/index.md`. */
   readonly name: string;
   /** Tên tiếng Anh — nguyên văn `docs/taxonomy/index.md`. */
@@ -42,6 +47,7 @@ export interface CompetencyCatalogEntry {
 export const COMPETENCY_CATALOG: readonly CompetencyCatalogEntry[] = [
   {
     code: "C1" as CompetencyCode,
+    taxonomy_key: "mathematics",
     name: "Tư duy toán học",
     description: "Mathematical Thinking",
     emoji: "🔢",
@@ -51,6 +57,7 @@ export const COMPETENCY_CATALOG: readonly CompetencyCatalogEntry[] = [
   },
   {
     code: "C2" as CompetencyCode,
+    taxonomy_key: "mathematics",
     name: "Tư duy không gian",
     description: "Spatial Thinking",
     emoji: "📐",
@@ -59,6 +66,7 @@ export const COMPETENCY_CATALOG: readonly CompetencyCatalogEntry[] = [
   },
   {
     code: "C3" as CompetencyCode,
+    taxonomy_key: "cognition",
     name: "Tư duy logic",
     description: "Logical Thinking",
     emoji: "🧩",
@@ -67,6 +75,7 @@ export const COMPETENCY_CATALOG: readonly CompetencyCatalogEntry[] = [
   },
   {
     code: "C4" as CompetencyCode,
+    taxonomy_key: "discovery",
     name: "Tư duy khám phá",
     description: "Discovery Thinking",
     emoji: "🔍",
@@ -76,6 +85,7 @@ export const COMPETENCY_CATALOG: readonly CompetencyCatalogEntry[] = [
   },
   {
     code: "C5" as CompetencyCode,
+    taxonomy_key: "language",
     name: "Tư duy ngôn ngữ",
     description: "Language Thinking",
     emoji: "💬",
@@ -84,6 +94,7 @@ export const COMPETENCY_CATALOG: readonly CompetencyCatalogEntry[] = [
   },
   {
     code: "C6" as CompetencyCode,
+    taxonomy_key: "cognition.executive-function",
     name: "Tư duy điều hành",
     description: "Executive Function",
     emoji: "🎯",

@@ -1,0 +1,6 @@
+// Fixture ca âm: gate theo tên gói và đọc catalog thay vì hỏi khóa tính năng.
+import { PACKAGE_CATALOG } from "@mindkid/shared";
+
+export function canUseCamera(user: { packageCode: string }): boolean {
+  return user.packageCode === "PKG-premium" || PACKAGE_CATALOG["PKG-standard"] !== undefined;
+}

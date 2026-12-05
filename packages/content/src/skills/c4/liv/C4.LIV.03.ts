@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_LIV_03_IDENTITY: SkillIdentity = {
   code: "C4.LIV.03",
+  taxonomy_key: "discovery.nature.living-living-or-still",
   strand_code: "C4.LIV",
   competency_code: "C4",
   name: "Sinh vật sống và đồ vật tĩnh",

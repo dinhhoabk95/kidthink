@@ -42,6 +42,11 @@ export interface SkillLearningObjective {
 
 export interface SkillIdentity {
   readonly code: string;
+  /**
+   * Khóa slug phân cấp `domain.strand.skill` (spec `taxonomy-domains`), cộng thêm cạnh mã
+   * legacy `code`. Bảng nguồn: `packages/taxonomy/src/domains/legacy-map.json`.
+   */
+  readonly taxonomy_key: string;
   readonly strand_code: string;
   readonly competency_code: string;
   readonly name: string;

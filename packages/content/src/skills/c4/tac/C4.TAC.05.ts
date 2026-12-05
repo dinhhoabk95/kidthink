@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_TAC_05_IDENTITY: SkillIdentity = {
   code: "C4.TAC.05",
+  taxonomy_key: "discovery.science.tactile-mystery-bag",
   strand_code: "C4.TAC",
   competency_code: "C4",
   name: "Đoán vật trong túi bí mật",

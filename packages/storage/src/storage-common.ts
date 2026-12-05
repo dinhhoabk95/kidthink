@@ -28,8 +28,6 @@ export function sanitizeRelativeStoragePath(rawPath: string): string {
   return trimmed;
 }
 
-export const assertSafeStorageKey = sanitizeRelativeStoragePath;
-
 /**
  * Key used to sign private asset URLs (BR-ENV-03).
  */

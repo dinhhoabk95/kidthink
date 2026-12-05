@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_CAU_04_IDENTITY: SkillIdentity = {
   code: "C4.CAU.04",
+  taxonomy_key: "discovery.science.cause-effect-infer-hidden-cause",
   strand_code: "C4.CAU",
   competency_code: "C4",
   name: "Suy nguyên nhân bị che",

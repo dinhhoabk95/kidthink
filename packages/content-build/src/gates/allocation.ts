@@ -472,14 +472,3 @@ export function formatEngineAllocationReport(
 
   return lines.join("\n");
 }
-
-export function reportEngineAllocation(): boolean {
-  try {
-    const result = runEngineAllocationGate();
-    console.log(formatEngineAllocationReport(result));
-    return result.valid;
-  } catch (err) {
-    console.error("Lỗi khi chạy check:engine-allocation:", err);
-    return false;
-  }
-}

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_SEN_04_IDENTITY: SkillIdentity = {
   code: "C4.SEN.04",
+  taxonomy_key: "discovery.science.sensory-pitch-timbre",
   strand_code: "C4.SEN",
   competency_code: "C4",
   name: "Phân biệt cao độ / âm sắc",

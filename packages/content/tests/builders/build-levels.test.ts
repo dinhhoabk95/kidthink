@@ -65,6 +65,7 @@ describe("buildLevelsForSkill (Task #208 / G4)", () => {
     const invalidSkill: SkillSeed = {
       identity: {
         code: "C1.TEST.01",
+        taxonomy_key: "mathematics.counting.test-fixture",
         strand_code: "C1.TEST",
         competency_code: "C1",
         name: "Kỹ năng thử nghiệm",

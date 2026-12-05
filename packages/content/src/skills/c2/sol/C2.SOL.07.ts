@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_SOL_07_IDENTITY: SkillIdentity = {
   code: "C2.SOL.07",
+  taxonomy_key: "mathematics.shapes-space.solid-faces-edges-vertices",
   strand_code: "C2.SOL",
   competency_code: "C2",
   name: "Mặt · cạnh · đỉnh của khối",

@@ -1,0 +1,6 @@
+// Fixture sạch: dùng cảm biến nhưng không có đường mạng nào.
+export async function gestureOnly(): Promise<boolean> {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  const tracks = stream.getTracks();
+  return tracks.length > 0;
+}

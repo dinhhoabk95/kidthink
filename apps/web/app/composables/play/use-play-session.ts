@@ -1,11 +1,9 @@
 import {
-  computeZonesForSession,
   createGameSessionSync,
   ENGINE_EVENT_WILDCARD,
   type EngineConfig,
   GameEngine,
   type NarrationTrigger,
-  preloadGameSession,
   type RenderSystem,
   type RoundConfig,
   RoundRunner,
@@ -27,7 +25,6 @@ import {
   buildPlayEngineConfig,
   handleIntroRoundNarration,
   type IntroSessionView,
-  isSameZoneRect,
   openingAudioSource,
   readIntroStepFlags,
 } from "~/composables/play/play-intro-narration";
@@ -39,13 +36,11 @@ import {
   skipCurrentRoundIfUnwon,
 } from "~/composables/play/play-round-token";
 import {
-  preloadSpritesForSession,
-  type SpriteScanValue,
-} from "~/composables/play/use-item-sprites";
-import {
-  preloadPlayAssets,
-  usePlayAudio,
-} from "~/composables/play/use-play-audio";
+  applyPlayRoundZones,
+  preloadPlaySessionBundle,
+  syncPlayRunnerStageZones,
+} from "~/composables/play/play-session-stage";
+import { usePlayAudio } from "~/composables/play/use-play-audio";
 import {
   type CelebrationTier,
   type SessionCompleteSticker,
@@ -567,36 +562,14 @@ export function usePlaySession(options: UsePlaySessionOptions) {
       };
       engine.load(engineConfig, factory);
       engine.start(canvasRef.value);
-      syncRunnerStageZones(roundRunner, engine, ageBand.value);
+      syncPlayRunnerStageZones(
+        roundRunner,
+        engine,
+        ageBand.value,
+        options.refreshStageZones
+      );
       syncView();
     }
-  }
-
-  function syncRunnerStageZones(
-    runner: RoundRunner | null,
-    targetEngine: GameEngine | null,
-    band: AgeBand
-  ): void {
-    const vp = targetEngine?.renderSystem.viewport;
-    if (!(vp?.logicSpace && runner)) {
-      return;
-    }
-    const zones = computeZonesForSession(
-      {
-        logicW: vp.logicSpace.w,
-        logicH: vp.logicSpace.h,
-        ageBand: band,
-        cssPerLogic: vp.scale,
-      },
-      runner.getCurrentSession()
-    );
-    runner.setLogicSpace(
-      vp.logicSpace,
-      zones.stage,
-      zones.tray ?? undefined,
-      vp.scale
-    );
-    options.refreshStageZones?.();
   }
 
   /**
@@ -605,25 +578,7 @@ export function usePlaySession(options: UsePlaySessionOptions) {
    * (`BR-PSZ-13`).
    */
   function applyRoundZones(): void {
-    const vp = engine?.renderSystem.viewport;
-    const zones = options.refreshStageZones?.();
-    if (!(zones && vp?.logicSpace && roundRunner)) {
-      return;
-    }
-    const stage = roundRunner.getStageRect();
-    const tray = roundRunner.getTrayRect() ?? null;
-    if (
-      isSameZoneRect(stage, zones.stage) &&
-      isSameZoneRect(tray, zones.tray)
-    ) {
-      return;
-    }
-    roundRunner.setLogicSpace(
-      vp.logicSpace,
-      zones.stage,
-      zones.tray ?? undefined,
-      vp.scale
-    );
+    applyPlayRoundZones(roundRunner, engine, options.refreshStageZones);
   }
 
   function initSessionTelemetryIfPresent(
@@ -673,24 +628,12 @@ export function usePlaySession(options: UsePlaySessionOptions) {
     // trước khi tắt màn hình chờ và bắt đầu Vòng 1.
     const gen = ++sessionStartGen;
     const allAssets = collectSessionAssets(payload);
-    const spriteSource: SpriteScanValue = [
-      payload.content_pack,
-      rounds.map((round) => round.content_pack),
-      allAssets.map((asset) => ({
-        kind: asset.kind,
-        url: asset.url,
-        ref: asset.ref,
-        glyph: asset.glyph,
-      })),
-    ];
-    await Promise.all([
-      preloadPlayAssets(allAssets),
-      preloadGameSession(payload.template_code),
-      preloadSpritesForSession(spriteSource, {
-        includeFlashcardCounters: payload.template_code === "GT-000",
-        highRes: payload.template_code === "GT-000",
-      }),
-    ]);
+    await preloadPlaySessionBundle({
+      templateCode: payload.template_code,
+      contentPack: payload.content_pack,
+      roundContentPacks: rounds.map((round) => round.content_pack),
+      assets: allAssets,
+    });
 
     if (gen !== sessionStartGen || !canvasRef.value) {
       return;

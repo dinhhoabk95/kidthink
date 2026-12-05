@@ -26,6 +26,7 @@ import {
 import { alpha } from "./color-utils.js";
 import { drawPlaceholderBox } from "./numeracy-primitives.js";
 import { drawAssetInSlot, drawTextInSlot } from "./shared-render.js";
+import { drawAudioSpeakerIcon } from "./shared-render-shapes.js";
 import {
   detectSlotVisualComparisonCue,
   drawSlotVisualComparisonCue,
@@ -79,36 +80,6 @@ function drawSelectedAura(
   ctx.fillStyle = grad;
   traceCircle(ctx, box.cx, box.cy, box.auraR);
   ctx.fill();
-  ctx.restore();
-}
-
-function drawAudioSpeakerIcon(ctx: CanvasRenderingContext2D, s: Slot): void {
-  const r = Math.max(10, Math.min(s.w, s.h) * 0.36);
-  const w = Math.max(6, r * 0.55);
-  const h = Math.max(8, r * 0.72);
-  const lx = s.x - r * 0.48;
-  ctx.save();
-  ctx.fillStyle = designTokens.colors.brand[500];
-  ctx.strokeStyle = designTokens.colors.brand[700];
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(lx, s.y - h * 0.28);
-  ctx.lineTo(lx + w * 0.45, s.y - h * 0.28);
-  ctx.lineTo(lx + w, s.y - h * 0.58);
-  ctx.lineTo(lx + w, s.y + h * 0.58);
-  ctx.lineTo(lx + w * 0.45, s.y + h * 0.28);
-  ctx.lineTo(lx, s.y + h * 0.28);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.strokeStyle = designTokens.colors.cta[500];
-  ctx.lineWidth = 2.2;
-  for (const ratio of [0.34, 0.58]) {
-    ctx.beginPath();
-    ctx.arc(lx + w * 0.82, s.y, Math.max(4, r * ratio), -0.9, 0.9);
-    ctx.stroke();
-  }
   ctx.restore();
 }
 

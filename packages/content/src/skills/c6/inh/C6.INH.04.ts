@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_INH_04_IDENTITY: SkillIdentity = {
   code: "C6.INH.04",
+  taxonomy_key: "cognition.executive-function.inhibition-go-or-stop",
   strand_code: "C6.INH",
   competency_code: "C6",
   name: "Đi tiếp hay dừng lại",

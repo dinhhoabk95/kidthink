@@ -1,9 +1,15 @@
-import type {
-  ActionResult,
-  AgeBand,
-  GameAction,
-  TelemetryEventData,
-} from "./contracts/types.js";
+import {
+  type ActionResult,
+  type Clock,
+  type GameAction,
+  type KernelSession,
+  runActionPipeline,
+  type SessionTelemetry,
+  type TelemetryEvent,
+  type TelemetryEventData,
+} from "@mindkid/kernel";
+import { systemClock } from "./clock.js";
+import type { AgeBand } from "./contracts/types.js";
 import {
   type EngineView,
   type Gesture,
@@ -26,6 +32,17 @@ import {
 import type { RenderSystem } from "./systems/render-system";
 import type { SFXType } from "./systems/sfx-engine.js";
 
+// Hằng phán quyết và kiểu telemetry sống ở `@mindkid/kernel`; re-export để
+// template/test giữ nguyên đường import.
+// biome-ignore lint/performance/noBarrelFile: shim re-export hằng kernel cho template cũ
+export {
+  ACTION_CORRECT,
+  ACTION_IGNORED,
+  ACTION_QUIET_OK,
+  ACTION_RETRY,
+  type SessionTelemetry,
+  type TelemetryEvent,
+} from "@mindkid/kernel";
 export type {
   ActionResult,
   FeedbackKind,
@@ -39,64 +56,18 @@ export type {
   HintTarget,
 } from "./systems/hint-ladder.js";
 
-/** Action the session does not handle — no feedback owed. */
-export const ACTION_IGNORED: ActionResult = Object.freeze({
-  valid: false,
-  feedback: "none",
-});
-
-/** Correct answer — small pop at the touch point (BR-ENG-08). */
-export const ACTION_CORRECT: ActionResult = Object.freeze({
-  valid: true,
-  feedback: "pop_celebrate",
-});
-
 /**
- * Hành động hợp lệ nhưng không phải câu trả lời (nghe mẫu, một bước sắp xếp
- * trước khi nộp): không pop, không ghi `answer_correct` (`BR-EIC-10`).
+ * Session legacy = hợp đồng rút gọn của kernel (`KernelSession<Gesture>`) cộng
+ * phần dính Canvas/âm thanh/mascot của engine cũ.
  */
-export const ACTION_QUIET_OK: ActionResult = Object.freeze({
-  valid: true,
-  feedback: "none",
-});
-
-/** Wrong answer — amber nudge, never punitive, never silent (BR-ENG-07). */
-export const ACTION_RETRY: ActionResult = Object.freeze({
-  valid: false,
-  feedback: "amber_soft",
-});
-
-export interface TelemetryEvent {
-  event_name: string;
-  timestamp_ms: number;
-  data?: TelemetryEventData;
-}
-
-export interface SessionTelemetry {
-  events: TelemetryEvent[];
-  start_time_ms: number;
-  end_time_ms?: number;
-}
-
-export interface GameSession {
-  /** Vòng nhiều lượt độc lập — `BR-SCO-09`. Thiếu thì coi là sai. */
-  isTrialBased?(): boolean;
-  setupEntities(): void;
-  validateAction(a: GameAction): ActionResult;
-  checkWinCondition(): boolean;
+export interface GameSession extends KernelSession<Gesture> {
   /** Called every frame by `GameEngine.loop()` only when a canvas is attached. */
   render?(
     ctx: CanvasRenderingContext2D,
     rs: RenderSystem,
     timeMs: number
   ): void;
-  // biome-ignore lint/suspicious/noConfusingVoidType: void needed for compatibility with void-returning sessions
-  update?(deltaMs: number): ActionResult | void | null;
-  getTelemetry(): SessionTelemetry;
-  completeSession(): void;
-  destroy(): void;
   getView?(): EngineView;
-  dispatch?(gesture: Gesture): ActionResult | undefined;
   onBeat?(beat: SystemBeat): void;
   /**
    * Cổng cử chỉ của riêng session — `false` khi session đang đọc một câu hỏi
@@ -104,6 +75,8 @@ export interface GameSession {
    * engine dừng đồng hồ trợ giúp như với `GameEngine.acceptingInput`.
    */
   isAcceptingInput?(): boolean;
+  /** Ngưỡng tin cậy tối thiểu của input ngữ nghĩa (0..1); thiếu = nhận hết. */
+  minInputConfidence?(): number;
   /**
    * Engine báo trạng thái cổng cử chỉ mỗi khung (trước `update`) để session
    * không hiện thứ chạm sẽ bị nuốt — GT-026 ẩn kích thích khi cổng đóng
@@ -123,9 +96,25 @@ export interface GameSession {
 /** Trần hàng đợi cue — lượt chạm dồn dập không xếp hàng vô hạn (`BR-FBK-14`). */
 export const MAX_QUEUED_SFX_CUES = 8;
 
+/**
+ * Đồng hồ ghi đè theo từng session. Cố ý KHÔNG là trường của session: test chụp
+ * `Object.entries(session)` bằng `structuredClone`, mà hàm không clone được.
+ */
+const sessionClocks = new WeakMap<object, Clock>();
+
 export abstract class BaseGameSession implements GameSession {
+  /** Đồng hồ inject; mặc định đồng hồ hệ thống của engine. */
+  protected get timeSource(): Clock {
+    return sessionClocks.get(this) ?? systemClock;
+  }
+
+  /** Cấp đồng hồ giả để phát lại tất định (chỉ ảnh hưởng mốc ghi sau lời gọi này). */
+  setTimeSource(clock: Clock): void {
+    sessionClocks.set(this, clock);
+  }
+
   protected events: TelemetryEvent[] = [];
-  protected startTimeMs: number = Date.now();
+  protected startTimeMs: number = this.timeSource.nowMs();
   protected endTimeMs?: number;
   protected isCompleted = false;
 
@@ -148,7 +137,7 @@ export abstract class BaseGameSession implements GameSession {
   recordEvent(eventName: string, data?: TelemetryEventData): void {
     this.events.push({
       event_name: eventName,
-      timestamp_ms: Date.now(),
+      timestamp_ms: this.timeSource.nowMs(),
       data,
     });
   }
@@ -166,7 +155,7 @@ export abstract class BaseGameSession implements GameSession {
       return;
     }
     this.isCompleted = true;
-    this.endTimeMs = Date.now();
+    this.endTimeMs = this.timeSource.nowMs();
     // Nhiều engine tự ghi `game_completed` kèm điểm trước khi `winSession` — không ghi đôi.
     if (!this.events.some((e) => e.event_name === "game_completed")) {
       this.recordEvent("game_completed");
@@ -632,18 +621,7 @@ export abstract class TemplateGameSession<
    *    trigger amber vibrations, failure shakes, or state rollbacks on incorrect inputs).
    */
   dispatch(gesture: Gesture): ActionResult | undefined {
-    if (this.checkWinCondition() || this.isWon) {
-      return ACTION_IGNORED;
-    }
-
-    const action = this.toAction?.(gesture);
-    if (!action) {
-      return ACTION_IGNORED;
-    }
-
-    const verdict = this.validateAction(action);
-    this.commit?.(action);
-    return verdict;
+    return runActionPipeline(this, gesture, this.isWon);
   }
 }
 

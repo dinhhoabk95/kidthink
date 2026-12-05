@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_SEQ_02_IDENTITY: SkillIdentity = {
   code: "C3.SEQ.02",
+  taxonomy_key: "cognition.reasoning.sequence-number",
   strand_code: "C3.SEQ",
   competency_code: "C3",
   name: "Chuỗi số",

@@ -9,6 +9,7 @@ import { NotFoundError } from "@mindkid/errors/common";
 import { cleanEventPayload } from "#src/events/sanitize";
 import {
   type IngestEventItem,
+  isGuestTelemetryEvent,
   validateBatchPayload,
   validateSequenceNumbers,
   validateTelemetryEventRecord,
@@ -72,6 +73,11 @@ export async function insertIngestedEventsBatch(
       continue;
     }
     seenBatchSeqs.add(ev.seq);
+
+    if (isGuestTelemetryEvent(ev)) {
+      skipped++;
+      continue;
+    }
 
     const occurredAtMs = normalizeOccurredAtMs(
       ev.occurred_at_ms,

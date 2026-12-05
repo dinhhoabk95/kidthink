@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_SUB_05_IDENTITY: SkillIdentity = {
   code: "C1.SUB.05",
+  taxonomy_key: "mathematics.operations.subtract-find-remainder",
   strand_code: "C1.SUB",
   competency_code: "C1",
   name: "Tìm số còn lại",

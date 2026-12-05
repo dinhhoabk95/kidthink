@@ -1,3 +1,6 @@
+import type { AgeProfile } from "./age-bands.js";
+import { AGE_PROFILE_DEFAULTS } from "./age-profile-defaults.js";
+
 /**
  * Healthy Play Limits — Package caps and play budget calculations.
  * Implements BR-HPL-01..08 & spec HEALTHY-PLAY-LIMITS.
@@ -98,4 +101,92 @@ export function computeRemainingPlaySeconds(
     safeRecordedSeconds + safeStatsInProgress + safeArgInProgress;
 
   return Math.max(0, totalBudgetSeconds - totalUsedSeconds);
+}
+
+// ─── Giới hạn do phụ huynh đặt, độc lập gói (change `commerce-entitlements`) ───
+
+export interface EffectiveDailyCapInput {
+  /** Giới hạn phụ huynh đặt cho bé (phút/ngày). */
+  readonly parentCapMinutes: number;
+  /** Trần kỹ thuật theo gói (`BR-ENT-14`): chỉ chặn đặt cao hơn, không phải quyền lợi bán. */
+  readonly packageCeilingMinutes: number;
+}
+
+/**
+ * Giới hạn có hiệu lực (`BR-HPL-09`): giới hạn phụ huynh thắng quota gói. Quota gói không
+ * bao giờ nâng giới hạn lên; chỉ khi phụ huynh đặt cao hơn trần kỹ thuật thì cắt về trần.
+ */
+export function resolveEffectiveDailyCap(
+  input: EffectiveDailyCapInput
+): number {
+  return Math.max(
+    0,
+    Math.min(input.parentCapMinutes, input.packageCeilingMinutes)
+  );
+}
+
+export type DailyLimitStatus = "ok" | "near-limit" | "reached";
+
+/** Còn từng này giây thì nhắc nhẹ. Là cấu hình, không phải quy định y tế. */
+export const NEAR_LIMIT_SECONDS = 300;
+
+export interface DailyLimitState {
+  readonly status: DailyLimitStatus;
+  /** Luôn `true`: hoạt động đang chạy được kết thúc (`BR-HPL-02`). */
+  readonly finish_current_activity: true;
+  /** Luôn `false`: không cưỡng chế giữa hoạt động (`BR-HPL-10`). */
+  readonly hard_cut: false;
+  /** Màn nghỉ gợi ý hoạt động ngoài màn hình, chỉ khi đã hết giới hạn. */
+  readonly rest_screen: { readonly suggest: "offscreen" } | null;
+}
+
+/** Trạng thái giới hạn ngày từ số giây còn lại: nhắc nhẹ khi gần chạm, màn nghỉ khi hết. */
+export function evaluateDailyLimit(
+  remainingSeconds: number,
+  nearLimitSeconds: number = NEAR_LIMIT_SECONDS
+): DailyLimitState {
+  let status: DailyLimitStatus = "ok";
+  if (remainingSeconds <= 0) {
+    status = "reached";
+  } else if (remainingSeconds <= nearLimitSeconds) {
+    status = "near-limit";
+  }
+  return {
+    status,
+    finish_current_activity: true,
+    hard_cut: false,
+    rest_screen: status === "reached" ? { suggest: "offscreen" } : null,
+  };
+}
+
+/** Chu kỳ nhắc nghỉ mắt và vận động (phút): dùng thời lượng phiên của hồ sơ tuổi (`BR-HPL-11`). */
+export function breakCycleMinutes(profile: AgeProfile): number {
+  return AGE_PROFILE_DEFAULTS[profile].sessionMinutes;
+}
+
+export interface BreakReminderInput {
+  readonly profile: AgeProfile;
+  readonly continuousPlayMinutes: number;
+  /** Phụ huynh tắt được nhắc nghỉ. */
+  readonly remindersEnabled: boolean;
+}
+
+export interface BreakReminder {
+  readonly due: boolean;
+  readonly suggestion: "short-movement" | null;
+  /** Luôn `false`: nhắc nghỉ là gợi ý, không chặn phiên. */
+  readonly blocks_session: false;
+}
+
+export function evaluateBreakReminder(
+  input: BreakReminderInput
+): BreakReminder {
+  const due =
+    input.remindersEnabled &&
+    input.continuousPlayMinutes >= breakCycleMinutes(input.profile);
+  return {
+    due,
+    suggestion: due ? "short-movement" : null,
+    blocks_session: false,
+  };
 }

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_SAF_01_IDENTITY: SkillIdentity = {
   code: "C4.SAF.01",
+  taxonomy_key: "social-emotional.safety-boundaries.safety-vehicle-by-road",
   strand_code: "C4.SAF",
   competency_code: "C4",
   name: "Phương tiện theo đường đi",

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_INI_03_IDENTITY: SkillIdentity = {
   code: "C6.INI.03",
+  taxonomy_key: "cognition.executive-function.initiative-notice-need-for-help",
   strand_code: "C6.INI",
   competency_code: "C6",
   name: "Nhận ra khi cần giúp",

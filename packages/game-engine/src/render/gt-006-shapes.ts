@@ -28,6 +28,7 @@ import {
   drawSlotVisualComparisonCue,
   drawTextInSlot,
 } from "./shared-render.js";
+import { drawAudioSpeakerIcon } from "./shared-render-shapes.js";
 import { applyCanvasFont } from "./type-scale.js";
 
 type C2D = CanvasRenderingContext2D;
@@ -66,32 +67,6 @@ function drawSelectedAura(c2d: C2D, b: GT006CardBox): void {
     setCachedGradient(c2d, gen, kind, b.slotIndex, g);
   }
   fillDot(c2d, b.cx, b.cy, b.auraR, g);
-}
-function drawAudioSpeakerIcon(c2d: C2D, s: Slot): void {
-  const r = Math.max(10, Math.min(s.w, s.h) * 0.36);
-  const w = Math.max(6, r * 0.55);
-  const h = Math.max(8, r * 0.72);
-  const lx = s.x - r * 0.48;
-  c2d.fillStyle = c.brand[500];
-  c2d.strokeStyle = c.brand[700];
-  c2d.lineWidth = 2;
-  c2d.beginPath();
-  c2d.moveTo(lx, s.y - h * 0.28);
-  c2d.lineTo(lx + w * 0.45, s.y - h * 0.28);
-  c2d.lineTo(lx + w, s.y - h * 0.58);
-  c2d.lineTo(lx + w, s.y + h * 0.58);
-  c2d.lineTo(lx + w * 0.45, s.y + h * 0.28);
-  c2d.lineTo(lx, s.y + h * 0.28);
-  c2d.closePath();
-  c2d.fill();
-  c2d.stroke();
-  c2d.strokeStyle = c.cta[500];
-  c2d.lineWidth = 2.2;
-  for (const k of [0.34, 0.58]) {
-    c2d.beginPath();
-    c2d.arc(lx + w * 0.82, s.y, Math.max(4, r * k), -0.9, 0.9);
-    c2d.stroke();
-  }
 }
 function drawCardAsset(c2d: C2D, s: Slot, a: A, id: string, l?: string): void {
   if (a.kind === "audio") {

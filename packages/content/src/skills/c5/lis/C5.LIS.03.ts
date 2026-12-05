@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_LIS_03_IDENTITY: SkillIdentity = {
   code: "C5.LIS.03",
+  taxonomy_key: "language.listening.listen-multi-step-in-order",
   strand_code: "C5.LIS",
   competency_code: "C5",
   name: "Nghe theo trình tự nhiều bước",

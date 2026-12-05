@@ -5,14 +5,7 @@
   // theo thư mục của file cha, nên chúng không thể dùng chung.
   "extends": "@mindkid/config/tsconfig.base.json",
   "compilerOptions": {
-    "baseUrl": ".",
-    // @mindkid/game-engine là dependency workspace nhưng chưa có build output;
-    // trỏ thẳng vào nguồn để tsc đọc được kiểu thật.
-    "paths": {
-      "@mindkid/game-engine/tokens": [
-        "../game-engine/src/systems/designTokens.ts"
-      ]
-    }
+    "baseUrl": "."
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.ts"],
   "exclude": [

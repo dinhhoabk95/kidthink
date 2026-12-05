@@ -31,7 +31,6 @@ const COMMERCIAL_TEST_KEYWORDS = [
   "mensa",
 ];
 
-const MONTESSORI_BATCH_REGEX = /^SEED-MONT-(?:[ABLM])(\d{2})$/;
 const REGEX_MONTESSORI_CODE = /-0[1-9]\d{2}$/;
 
 /**
@@ -100,48 +99,6 @@ export function checkMontessoriItemRules(
       issues.push({
         code: "MONTESSORI_COMMERCIAL_TEST_BLOCKED",
         message: `Nội dung chứa từ khóa cấm/test thương mại/tuyên bố trí tuệ: '${keyword}'.`,
-      });
-    }
-  }
-
-  return issues;
-}
-
-/**
- * Kiểm tra tính nhất quán của một batch Montessori (BR-MGL-07, BR-MLS-09)
- */
-export function checkMontessoriBatchRules(
-  seeds: AnyContentSeed[],
-  batchCode: string
-): GateIssue[] {
-  const issues: GateIssue[] = [];
-
-  if (!batchCode.startsWith("SEED-MONT-")) {
-    return issues;
-  }
-
-  const match = MONTESSORI_BATCH_REGEX.exec(batchCode);
-  if (!match) {
-    issues.push({
-      code: "MONTESSORI_BATCH_CODE_FORMAT_INVALID",
-      message: `Mã batch Montessori '${batchCode}' không đúng định dạng 'SEED-MONT-<Lô><Workbook 2 chữ số>' (ví dụ: SEED-MONT-A01).`,
-    });
-    return issues;
-  }
-
-  const wbNum = match[1]; // e.g. "01"
-  if (!wbNum) {
-    return issues;
-  }
-  // Kiểm tra mọi seed trong batch phải cùng 1 workbook (dựa vào code hoặc workbook metadata)
-  for (const seed of seeds) {
-    const wbTag = seed.header.what_tags?.find(
-      (t: string) => t.startsWith("wb") || t.startsWith("wb-")
-    );
-    if (wbTag && !wbTag.includes(wbNum)) {
-      issues.push({
-        code: "MONTESSORI_BATCH_WORKBOOK_MIXED",
-        message: `Batch '${batchCode}' cho Workbook ${wbNum} nhưng chứa item thuộc tag '${wbTag}'. Một batch chỉ chứa 1 workbook.`,
       });
     }
   }

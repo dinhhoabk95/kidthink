@@ -12,6 +12,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Tưởng tượng xoay hình phẳng 90° và 180°",
     kuno_concept_ja: "回転図形（90度・180度）",
     primary_skill_code: "C2.ROT.01",
+    primary_skill_key: "mathematics.shapes-space.rotate-rotate-angle",
     support_skill_codes: ["C2.ROT.02"],
     recommended_templates: ["GT-000", "GT-011", "GT-017", "GT-019"],
     moet_theme: "hien_tuong_tu_nhien",
@@ -28,6 +29,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Xoay nhiều bước & Nhận ra hình bất biến sau phép xoay",
     kuno_concept_ja: "重ね図形・回転後の同図形発見",
     primary_skill_code: "C2.ROT.04",
+    primary_skill_key: "mathematics.shapes-space.rotate-recognize-rotated",
     support_skill_codes: ["C2.ROT.03"],
     recommended_templates: ["GT-019", "GT-011"],
     moet_theme: "nghe_nghiep",
@@ -44,6 +46,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Ảnh gương phản chiếu & Hoàn thiện nửa hoa văn đối xứng",
     kuno_concept_ja: "鏡映像・線対称の完成",
     primary_skill_code: "C2.MIR.02",
+    primary_skill_key: "mathematics.shapes-space.symmetry-mirror-image",
     support_skill_codes: ["C2.MIR.03"],
     recommended_templates: ["GT-021", "GT-019", "GT-033"],
     moet_theme: "thuc_vat",
@@ -61,6 +64,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
       "Nghe thực hiện chuỗi 3 chỉ dẫn & Từ vựng vị trí, nhạc cụ, cảm xúc",
     kuno_concept_ja: "複数条件の聞き取り・抽象語彙",
     primary_skill_code: "C5.LIS.03",
+    primary_skill_key: "language.listening.listen-multi-step-in-order",
     support_skill_codes: [
       "C5.VOC.14",
       "C5.VOC.15",
@@ -83,6 +87,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Xếp tranh kể chuyện 4 bước, Đoán kết thúc & Nhân quả truyện kể",
     kuno_concept_ja: "お話の順序・結末予測と因果",
     primary_skill_code: "C5.STO.02",
+    primary_skill_key: "language.storytelling.story-order-pictures",
     support_skill_codes: ["C5.STO.03", "C5.STO.04", "C3.SEQ.04"],
     recommended_templates: ["GT-006", "GT-004", "GT-012", "GT-033"],
     moet_theme: "que_huong",
@@ -99,6 +104,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: 'Hỏi – đáp "Khi nào?", "Tại sao?" & Trình bày ý kiến có lý do',
     kuno_concept_ja: "疑問詞「いつ・なぜ」・理由の言語化",
     primary_skill_code: "C5.QUE.05",
+    primary_skill_key: "language.speaking.question-answer-why",
     support_skill_codes: [
       "C5.QUE.04",
       "C5.DES.04",
@@ -125,6 +131,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
       'Trật tự từ, Từ nối logic ("và, rồi, nhưng, vì") & Dấu câu cơ bản',
     kuno_concept_ja: "文の組み立て・接続詞の論理",
     primary_skill_code: "C5.GRM.03",
+    primary_skill_key: "language.speaking.grammar-connectors",
     support_skill_codes: [
       "C5.GRM.02",
       "C5.GRM.04",
@@ -147,6 +154,8 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Nhận thức âm đầu & Tách – ghép âm đầu với vần tiếng Việt",
     kuno_concept_ja: "音韻認識（ベトナム語頭音と韻の分解）",
     primary_skill_code: "C5.PHO.05",
+    primary_skill_key:
+      "language.phonological-awareness.phoneme-find-same-onset",
     support_skill_codes: [
       "C5.PHO.04",
       "C5.PHO.06",
@@ -171,6 +180,8 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Tìm tiếng cùng vần, Hệ thống vần & Sáu thanh điệu tiếng Việt",
     kuno_concept_ja: "韻の仲間集め・6声調と声調記号",
     primary_skill_code: "C5.RHY.02",
+    primary_skill_key:
+      "language.phonological-awareness.rhyme-find-same-rime-in-group",
     support_skill_codes: [
       "C5.RHY.04",
       "C5.RHY.05",
@@ -207,6 +218,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Nhận đủ 29 chữ cái Việt, Nối từ với hình & Tô nét tiền tiểu học",
     kuno_concept_ja: "29文字の認識・語と絵の対応・運筆完成",
     primary_skill_code: "C5.WRT.05",
+    primary_skill_key: "language.pre-writing.write-trace-dotted-strokes",
     support_skill_codes: [
       "C5.LET.03",
       "C5.LET.04",
@@ -245,6 +257,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Phân loại đa tiêu chí & Tập hợp hai vòng giao nhau (Vừa… vừa…)",
     kuno_concept_ja: "二次元分類・集合の交わり（ベン図）",
     primary_skill_code: "C3.SET.05",
+    primary_skill_key: "cognition.reasoning.set-both-attributes",
     support_skill_codes: ["C3.CLS.06", "C3.SET.03", "C3.SET.04", "C3.SET.06"],
     recommended_templates: ["GT-004", "GT-015", "GT-027", "GT-033"],
     moet_theme: "dong_vat",
@@ -261,6 +274,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Quy luật AABB, Chuỗi tăng – giảm & Phát hiện mắt xích đặt sai",
     kuno_concept_ja: "発展パターン・系列の誤り発見",
     primary_skill_code: "C3.RULE.03",
+    primary_skill_key: "cognition.reasoning.rule-find-rule-breaker",
     support_skill_codes: ["C1.PAT.05", "C1.PAT.06", "C1.PAT.07", "C1.PAT.08"],
     recommended_templates: ["GT-033", "GT-035", "GT-036", "GT-006"],
     moet_theme: "nghe_nghiep",
@@ -277,6 +291,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Tư duy loại suy quan hệ tương ứng A : B = C : ?",
     kuno_concept_ja: "関係推理（類推）",
     primary_skill_code: "C3.ANA.02",
+    primary_skill_key: "cognition.reasoning.analogy-pair-related",
     support_skill_codes: ["C3.ANA.03"],
     recommended_templates: ["GT-010", "GT-003", "GT-005"],
     moet_theme: "nghe_nghiep",
@@ -293,6 +308,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: "Ma trận quy luật hai chiều 2×2, 3×3 & Lưới hình không lặp",
     kuno_concept_ja: "マトリクス構成・魔法の箱（ミニ数独）",
     primary_skill_code: "C3.MTX.01",
+    primary_skill_key: "cognition.reasoning.matrix-find-missing-cell",
     support_skill_codes: ["C3.MTX.02", "C3.MTX.03"],
     recommended_templates: ["GT-011", "GT-015", "GT-008"],
     moet_theme: "hien_tuong_tu_nhien",
@@ -309,6 +325,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
     title_vi: 'Suy luận loại trừ theo manh mối & Điều kiện "Nếu… thì…"',
     kuno_concept_ja: "条件推理・消去法",
     primary_skill_code: "C3.DED.01",
+    primary_skill_key: "cognition.reasoning.deduce-eliminate",
     support_skill_codes: ["C3.DED.02", "C3.DED.03", "C3.INF.02", "C3.INF.03"],
     recommended_templates: ["GT-009", "GT-022", "GT-006"],
     moet_theme: "dong_vat",
@@ -326,6 +343,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
       "Quan sát hình che khuất, Chuỗi nhân quả 2 bước & Thí nghiệm đối chứng",
     kuno_concept_ja: "重ね図形・理科的実験と因果推論",
     primary_skill_code: "C4.CAU.03",
+    primary_skill_key: "discovery.science.cause-effect-choose-correct-cause",
     support_skill_codes: [
       "C4.VIS.04",
       "C4.CAU.04",
@@ -357,6 +375,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
       "Vòng đời sinh vật, Ba thể của nước, Danh thắng Việt & Bảo vệ môi trường",
     kuno_concept_ja: "自然の循環・郷土文化・環境と安全",
     primary_skill_code: "C4.LIV.07",
+    primary_skill_key: "discovery.nature.living-life-cycles",
     support_skill_codes: [
       "C4.LIV.06",
       "C4.MAT.05",
@@ -392,6 +411,7 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
       "Ghi nhớ chuỗi âm thanh/nhịp gõ & Lập chuỗi lệnh đường đi tới đích",
     kuno_concept_ja: "音とリズムの記憶・手順計画（アルゴリズム）",
     primary_skill_code: "C3.ALG.02",
+    primary_skill_key: "cognition.problem-solving.algorithm-multi-steps",
     support_skill_codes: [
       "C3.ALG.03",
       "C3.ALG.04",
@@ -416,6 +436,8 @@ const RAW_LA_UNITS_B: readonly KogumaRawUnitInput[] = [
       "Đổi luật linh hoạt giữa vòng, Phản xạ dừng đúng lúc & Tự kiểm lỗi",
     kuno_concept_ja: "ルール転換・Go/No-Go・計画と自己点検",
     primary_skill_code: "C6.FLX.01",
+    primary_skill_key:
+      "cognition.executive-function.flexibility-switch-rule-mid-round",
     support_skill_codes: [
       "C6.FLX.02",
       "C6.FLX.03",

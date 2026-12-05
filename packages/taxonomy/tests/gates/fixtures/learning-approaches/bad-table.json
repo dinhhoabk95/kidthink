@@ -1,0 +1,14 @@
+{
+  "note": "Fixture ca âm cổng learning-approaches: strand có tag ngoài danh sách, strand quá ba tag, strand rỗng, và một skill thuộc strand không có dòng.",
+  "table": {
+    "physical.gross-motor": ["speed"],
+    "arts.music": ["playfulness", "creativity", "curiosity", "initiative"],
+    "language.speaking": []
+  },
+  "skill_keys": [
+    "physical.gross-motor.jump-with-both-feet",
+    "arts.music.sing-along",
+    "language.speaking.vocab-family",
+    "discovery.nature.living-animal-habitat"
+  ]
+}

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_ALP_08_IDENTITY: SkillIdentity = {
   code: "C5.ALP.08",
+  taxonomy_key: "language.pre-reading.alphabet-digraphs-with-g",
   strand_code: "C5.ALP",
   competency_code: "C5",
   name: "Chữ ghép: ngh · gh · gi · qu",

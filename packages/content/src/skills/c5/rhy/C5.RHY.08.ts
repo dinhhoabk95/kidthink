@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_RHY_08_IDENTITY: SkillIdentity = {
   code: "C5.RHY.08",
+  taxonomy_key: "language.phonological-awareness.rhyme-invent-rhyming-word",
   strand_code: "C5.RHY",
   competency_code: "C5",
   name: "Tự nghĩ tiếng cùng vần",

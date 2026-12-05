@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_RIM_06_IDENTITY: SkillIdentity = {
   code: "C5.RIM.06",
+  taxonomy_key: "language.pre-reading.rime-diphthong",
   strand_code: "C5.RIM",
   competency_code: "C5",
   name: "Vần nguyên âm đôi: ia iê ua uô ưa ươ",

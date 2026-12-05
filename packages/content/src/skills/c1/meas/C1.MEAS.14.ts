@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_MEAS_14_IDENTITY: SkillIdentity = {
   code: "C1.MEAS.14",
+  taxonomy_key: "mathematics.measurement.measure-simple-coins",
   strand_code: "C1.MEAS",
   competency_code: "C1",
   name: "Tiền xu đơn giản",

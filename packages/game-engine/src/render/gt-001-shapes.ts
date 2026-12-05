@@ -15,7 +15,7 @@ import {
   drawSlotVisualComparisonCue,
   drawTextInSlot,
 } from "./shared-render.js";
-import type { ItemVisualState, RenderAsset, RenderItem } from "./types.js";
+import type { ItemVisualState, RenderItem } from "./types.js";
 
 type CanvasCtx = CanvasRenderingContext2D;
 type WoodSurfaceVariant = "dock" | "card" | "card_won";
@@ -139,33 +139,6 @@ function drawWoodenSurface(
   ctx.lineTo(bodyRect.x + bodyRect.w - cornerRadius, bodyRect.y + 4);
   ctx.stroke();
   ctx.restore();
-}
-export function drawGT001TargetShowcase(
-  ctx: CanvasCtx,
-  rs: RenderSystem,
-  slot: Slot,
-  asset: RenderAsset | null | undefined,
-  anim: GT001TargetAnim
-): void {
-  const left = slot.x - slot.w / 2;
-  const top = slot.y - slot.h / 2;
-  const bodyHeight = Math.max(24, slot.h - WOOD_SLAB_DEPTH_PX);
-  const canAnimate = !rs.reducedMotion;
-  const rawDy = Math.round(Math.sin(anim.timeMs * 0.006) * 1.5);
-  const bounceY = anim.isWon && canAnimate ? rawDy : 0;
-  const bodyTop = Math.max(top, Math.min(top + 4, top + bounceY));
-  const cardRect: ZoneRect = { x: left, y: bodyTop, w: slot.w, h: bodyHeight };
-  const variant: WoodSurfaceVariant = anim.isWon ? "card_won" : "card";
-  drawWoodenSurface(ctx, rs, cardRect, variant, top + WOOD_SLAB_DEPTH_PX);
-  if (asset) {
-    const glyphScale =
-      !canAnimate || anim.isWon ? 1 : 1 + 0.02 * Math.sin(anim.timeMs * 0.0022);
-    const innerY = Math.round(bodyTop + bodyHeight / 2);
-    const innerSlot: Slot = { ...slot, y: innerY, h: bodyHeight };
-    if (!drawAssetInSlot(ctx, asset, innerSlot, glyphScale)) {
-      drawPlaceholderBox(ctx, innerSlot);
-    }
-  }
 }
 export function drawGT001WoodenDock(
   ctx: CanvasCtx,

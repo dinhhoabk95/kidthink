@@ -14,6 +14,7 @@ export * from "./identity.ts";
 export * from "./identity-relations.ts";
 export * from "./kid-world.ts";
 export * from "./library.ts";
+export * from "./milestone.ts";
 export * from "./ops.ts";
 export * from "./personal-curriculum.ts";
 export * from "./play.ts";

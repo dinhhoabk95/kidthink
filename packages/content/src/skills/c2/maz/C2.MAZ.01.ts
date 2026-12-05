@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_MAZ_01_IDENTITY: SkillIdentity = {
   code: "C2.MAZ.01",
+  taxonomy_key: "mathematics.shapes-space.maze-single-path",
   strand_code: "C2.MAZ",
   competency_code: "C2",
   name: "Mê cung một đường",

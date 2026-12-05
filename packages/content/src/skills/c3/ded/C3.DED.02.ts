@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_DED_02_IDENTITY: SkillIdentity = {
   code: "C3.DED.02",
+  taxonomy_key: "cognition.reasoning.deduce-predict-next",
   strand_code: "C3.DED",
   competency_code: "C3",
   name: "Đoán điều xảy ra tiếp",

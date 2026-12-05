@@ -78,10 +78,6 @@ export function requireJob(name: string): AnyJobDefinition {
   return job;
 }
 
-export function isJobName(name: string): name is JobName {
-  return BY_NAME.has(name);
-}
-
 interface JobSchemaMap {
   readonly "rollup:session": z.ZodType<JobPayloads["rollup:session"]>;
   readonly "rollup:daily": z.ZodType<JobPayloads["rollup:daily"]>;

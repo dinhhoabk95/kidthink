@@ -1,70 +1,55 @@
+import {
+  type Clock,
+  type InputEvent,
+  type InputFallbackSuggestion,
+  type InputGate,
+  isSandboxEvent,
+  type SandboxUsageReport,
+  type TurnManager,
+} from "@mindkid/kernel";
+import { systemClock } from "./clock.js";
+import { resolveContentPack } from "./content-pack.js";
 import type { AgeBand } from "./contracts/types.js";
 import {
+  buildScaffoldEscalationEvents,
+  computeEngineSlots,
+  computeViewKey,
+  createEngineSession,
+  EMPTY_GHOST_SEQUENCE,
+  EMPTY_GHOST_SOURCES,
+  EMPTY_HINT_REGION_IDS,
+  EngineFpsMonitor,
+  extractHintAfterMs,
+  type GhostHandStep,
+  hasDegradationSlot,
+  holdsClockWhileInputClosed,
+  renderScaffoldingOverlay,
+  resolveEffectiveReducedMotion,
+  resolveHintTargetState,
+} from "./core-helpers.js";
+import {
   type GameSession,
-  type HintLevel,
   type TelemetryEvent,
   TemplateGameSession,
 } from "./game-session.js";
+import { validateContentPack } from "./generated/template-registry.js";
 import {
-  getGameTemplate,
-  validateContentPack,
-} from "./generated/template-registry.js";
+  createInputGate,
+  dispatchInputEvent,
+  type InputDispatchOutcome,
+  inputVerbsOfPlayVerbs,
+} from "./input/semantic.js";
 import { type EngineView, InteractionManager } from "./interaction.js";
-import { isLayoutId, resolveLayout } from "./layout/registry.js";
-import type { LayoutId, Slot } from "./layout/types.js";
+import type { Slot } from "./layout/types.js";
 import { clearRenderCache } from "./render/index.js";
+import { SandboxGameSession } from "./sandbox-game-session.js";
 import { AudioController } from "./systems/audio-controller.js";
-import {
-  DegradationManager,
-  type DegradationState,
-} from "./systems/degradation.js";
-import { resolveGhostHandFrame } from "./systems/ghost-hand-sequence.js";
+import { DegradationManager } from "./systems/degradation.js";
 import { RenderSystem } from "./systems/render-system.js";
 import {
   type ScaffoldingLevel,
   ScaffoldingSystem,
 } from "./systems/scaffolding.js";
-
-/** Session có ô nhận trạng thái tuột hiệu ứng (36/37 template khai trường này). */
-function hasDegradationSlot(
-  session: GameSession | undefined
-): session is GameSession & { degradation: DegradationState | null } {
-  return session !== undefined && "degradation" in session;
-}
-
-/**
- * Session thời gian thực khai cờ này để đồng hồ riêng của nó đứng yên khi cổng
- * cử chỉ đóng (câu dẫn mở vòng còn đọc, `BR-PNR-11`) — vd. cửa sổ kích thích
- * của GT-026 (`BR-E026-04`). Cảnh vẫn `update` với `deltaMs = 0`.
- */
-function holdsClockWhileInputClosed(session: GameSession | undefined): boolean {
-  return (
-    session !== undefined &&
-    "holdsClockWhileInputClosed" in session &&
-    session.holdsClockWhileInputClosed === true
-  );
-}
-
-/** Monotonic clock, falling back to Date.now in non-browser test envs. */
-function nowMs(): number {
-  return typeof performance === "undefined" ? Date.now() : performance.now();
-}
-
-function extractHintAfterMs(
-  difficultyParams: EngineConfig["difficulty_params"]
-): number | undefined {
-  if (
-    typeof difficultyParams === "object" &&
-    difficultyParams !== null &&
-    "hint_after_ms" in difficultyParams
-  ) {
-    const raw = Reflect.get(difficultyParams, "hint_after_ms");
-    if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
-      return raw;
-    }
-  }
-  return undefined;
-}
 
 export type GameActionValue =
   | string
@@ -73,77 +58,6 @@ export type GameActionValue =
   | null
   | undefined
   | object;
-
-function resolveLevelLayoutId(
-  templateCode: string,
-  difficultyParams: Record<string, GameActionValue> | null | undefined
-): LayoutId {
-  const template = getGameTemplate(templateCode);
-  const rawLayoutId =
-    typeof difficultyParams === "object" &&
-    difficultyParams !== null &&
-    "layout_id" in difficultyParams
-      ? difficultyParams.layout_id
-      : undefined;
-
-  let layoutId: LayoutId = "grid";
-  if (isLayoutId(rawLayoutId)) {
-    layoutId = rawLayoutId;
-  } else if (template?.layouts[0]) {
-    layoutId = template.layouts[0];
-  }
-
-  if (template && !template.layouts.some((l) => l === layoutId)) {
-    throw new Error(
-      `LAYOUT_NOT_SUPPORTED: Layout '${layoutId}' không được hỗ trợ bởi template '${templateCode}' (BR-LAY-02).`
-    );
-  }
-
-  return layoutId;
-}
-
-function extractContentDimensions(
-  contentPack: Record<string, GameActionValue> | null | undefined
-): {
-  slotCount: number;
-  targetCount: number | undefined;
-} {
-  let optionsArray: GameActionValue[] = [];
-  let targetCount: number | undefined;
-
-  if (typeof contentPack === "object" && contentPack !== null) {
-    if ("options" in contentPack && Array.isArray(contentPack.options)) {
-      optionsArray = contentPack.options;
-    } else if ("items" in contentPack && Array.isArray(contentPack.items)) {
-      optionsArray = contentPack.items;
-    }
-    if ("buckets" in contentPack && Array.isArray(contentPack.buckets)) {
-      targetCount = contentPack.buckets.length;
-    }
-  }
-
-  return {
-    slotCount: optionsArray.length || 4,
-    targetCount,
-  };
-}
-
-function computeEngineSlots(config: EngineConfig): Slot[] {
-  const layoutId = resolveLevelLayoutId(
-    config.template_code,
-    config.difficulty_params
-  );
-  const { slotCount, targetCount } = extractContentDimensions(
-    config.content_pack
-  );
-  const layoutFn = resolveLayout(layoutId);
-
-  return layoutFn({
-    slotCount,
-    ageBand: config.age_band,
-    targetCount,
-  });
-}
 
 export interface EngineConfig {
   level_code: string;
@@ -156,6 +70,15 @@ export interface EngineConfig {
   reduced_motion: boolean;
   audio_enabled: boolean;
   layout_seed?: number;
+  /**
+   * Chỉ dùng khi template bật cờ `sandbox`: giới hạn thời lượng phụ huynh đặt
+   * (ms); thiếu = không giới hạn (`sandbox-free-play`).
+   */
+  sandbox_max_duration_ms?: number;
+  /** Chỉ dùng khi template bật cờ `sandbox`: gợi ý ý tưởng nhẹ, bỏ qua được. */
+  sandbox_ideas?: readonly string[];
+  /** Phiên sandbox dùng chung (vd. từ `RoundRunner`) để tránh dựng 2 phiên/2 đồng hồ. */
+  sandbox_session?: SandboxGameSession;
 }
 
 export type EventCallback = (event: TelemetryEvent) => void;
@@ -169,21 +92,12 @@ const MAX_FRAME_DELTA_MS = 100;
 /** Chu kỳ phát mẫu FPS về telemetry (ms) — `event-catalog.md` §7.3, `BR-PRF-03`. */
 export const FPS_SAMPLE_INTERVAL_MS = 30_000;
 
-/**
- * Bộ đệm tĩnh cho mẫu FPS (30s × 120fps = 3600 mẫu) để không cấp phát mảng/object
- * mỗi khung hình (`BR-PRF-05`).
- */
-const FPS_SAMPLE_BUFFER_CAPACITY = 3600;
-/** Một vòng trượt của bàn tay ma ở tốc độ 1× (ms). */
-const GHOST_HAND_CYCLE_MS = 1600;
-
-const EMPTY_HINT_REGION_IDS: readonly string[] = Object.freeze([]);
-
-type GhostHandStep = NonNullable<GameEngine["demoGhostHand"]>;
-const EMPTY_GHOST_SEQUENCE: readonly GhostHandStep[] = Object.freeze([]);
-const EMPTY_GHOST_SOURCES: readonly number[] = Object.freeze([]);
-
 export class GameEngine {
+  /**
+   * Đồng hồ inject (mặc định đồng hồ hệ thống). Test/replay gán đồng hồ giả.
+   * `nowMs` = mốc tường cho telemetry; `monotonicMs` = mốc đơn điệu cho khung hình.
+   */
+  clock: Clock = systemClock;
   config?: EngineConfig;
   activeSession?: GameSession;
   slots: Slot[] = [];
@@ -260,8 +174,16 @@ export class GameEngine {
    */
   onUpdateVerdict?: (isCorrect: boolean) => void;
 
+  /**
+   * Gọi đúng một lần khi phiên sandbox hết giới hạn thời lượng phụ huynh đặt.
+   * Phiên đã chốt (`sandbox_end` đã phát); việc đóng màn là của lớp nhúng.
+   */
+  onSandboxTimeLimit?: () => void;
+
   private lastViewKey = "";
   private lastEmittedView: EngineView | null = null;
+  private sandboxTimeLimitNotified = false;
+  private ownsActiveSession = true;
 
   onAfterRender?: (
     ctx: CanvasRenderingContext2D,
@@ -283,16 +205,7 @@ export class GameEngine {
    */
   private readonly degradationManager = new DegradationManager();
 
-  /** FPS làm mượt theo trung bình trượt — một khung lag không hạ cả cảnh. */
-  private smoothedFps = 60;
-  private readonly fpsSampleBuffer = new Float32Array(
-    FPS_SAMPLE_BUFFER_CAPACITY
-  );
-  private readonly fpsScratchBuffer = new Float32Array(
-    FPS_SAMPLE_BUFFER_CAPACITY
-  );
-  private fpsSampleCount = 0;
-  private fpsWindowElapsedMs = 0;
+  private readonly fpsMonitor = new EngineFpsMonitor();
   /** Set by `start(canvas)`. Absent in headless runs — the loop then skips drawing. */
   private ctx?: CanvasRenderingContext2D;
 
@@ -300,12 +213,12 @@ export class GameEngine {
   private readonly networkRequestCountDuringPlay = 0; // Must remain 0 during play (BR-ENG-03)
 
   load(
-    config: EngineConfig,
+    rawConfig: EngineConfig,
     sessionFactory: (config: EngineConfig) => GameSession
   ): void {
     const validation = validateContentPack(
-      config.template_code,
-      config.content_pack
+      rawConfig.template_code,
+      rawConfig.content_pack
     );
     if (!validation.success) {
       const detailsStr = validation.error?.details
@@ -316,30 +229,25 @@ export class GameEngine {
       );
     }
 
-    // KHÔNG dùng `validation.data` ở đây, dù nó có sẵn default đã điền.
-    //
-    // Đo ngày 2026-09-01 trên 3.647 level published: parse điền default cho
-    // 3.647/3.647 pack, nhưng đồng thời **xoá** khoá không khai trong contract ở
-    // 297 level — `options[].label` trên 285 level (được vẽ thật qua
-    // `drawSlotLabel`) và `scaffolding` trên 12 level. Đổi sang pack đã parse sẽ
-    // chữa được default nhưng làm mất chữ trên màn của 285 level.
-    //
-    // Hố này là thật và còn nguyên: 23/36 contract khai `.default(...)` mà
-    // session không bao giờ nhận được. Vá đúng cách là khai đủ trường trong
-    // contract rồi mới chuyển sang dùng pack đã parse — việc của một task riêng,
-    // không phải một dòng lén ở đây.
+    // Dùng nội dung đã qua hợp đồng (kèm default Zod). Zod xoá khoá hợp đồng
+    // không khai (đo 2026-09-01: `options[].label` ở 285 level và `scaffolding`
+    // ở 12 level đang được vẽ thật), nên `resolveContentPack` hợp nhất bản đã
+    // parse với khoá gốc thay vì thay hẳn bằng `validation.data`.
+    const config: EngineConfig = {
+      ...rawConfig,
+      content_pack: resolveContentPack(
+        rawConfig.template_code,
+        rawConfig.content_pack
+      ),
+    };
     this.slots = computeEngineSlots(config);
 
     this.config = config;
     this.renderSystem.themeId = config.theme_id;
     this.renderSystem.bumpPaintGeneration();
-    const effectiveReducedMotion =
-      Boolean(config.reduced_motion) ||
-      (typeof window !== "undefined" &&
-        Boolean(
-          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
-        ));
-    this.renderSystem.reducedMotion = effectiveReducedMotion;
+    this.renderSystem.reducedMotion = resolveEffectiveReducedMotion(
+      config.reduced_motion
+    );
     this.audio.setEnabled(config.audio_enabled);
     this.scaffolding = new ScaffoldingSystem(
       config.age_band,
@@ -355,24 +263,27 @@ export class GameEngine {
     this.lastViewKey = "";
     this.lastEmittedView = null;
     this.skipSuggested = false;
-    this.fpsSampleCount = 0;
-    this.fpsWindowElapsedMs = 0;
+    this.fpsMonitor.reset();
 
-    if (this.activeSession) {
+    if (
+      this.activeSession &&
+      this.ownsActiveSession &&
+      this.activeSession !== config.sandbox_session
+    ) {
       this.activeSession.destroy();
     }
 
-    this.activeSession = sessionFactory(config);
-    // prepareRound does setupEntities + computeSlots(ageBand) + computeRoundDerived
-    if (this.activeSession instanceof TemplateGameSession) {
-      // RoundRunner đã `prepareRound` (kèm vùng shell) trước khi trả session
-      // về đây; chạy lại sẽ ghi đè slot và phát lại `round_started` (Task #313 B7).
-      if (this.activeSession.roundGeneration === 0) {
-        this.activeSession.prepareRound(config.age_band);
-      }
-    } else {
-      this.activeSession.setupEntities();
-    }
+    this.sandboxTimeLimitNotified = false;
+    const created = createEngineSession({
+      config,
+      clock: this.clock,
+      sessionFactory,
+      sandboxSession: config.sandbox_session,
+      sandboxMaxDurationMs: config.sandbox_max_duration_ms,
+      sandboxIdeas: config.sandbox_ideas,
+    });
+    this.ownsActiveSession = created.ownsSession;
+    this.activeSession = created.session;
   }
 
   /**
@@ -401,8 +312,11 @@ export class GameEngine {
     }
     this.isRunning = true;
     this.isPaused = false;
-    this.lastFrameTimeMs = nowMs();
-    this.emitEvent({ event_name: "game_started", timestamp_ms: Date.now() });
+    this.lastFrameTimeMs = this.clock.monotonicMs();
+    this.emitEvent({
+      event_name: "game_started",
+      timestamp_ms: this.clock.nowMs(),
+    });
 
     this.loop();
   }
@@ -459,96 +373,15 @@ export class GameEngine {
       return;
     }
 
-    const hintLevel: HintLevel = level === 2 || level === 3 ? level : 1;
-    const hint = this.activeSession.getHintTargetForLevel(hintLevel);
+    const resolved = resolveHintTargetState(this.activeSession, level);
     this.sessionHintShown = true;
-    const targetIdx = hint?.kind === "slot" ? hint.index : null;
-
-    this.actionHinted = hint?.kind === "action";
-    this.hintRegionIds =
-      hint?.kind === "region" ? hint.ids : EMPTY_HINT_REGION_IDS;
-    this.focusIndex = targetIdx;
-    this.applyDemoGhost(this.activeSession, level, hint);
-    this.scaffolding?.setFocusIndex(targetIdx);
-  }
-
-  /** Dựng bàn tay ma (L2/L3) và chuỗi nhiều bước (L3) từ hint của bậc hiện tại. */
-  private applyDemoGhost(
-    session: TemplateGameSession,
-    level: ScaffoldingLevel,
-    hint: ReturnType<TemplateGameSession["getHintTargetForLevel"]>
-  ): void {
-    this.demoGhostHand =
-      level >= 2 && hint?.kind === "slot"
-        ? this.resolveGhostHand(session, hint, true)
-        : null;
-    const sequence =
-      level === 3 && this.demoGhostHand && hint?.kind === "slot"
-        ? this.resolveGhostSequence(session, this.demoGhostHand, hint.index)
-        : null;
-    this.demoGhostSequence = sequence?.steps ?? EMPTY_GHOST_SEQUENCE;
-    this.demoGhostSources = sequence?.sources ?? EMPTY_GHOST_SOURCES;
-  }
-
-  /**
-   * Chuỗi nhiều bước từ hook `getHintDemoSequence(3)` của session. Chỉ nhận khi
-   * có ≥2 bước đều quy được ra toạ độ; bước đầu thay bằng `first` (đúng hint) để
-   * bàn tay và vòng sáng không lệch nhau. Ngược lại `null` → một bàn tay như cũ.
-   */
-  private resolveGhostSequence(
-    session: TemplateGameSession,
-    first: GhostHandStep,
-    firstSource: number
-  ): {
-    readonly steps: readonly GhostHandStep[];
-    readonly sources: readonly number[];
-  } | null {
-    const raw = session.getHintDemoSequence(3);
-    if (!raw || raw.length < 2) {
-      return null;
-    }
-    const steps: GhostHandStep[] = [];
-    const sources: number[] = [];
-    for (const step of raw) {
-      const resolved = this.resolveGhostHand(session, {
-        index: step.from,
-        toIndex: step.to,
-      });
-      if (!resolved) {
-        return null;
-      }
-      steps.push(resolved);
-      sources.push(step.from);
-    }
-    steps[0] = first;
-    sources[0] = firstSource;
-    return { steps, sources };
-  }
-
-  private resolveGhostHand(
-    session: TemplateGameSession,
-    hint: { readonly index: number; readonly toIndex?: number },
-    preciseDestination = false
-  ): NonNullable<GameEngine["demoGhostHand"]> | null {
-    const from = session.slots[hint.index];
-    if (!from) {
-      return null;
-    }
-    const to =
-      hint.toIndex === undefined ? undefined : session.slots[hint.toIndex];
-    // Đích nằm trong slot dài: session chỉ điểm chính xác (`BR-SCF-10`). Chỉ cho
-    // bàn tay của hint hiện tại, không cho các bước sau của chuỗi `L3` — điểm
-    // session trả là của bước kế tiếp, không phải của bước thứ n.
-    const point =
-      preciseDestination &&
-      hint.toIndex !== undefined &&
-      hint.toIndex === session.getHintDestinationIndex()
-        ? session.getHintDestinationPoint()
-        : null;
-    return {
-      from: { x: from.x, y: from.y },
-      to: point ?? (to ? { x: to.x, y: to.y } : null),
-    };
+    this.actionHinted = resolved.actionHinted;
+    this.hintRegionIds = resolved.hintRegionIds;
+    this.focusIndex = resolved.focusIndex;
+    this.demoGhostHand = resolved.demoGhostHand;
+    this.demoGhostSequence = resolved.demoGhostSequence;
+    this.demoGhostSources = resolved.demoGhostSources;
+    this.scaffolding?.setFocusIndex(resolved.focusIndex);
   }
 
   private tickScaffolding(deltaMs: number): void {
@@ -588,47 +421,16 @@ export class GameEngine {
         scaffolding.lastTrigger
       );
     }
-    // Payload phải khớp `EVENT_PAYLOAD_FIELDS`/`EVENT_PAYLOAD_SCHEMAS` của
-    // @mindkid/play: field lạ bị `cleanEventPayload` bỏ im lặng, field thiếu
-    // bị `.partial()` che — cả hai đều không báo lỗi ở đâu.
-    const roundIdx = this.currentRoundIndex();
-    // Đồng hồ trợ giúp duy nhất: mỗi lần leo thang là một gợi ý, RoundRunner
-    // đếm `hint_count` theo event này (Task #313 B8).
-    this.emitEvent({
-      event_name: "hint_requested",
-      timestamp_ms: Date.now(),
-      data: {
-        round_index: roundIdx,
-        source:
-          scaffolding.lastTrigger === "miss_streak"
-            ? "auto_miss"
-            : "auto_timer",
-      },
+    const events = buildScaffoldEscalationEvents({
+      scaffolding,
+      level,
+      roundIndex: this.roundIndex,
+      timestampMs: this.clock.nowMs(),
+      hasDemoGhostHand: this.demoGhostHand !== null,
     });
-    this.emitEvent({
-      event_name: "scaffold_escalated",
-      timestamp_ms: Date.now(),
-      data: {
-        round_index: roundIdx,
-        level,
-        trigger: scaffolding.lastTrigger,
-        elapsed_ms: Math.round(scaffolding.elapsedMs),
-      },
-    });
-    if (level === 2 && this.demoGhostHand !== null) {
-      this.emitEvent({
-        event_name: "demo_shown",
-        timestamp_ms: Date.now(),
-        data: {
-          round_index: roundIdx,
-          speed: scaffolding.ghostHandSpeed,
-        },
-      });
+    for (const event of events) {
+      this.emitEvent(event);
     }
-  }
-
-  private currentRoundIndex(): number {
-    return this.roundIndex;
   }
 
   /**
@@ -643,7 +445,11 @@ export class GameEngine {
    */
   advanceFrame(deltaMs: number): void {
     const isInputOpen = this.isInputOpen();
-    if (isInputOpen) {
+    const sandbox = this.getSandboxSession();
+    if (sandbox) {
+      // Free-play: không thang trợ giúp, không "bỏ qua"; chỉ canh giờ phụ huynh.
+      this.checkSandboxTimeLimit(sandbox);
+    } else if (isInputOpen) {
       this.tickScaffolding(deltaMs);
     }
     this.applyDegradation(deltaMs);
@@ -669,6 +475,41 @@ export class GameEngine {
     this.notifyViewChange(session);
   }
 
+  /** Phiên sandbox đang chạy (template bật cờ `sandbox`); `null` với mọi template legacy. */
+  getSandboxSession(): SandboxGameSession | null {
+    return this.activeSession instanceof SandboxGameSession
+      ? this.activeSession
+      : null;
+  }
+
+  /**
+   * Người dùng thoát free-play: chốt phiên (phát `sandbox_end` một lần) và trả
+   * báo cáo sử dụng cho phụ huynh — thời lượng, số thao tác, loại công cụ;
+   * không đúng/sai. `null` khi không phải phiên sandbox.
+   */
+  exitSandbox(): SandboxUsageReport | null {
+    const sandbox = this.getSandboxSession();
+    if (!sandbox) {
+      return null;
+    }
+    sandbox.completeSession();
+    return sandbox.getUsageReport();
+  }
+
+  private checkSandboxTimeLimit(sandbox: SandboxGameSession): void {
+    // Người dùng đã thoát (`exitSandbox`) thì phiên đã chốt: không báo hết giờ muộn sau đó.
+    if (
+      this.sandboxTimeLimitNotified ||
+      sandbox.isEnded() ||
+      !sandbox.isTimeLimitReached()
+    ) {
+      return;
+    }
+    this.sandboxTimeLimitNotified = true;
+    sandbox.completeSession();
+    this.onSandboxTimeLimit?.();
+  }
+
   /** Phát cue âm đặc trưng session đã xếp hàng — một lần mỗi khung (`BR-FBK-14`). */
   private flushSessionCues(session: GameSession | undefined): void {
     const cues = session?.takeSfxCues?.();
@@ -691,18 +532,7 @@ export class GameEngine {
     }
     const view = session.getView();
     this.lastEmittedView = view;
-    const entities = view.entities;
-    let key = "";
-    for (let i = 0; i < entities.length; i++) {
-      const e = entities[i];
-      if (!e) {
-        continue;
-      }
-      if (i > 0) {
-        key += "|";
-      }
-      key += `${e.id}:${e.state}:${e.x}:${e.y}`;
-    }
+    const key = computeViewKey(view);
     if (key === this.lastViewKey) {
       return;
     }
@@ -716,12 +546,17 @@ export class GameEngine {
    * là sàn tiếp cận, không phải trang trí.
    */
   private applyDegradation(deltaMs: number): void {
-    if (deltaMs > 0) {
-      const frameFps = Math.min(120, 1000 / deltaMs);
-      this.smoothedFps = this.smoothedFps * 0.9 + frameFps * 0.1;
-      this.recordFpsSample(deltaMs, frameFps);
+    const sample = this.fpsMonitor.record(deltaMs);
+    if (sample) {
+      this.emitEvent({
+        event_name: "fps_sample",
+        timestamp_ms: this.clock.nowMs(),
+        data: { ...sample },
+      });
     }
-    const state = this.degradationManager.updateFps(this.smoothedFps);
+    const state = this.degradationManager.updateFps(
+      this.fpsMonitor.smoothedFps
+    );
     this.renderSystem.ambientMotionEnabled = state.ambient_motion_enabled;
     this.renderSystem.softShadowsEnabled = state.soft_shadows_enabled;
     const session = this.activeSession;
@@ -729,48 +564,6 @@ export class GameEngine {
       return;
     }
     session.degradation = state;
-  }
-
-  private recordFpsSample(deltaMs: number, frameFps: number): void {
-    if (this.fpsSampleCount < FPS_SAMPLE_BUFFER_CAPACITY) {
-      this.fpsSampleBuffer[this.fpsSampleCount] = frameFps;
-      this.fpsSampleCount += 1;
-    }
-    this.fpsWindowElapsedMs += deltaMs;
-    if (
-      this.fpsWindowElapsedMs >= FPS_SAMPLE_INTERVAL_MS &&
-      this.fpsSampleCount > 0
-    ) {
-      this.flushFpsSample();
-    }
-  }
-
-  private flushFpsSample(): void {
-    const count = this.fpsSampleCount;
-    if (count === 0) {
-      return;
-    }
-    const slice = this.fpsScratchBuffer.subarray(0, count);
-    slice.set(this.fpsSampleBuffer.subarray(0, count));
-    slice.sort();
-
-    const minRaw = slice[0] ?? 0;
-    const p50Raw = slice[Math.floor((count - 1) * 0.5)] ?? 0;
-    const p95Raw = slice[Math.floor((count - 1) * 0.95)] ?? 0;
-
-    this.fpsSampleCount = 0;
-    this.fpsWindowElapsedMs = 0;
-
-    this.emitEvent({
-      event_name: "fps_sample",
-      timestamp_ms: Date.now(),
-      data: {
-        p50: Math.round(p50Raw * 100) / 100,
-        p95: Math.round(p95Raw * 100) / 100,
-        min: Math.round(minRaw * 100) / 100,
-        sample_count: count,
-      },
-    });
   }
 
   /**
@@ -782,6 +575,54 @@ export class GameEngine {
     return (
       this.acceptingInput && (this.activeSession?.isAcceptingInput?.() ?? true)
     );
+  }
+
+  private inputGateState: { session: GameSession; gate: InputGate } | null =
+    null;
+  /** Quản lý lượt (chế độ `turn`); `null` = một người chơi hoặc co-op/versus. */
+  turnManager: TurnManager | null = null;
+
+  private gateFor(session: GameSession): InputGate {
+    if (this.inputGateState?.session === session) {
+      return this.inputGateState.gate;
+    }
+    const gate = createInputGate({
+      declaredVerbs: () =>
+        session instanceof TemplateGameSession
+          ? inputVerbsOfPlayVerbs(session.acceptedVerbs())
+          : null,
+      minConfidence: session.minInputConfidence?.() ?? 0,
+      isPlayerActive: (id) => this.turnManager?.acceptsInput(id) ?? true,
+    });
+    this.inputGateState = { session, gate };
+    return gate;
+  }
+
+  /**
+   * Đường input ngữ nghĩa (`semantic-input`): cổng cưỡng chế verb khai báo,
+   * ngưỡng tin cậy và lượt chơi rồi mới vào session. Đóng cổng câu dẫn
+   * (`isInputOpen`) thì nuốt như đường cũ. Đường `Gesture` cũ không đổi.
+   */
+  dispatchInput(event: InputEvent): InputDispatchOutcome {
+    const session = this.activeSession;
+    if (!(session && this.isInputOpen())) {
+      return { status: "ignored", reason: "input-closed" };
+    }
+    return dispatchInputEvent(session, this.gateFor(session), event);
+  }
+
+  /** Chẩn đoán input bị bỏ qua của session đang chạy (tách khỏi telemetry phiên). */
+  getInputDiagnostics(): readonly TelemetryEvent[] {
+    return this.inputGateState?.gate.getDiagnostics() ?? [];
+  }
+
+  /**
+   * Gợi ý đổi kênh (`touch`/`offscreen`) sau chuỗi input kém tin cậy
+   * (`semantic-input`: Ngưỡng tin cậy) — lấy một lần, shell trình bày cho
+   * phụ huynh, không báo lỗi cho trẻ.
+   */
+  takeInputFallbackSuggestion(): InputFallbackSuggestion | null {
+    return this.inputGateState?.gate.takeFallbackSuggestion() ?? null;
   }
 
   private readonly loop = (): void => {
@@ -803,90 +644,8 @@ export class GameEngine {
     }
   };
 
-  /**
-   * Bước bàn tay ma đang diễn ở khung `now`. Chuỗi nhiều bước: mỗi bước một chu
-   * kỳ, nối tiếp rồi lặp (`BR-SCF-09`); không có chuỗi thì bước 0 = một bàn tay.
-   */
-  private currentGhostFrame(now: number): {
-    readonly step: number;
-    readonly progress: number;
-  } {
-    // Tốc độ theo mức: L2 bình thường, L3 chậm 0,5× như một bài demo.
-    const cycleMs =
-      GHOST_HAND_CYCLE_MS / (this.scaffolding?.ghostHandSpeed ?? 1);
-    return resolveGhostHandFrame(
-      Math.max(1, this.demoGhostSequence.length),
-      cycleMs,
-      now
-    );
-  }
-
-  private renderGhostHandOverlay(
-    ctx: CanvasRenderingContext2D,
-    frame: { readonly step: number; readonly progress: number }
-  ): void {
-    if (!(this.demoGhostHand && this.scaffolding)) {
-      return;
-    }
-    // reduced_motion do `renderGhostHand` xử lý: tay đứng yên ở đích từng bước.
-    const current = this.demoGhostSequence[frame.step] ?? this.demoGhostHand;
-    this.renderSystem.renderGhostHand(
-      ctx,
-      current.from,
-      current.to,
-      frame.progress
-    );
-  }
-
-  private renderScaffoldingOverlay(
-    ctx: CanvasRenderingContext2D,
-    now: number
-  ): void {
-    if ((this.scaffolding?.getCurrentLevel() ?? 0) === 0) {
-      return;
-    }
-    const pulsePhase = (now % 1000) / 1000;
-    if (
-      this.focusIndex !== null &&
-      this.activeSession instanceof TemplateGameSession
-    ) {
-      const frame = this.currentGhostFrame(now);
-      // Có chuỗi: vòng sáng theo nguồn của bước đang diễn, khớp bàn tay.
-      const auraIndex = this.demoGhostSources[frame.step] ?? this.focusIndex;
-      const slot = this.activeSession.slots[auraIndex];
-      if (slot) {
-        const radius = Math.min(slot.hitW, slot.hitH) / 2 + 6;
-        this.renderSystem.renderScaffoldingAura(
-          ctx,
-          slot.x,
-          slot.y,
-          radius,
-          pulsePhase
-        );
-      }
-      this.renderGhostHandOverlay(ctx, frame);
-      return;
-    }
-
-    if (this.hintRegionIds.length > 0 && this.activeSession?.getView) {
-      const view = this.lastEmittedView ?? this.activeSession.getView();
-      for (const entity of view.entities) {
-        if (this.hintRegionIds.includes(entity.id)) {
-          this.renderSystem.renderScaffoldingRegion(
-            ctx,
-            entity.x,
-            entity.y,
-            entity.w,
-            entity.h,
-            pulsePhase
-          );
-        }
-      }
-    }
-  }
-
   private renderFrame(): void {
-    const now = nowMs();
+    const now = this.clock.monotonicMs();
     // Tab quay lại từ nền hoặc GC dài cho một delta cả giây: trần lại để thang
     // trợ giúp và hẹn giờ lật thẻ không nhảy cóc.
     const deltaMs = Math.min(now - this.lastFrameTimeMs, MAX_FRAME_DELTA_MS);
@@ -898,7 +657,17 @@ export class GameEngine {
       this.renderSystem.frameTimeMs = now;
       this.renderSystem.clear(this.ctx);
       this.activeSession?.render?.(this.ctx, this.renderSystem, now);
-      this.renderScaffoldingOverlay(this.ctx, now);
+      renderScaffoldingOverlay(this.ctx, this.renderSystem, {
+        scaffolding: this.scaffolding,
+        focusIndex: this.focusIndex,
+        activeSession: this.activeSession,
+        demoGhostHand: this.demoGhostHand,
+        demoGhostSequence: this.demoGhostSequence,
+        demoGhostSources: this.demoGhostSources,
+        hintRegionIds: this.hintRegionIds,
+        lastEmittedView: this.lastEmittedView,
+        now,
+      });
       this.onAfterRender?.(this.ctx, this.renderSystem, now);
     }
   }
@@ -908,11 +677,11 @@ export class GameEngine {
       return;
     }
     this.isPaused = true;
-    this.pausedAtMs = Date.now();
+    this.pausedAtMs = this.clock.nowMs();
     this.cancelFrame();
     this.emitEvent({
       event_name: "game_paused",
-      timestamp_ms: Date.now(),
+      timestamp_ms: this.clock.nowMs(),
       data: { reason },
     });
   }
@@ -924,10 +693,10 @@ export class GameEngine {
     this.isPaused = false;
     this.emitEvent({
       event_name: "game_resumed",
-      timestamp_ms: Date.now(),
-      data: { paused_ms: Math.max(0, Date.now() - this.pausedAtMs) },
+      timestamp_ms: this.clock.nowMs(),
+      data: { paused_ms: Math.max(0, this.clock.nowMs() - this.pausedAtMs) },
     });
-    this.lastFrameTimeMs = nowMs();
+    this.lastFrameTimeMs = this.clock.monotonicMs();
     this.loop();
   }
 
@@ -942,7 +711,7 @@ export class GameEngine {
   ): void {
     this.emitEvent({
       event_name: "asset_load_failed",
-      timestamp_ms: Date.now(),
+      timestamp_ms: this.clock.nowMs(),
       data: {
         asset_kind: assetKind,
         asset_ref: assetRef,
@@ -965,6 +734,10 @@ export class GameEngine {
   }
 
   emitEvent(event: TelemetryEvent): void {
+    if (this.getSandboxSession() && !isSandboxEvent(event.event_name)) {
+      // Free-play chỉ phát sự kiện sử dụng ẩn danh (`sandbox-free-play`).
+      return;
+    }
     const directListeners = this.eventListeners.get(event.event_name);
     if (directListeners) {
       for (const cb of directListeners) {
@@ -987,8 +760,7 @@ export class GameEngine {
     this.isRunning = false;
     this.isPaused = false;
     this.ctx = undefined;
-    this.fpsSampleCount = 0;
-    this.fpsWindowElapsedMs = 0;
+    this.fpsMonitor.reset();
     this.cancelFrame();
     this.audio.dispose();
     this.lastEmittedView = null;
@@ -996,11 +768,16 @@ export class GameEngine {
     this.onSessionWon = undefined;
     this.onViewChanged = undefined;
     this.onUpdateVerdict = undefined;
+    this.onSandboxTimeLimit = undefined;
     this.onAfterRender = undefined;
     if (this.activeSession) {
-      this.activeSession.destroy();
+      if (this.ownsActiveSession) {
+        this.activeSession.destroy();
+      }
       this.activeSession = undefined;
     }
+    this.ownsActiveSession = true;
+    this.inputGateState = null;
     this.eventListeners.clear();
     this.interaction.clearSelection();
     this.interaction.cancelLongPressExit();

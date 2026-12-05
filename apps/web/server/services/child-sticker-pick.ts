@@ -7,6 +7,7 @@
  */
 
 import { CONTENT_THEMES, getTheme } from "@mindkid/shared";
+import { stableHash } from "#server/utils/stable-hash";
 
 export interface StickerDef {
   readonly theme_code: string;
@@ -47,15 +48,6 @@ export function stickerCatalog(themeCode: string): readonly StickerDef[] {
     emoji: noun.emoji_ref,
     label: noun.text_vi,
   }));
-}
-
-/** Băm tất định, ổn định giữa các lần chạy — chỉ để chọn chủ đề dự phòng. */
-function stableHash(text: string): number {
-  let hash = 0;
-  for (const char of text) {
-    hash = (hash * 31 + (char.codePointAt(0) ?? 0)) % 2_147_483_647;
-  }
-  return hash;
 }
 
 function fallbackTheme(levelCode: string): string {

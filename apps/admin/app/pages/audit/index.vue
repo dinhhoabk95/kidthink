@@ -497,104 +497,18 @@
     </div>
 
     <!-- Export CSV Modal (BR-ALV-06 + Reauth) -->
-    <div
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-900/60 backdrop-blur-sm"
-      v-if="isExportModalOpen"
-    >
-      <div
-        aria-labelledby="audit-export-modal-title"
-        aria-modal="true"
-        class="w-full max-w-lg bg-white dark:bg-surface-800 rounded-3xl border-4 border-surface-200 dark:border-surface-700 p-6 shadow-2xl space-y-4"
-        role="dialog"
-      >
-        <div class="flex items-center justify-between gap-2">
-          <h2
-            class="text-lg font-bold text-surface-900 dark:text-white"
-            id="audit-export-modal-title"
-          >
-            Xuất nhật ký kiểm toán CSV
-          </h2>
-          <button
-            aria-label="Đóng hộp thoại xuất CSV"
-            class="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-surface-500 hover:bg-surface-100 dark:hover:bg-surface-700"
-            type="button"
-            @click="isExportModalOpen = false"
-          >
-            <UIcon class="w-5 h-5" name="i-lucide-x" />
-          </button>
-        </div>
-
-        <p class="text-sm text-surface-600 dark:text-surface-300">
-          Mọi lượt xuất dữ liệu kiểm toán được ghi nhận vào nhật ký (tối đa 5
-          lượt/ngày). Bắt buộc nhập lý do tối thiểu 10 ký tự.
-        </p>
-
-        <form class="space-y-4" @submit.prevent="exportCsv">
-          <div>
-            <label
-              class="block text-sm font-bold text-surface-700 dark:text-surface-300 mb-1.5"
-              for="audit-export-reason"
-            >
-              Lý do xuất dữ liệu *
-            </label>
-            <textarea
-              class="w-full min-h-24 p-3 text-base rounded-2xl border-2 border-surface-300 dark:border-surface-600 bg-white dark:bg-surface-900 text-surface-900 dark:text-white focus:border-brand-500 focus:outline-none"
-              id="audit-export-reason"
-              minlength="10"
-              placeholder="Ví dụ: Kiểm tra đối soát sự kiện thanh toán định kỳ tháng này..."
-              required
-              rows="3"
-              v-model="exportReason"
-            />
-          </div>
-
-          <div>
-            <label
-              class="block text-sm font-bold text-surface-700 dark:text-surface-300 mb-1.5"
-              for="audit-export-reauth-password"
-            >
-              Mật khẩu xác thực lại
-              <span v-if="!exportNeedsReauth">(nếu chưa xác thực gần đây)</span>
-              <span v-else>*</span>
-            </label>
-            <input
-              autocomplete="current-password"
-              class="w-full min-h-11 px-3.5 py-2.5 text-base rounded-2xl border-2 border-surface-300 dark:border-surface-600 bg-white dark:bg-surface-900 text-surface-900 dark:text-white focus:border-brand-500 focus:outline-none"
-              id="audit-export-reauth-password"
-              placeholder="Nhập mật khẩu quản trị viên..."
-              type="password"
-              v-model="exportReauthPassword"
-              :required="exportNeedsReauth"
-            >
-          </div>
-
-          <p
-            class="text-sm text-danger-600 dark:text-danger-400 font-semibold"
-            role="alert"
-            v-if="exportError"
-          >
-            {{ exportError }}
-          </p>
-
-          <div class="flex items-center justify-end gap-3 pt-2">
-            <button
-              class="min-h-11 min-w-11 px-4 py-2.5 rounded-2xl text-surface-700 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-700 font-semibold text-sm inline-flex items-center justify-center"
-              type="button"
-              @click="isExportModalOpen = false"
-            >
-              Huỷ
-            </button>
-            <button
-              class="min-h-11 min-w-11 px-5 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-semibold text-sm inline-flex items-center justify-center"
-              type="submit"
-              :disabled="isExporting || exportReason.trim().length < 10 || (exportNeedsReauth && !exportReauthPassword.trim())"
-            >
-              {{ isExporting ? "Đang tải..." : "Xác nhận & Tải CSV" }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <AuditExportModal
+      :error-message="exportError"
+      :is-exporting="isExporting"
+      :needs-reauth="exportNeedsReauth"
+      :open="isExportModalOpen"
+      :reason="exportReason"
+      :reauth-password="exportReauthPassword"
+      @close="isExportModalOpen = false"
+      @submit="exportCsv"
+      @update:reason="exportReason = $event"
+      @update:reauth-password="exportReauthPassword = $event"
+    />
   </div>
 </template>
 
@@ -603,8 +517,17 @@
   import { computed, onMounted, ref, watch } from "vue";
   import { useRoute, useRouter } from "vue-router";
   import { definePageMeta, useHead } from "#imports";
+  import AuditExportModal from "~/components/audit/export-modal.vue";
   import { useAdminAuth } from "~/composables/use-admin-auth";
   import { apiFetch } from "~/composables/use-api-client";
+  import {
+    type AuditItem,
+    COMMON_ACTIONS,
+    downloadCsvFile,
+    formatActionLabel,
+    formatVal,
+  } from "~/utils/audit-helpers";
+  import { formatDate } from "~/utils/formatters";
 
   definePageMeta({
     layout: "manager",
@@ -613,78 +536,6 @@
   useHead({
     title: "Nhật ký kiểm toán",
   });
-
-  const COMMON_ACTIONS = [
-    { key: "manager_login", label: "Đăng nhập quản trị" },
-    { key: "manager_login_failed", label: "Đăng nhập quản trị thất bại" },
-    { key: "manager_mfa_failed", label: "Xác thực MFA thất bại" },
-    { key: "manager_mfa_enrolled", label: "Đăng ký MFA quản trị" },
-    { key: "manager_mfa_reset", label: "Đặt lại MFA quản trị" },
-    { key: "user_registered", label: "Đăng ký tài khoản" },
-    { key: "user_login", label: "Đăng nhập người dùng" },
-    { key: "user_suspended", label: "Tạm khoá tài khoản" },
-    { key: "user_reactivated", label: "Kích hoạt lại tài khoản" },
-    { key: "user_deleted", label: "Xoá tài khoản người dùng" },
-    { key: "child_profile_created", label: "Tạo hồ sơ trẻ" },
-    { key: "child_profile_archived", label: "Lưu trữ hồ sơ trẻ" },
-    { key: "child_profile_deleted", label: "Xoá hồ sơ trẻ" },
-    { key: "child_data_purged", label: "Xoá vĩnh viễn dữ liệu trẻ" },
-    { key: "parental_consent_recorded", label: "Ghi nhận đồng ý giám hộ" },
-    { key: "parental_consent_revoked", label: "Rút đồng ý giám hộ" },
-    { key: "consent_withdrawn", label: "Rút đồng ý dữ liệu" },
-    { key: "entitlement_granted", label: "Cấp gói quyền lợi" },
-    { key: "entitlement_revoked", label: "Thu hồi gói quyền lợi" },
-    { key: "quota_reset", label: "Đặt lại hạn mức" },
-    { key: "bonus_days_granted", label: "Tặng thêm ngày sử dụng" },
-    { key: "order_created", label: "Tạo đơn mua hàng" },
-    { key: "order_approved", label: "Duyệt đơn thanh toán" },
-    { key: "order_rejected", label: "Từ chối đơn thanh toán" },
-    { key: "content_created", label: "Tạo nội dung mới" },
-    { key: "content_updated", label: "Sửa nội dung" },
-    { key: "content_submitted", label: "Nộp duyệt nội dung" },
-    { key: "content_approved", label: "Duyệt xuất bản nội dung" },
-    { key: "content_rejected", label: "Từ chối nội dung" },
-    { key: "content_published", label: "Xuất bản nội dung" },
-    { key: "content_archived", label: "Lưu trữ nội dung" },
-    { key: "content_rolled_back", label: "Khôi phục phiên bản nội dung" },
-    { key: "content_deleted", label: "Xoá nội dung" },
-    { key: "feature_flag_changed", label: "Thay đổi cờ tính năng" },
-    { key: "feature_flag_updated", label: "Cập nhật cờ tính năng" },
-    { key: "package_catalog_deployed", label: "Triển khai danh mục gói" },
-    { key: "image_uploaded", label: "Tải lên hình ảnh" },
-    { key: "image_deleted", label: "Xoá hình ảnh" },
-    { key: "notification_dispatched", label: "Phát thông báo" },
-    { key: "data_exported", label: "Xuất dữ liệu hệ thống" },
-    { key: "mfa_enabled", label: "Bật bảo mật MFA" },
-    { key: "mfa_disabled", label: "Tắt bảo mật MFA" },
-    { key: "mfa_recovery_approved", label: "Duyệt khôi phục MFA" },
-  ];
-
-  type AuditPayloadValue =
-    | string
-    | number
-    | boolean
-    | null
-    | undefined
-    | object;
-
-  interface AuditItem {
-    id: number;
-    uuid: string;
-    actor_type: string;
-    actor_id: number | null;
-    actor_name: string;
-    action: string;
-    entity_type: string;
-    entity_id: string;
-    reason: string | null;
-    before_data: Record<string, AuditPayloadValue> | null;
-    after_data: Record<string, AuditPayloadValue> | null;
-    ip: string | null;
-    user_agent: string | null;
-    request_id: string | null;
-    created_at: string;
-  }
 
   const route = useRoute();
   const router = useRouter();
@@ -896,22 +747,10 @@
         }
       );
 
-      if (
-        typeof window !== "undefined" &&
-        typeof URL.createObjectURL === "function"
-      ) {
-        const blob = new Blob([csvContent], {
-          type: "text/csv;charset=utf-8",
-        });
-        const blobUrl = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = blobUrl;
-        anchor.download = `audit_logs_${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(anchor);
-        anchor.click();
-        document.body.removeChild(anchor);
-        URL.revokeObjectURL(blobUrl);
-      }
+      downloadCsvFile(
+        csvContent,
+        `audit_logs_${new Date().toISOString().slice(0, 10)}.csv`
+      );
 
       isExportModalOpen.value = false;
       exportReauthPassword.value = "";
@@ -934,31 +773,5 @@
     activeLog.value = item;
     showRawJson.value = false;
     isModalOpen.value = true;
-  }
-
-  function formatActionLabel(actKey: string): string {
-    const matched = COMMON_ACTIONS.find((a) => a.key === actKey);
-    return matched ? matched.label : actKey;
-  }
-
-  function formatVal(val: AuditPayloadValue): string {
-    if (val === undefined) {
-      return "(không có)";
-    }
-    if (val === null) {
-      return "null";
-    }
-    if (typeof val === "object") {
-      return JSON.stringify(val);
-    }
-    return String(val);
-  }
-
-  function formatDate(isoStr: string): string {
-    try {
-      return new Date(isoStr).toLocaleString("vi-VN");
-    } catch {
-      return isoStr;
-    }
   }
 </script>

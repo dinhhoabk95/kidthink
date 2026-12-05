@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_STO_04_IDENTITY: SkillIdentity = {
   code: "C5.STO.04",
+  taxonomy_key: "language.storytelling.story-cause-effect",
   strand_code: "C5.STO",
   competency_code: "C5",
   name: "Nguyên nhân – kết quả trong truyện",

@@ -158,4 +158,19 @@ describe("KidPlayLimitModal component (Task #286 & #293 S4)", () => {
       "Đã cấp 30 phút hôm nay; tối đa 30 phút/ngày."
     );
   });
+
+  it("nhận ageProfile và chọn 2 hoạt động ngoài màn hình phù hợp từ pickOffscreenActivities", () => {
+    const wrapper = mount(KidPlayLimitModal, {
+      props: {
+        childUuid: "uuid-child-1",
+        ageProfile: "toddler",
+      },
+      global: { stubs: globalStubs },
+    });
+
+    const cards = wrapper.findAll('[data-testid="offscreen-activity-card"]');
+    expect(cards).toHaveLength(2);
+    expect(wrapper.text()).toContain("Xếp đồ chơi yêu thích");
+    expect(wrapper.text()).toContain("Bắt chước dáng đi bạn thú");
+  });
 });

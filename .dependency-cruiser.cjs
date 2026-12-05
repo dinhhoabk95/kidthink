@@ -139,6 +139,62 @@ module.exports = {
       },
     },
     {
+      name: "no-ui-to-game-engine",
+      comment:
+        "engine-kernel 7.1: packages/ui không được import ngược game-engine " +
+        "(tokens sống ở @mindkid/shared/design-tokens; game-engine chỉ re-export).",
+      severity: "error",
+      from: { path: "^packages/ui/" },
+      to: { path: "(^packages/game-engine/|^@mindkid/game-engine)" },
+    },
+    {
+      name: "no-primitives-to-render-or-templates",
+      comment:
+        "engine-kernel 6.x: primitive là logic headless nạp lười — chỉ nhập kernel, " +
+        "play-rules, shared, zod và file trong primitives/; cấm mọi phần khác của " +
+        "game-engine (render, templates, layout, systems... kéo Canvas vào chunk " +
+        "primitive) và các package/app khác.",
+      severity: "error",
+      from: { path: "^packages/game-engine/src/primitives/" },
+      to: {
+        path: "(^packages/game-engine/src/|^packages/(?!kernel/|play-rules/|shared/)[^/]+/|^apps/)",
+        pathNot: "^packages/game-engine/src/primitives/",
+      },
+    },
+    {
+      name: "no-kernel-forbidden-imports",
+      comment:
+        "engine-kernel: packages/kernel là lõi headless, chạy được trong Node/Worker. " +
+        "Cấm nhập game-engine, play-rules, ui, apps, db (module lõi Node: rule " +
+        "no-node-core-in-pure-packages; DOM/Canvas/Web Audio: kernel/tests/gates/headless).",
+      severity: "error",
+      from: { path: "^packages/kernel/" },
+      to: {
+        path: "(^packages/(game-engine|play-rules|ui|db|content-build|play)/|^@mindkid/(game-engine|play-rules|ui|db|content-build|play)|^apps/)",
+      },
+    },
+    {
+      name: "no-play-rules-forbidden-imports",
+      comment:
+        "engine-kernel: packages/play-rules là luật chơi thuần TS. Chỉ được nhập " +
+        "kernel; cấm game-engine (templates/render), ui, apps, db (module lõi Node: " +
+        "rule no-node-core-in-pure-packages).",
+      severity: "error",
+      from: { path: "^packages/play-rules/" },
+      to: {
+        path: "(^packages/(game-engine|ui|db|content-build|play)/|^@mindkid/(game-engine|ui|db|content-build|play)|^apps/)",
+      },
+    },
+    {
+      name: "no-node-core-in-pure-packages",
+      comment:
+        "engine-kernel: nguồn của kernel và play-rules KHÔNG import module lõi Node " +
+        "(fs, path, crypto...) để chạy được ở Worker/trình duyệt. Test thì được.",
+      severity: "error",
+      from: { path: "^packages/(kernel|play-rules)/src/" },
+      to: { dependencyTypes: ["core"] },
+    },
+    {
       name: "no-db-package-forbidden-imports",
       comment:
         "BR-MPA-05: packages/db chỉ là tầng kết nối PostgreSQL. Cấm nhập content, " +

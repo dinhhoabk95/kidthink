@@ -3,6 +3,7 @@ import { numeralItem } from "#src/inventories/index";
 
 export const C1_SUB_04_IDENTITY: SkillIdentity = {
   code: "C1.SUB.04",
+  taxonomy_key: "mathematics.operations.subtract-within-ten",
   strand_code: "C1.SUB",
   competency_code: "C1",
   name: "Trừ trong phạm vi 10",

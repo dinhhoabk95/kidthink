@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_INF_01_IDENTITY: SkillIdentity = {
   code: "C3.INF.01",
+  taxonomy_key: "cognition.reasoning.infer-missing-object",
   strand_code: "C3.INF",
   competency_code: "C3",
   name: "Đoán vật còn thiếu",

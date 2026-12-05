@@ -1,5 +1,6 @@
 /** @generated from TEMPLATES@a1b2c3d4 — DO NOT EDIT MANUALLY (BR-TAK-03) */
 
+import { resolveContentPack } from "#src/content-pack.js";
 import type { EngineConfig } from "#src/core.js";
 import { type GameSession, TemplateGameSession } from "#src/game-session.js";
 import { getTemplateInput } from "#src/generated/input-registry";
@@ -203,7 +204,7 @@ export function createGameSessionSync(
     );
   }
   const session: GameSession = Reflect.construct(SessionClass, [
-    cfg.content_pack,
+    resolveContentPack(templateCode, cfg.content_pack),
     cfg.difficulty_params,
     cfg.layout_seed,
     cfg.theme_id,

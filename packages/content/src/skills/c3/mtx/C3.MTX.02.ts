@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_MTX_02_IDENTITY: SkillIdentity = {
   code: "C3.MTX.02",
+  taxonomy_key: "cognition.reasoning.matrix-fit-grid-rule",
   strand_code: "C3.MTX",
   competency_code: "C3",
   name: "Ghép hình đúng quy luật ô vuông",

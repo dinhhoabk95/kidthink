@@ -1,0 +1,8 @@
+// Mẫu vi phạm cho cổng no-ranking: mỗi dòng phải làm cổng đỏ.
+export interface Bad {
+  ranking: number;
+  leaderboard: string[];
+  winner: string;
+  score: number;
+  loser: string;
+}

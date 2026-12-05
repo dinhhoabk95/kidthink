@@ -136,6 +136,11 @@ export const PRIVACY_LINKS: readonly PrivacyLinkItem[] = [
     desc: "Xem lại các điều khoản đã ký kết, xem tóm tắt thay đổi và quản lý đồng ý dữ liệu",
   },
   {
+    to: "/me/settings/device",
+    title: "Camera, micro và tủ kỷ niệm",
+    desc: "Bật hoặc tắt camera, micro cho bé trên thiết bị này và quản lý tranh, bản thu lưu trên thiết bị",
+  },
+  {
     to: "/me/settings/delete",
     title: "Xoá tài khoản và dữ liệu",
     desc: "Yêu cầu xoá vĩnh viễn tài khoản và toàn bộ hồ sơ dữ liệu học tập của bé",

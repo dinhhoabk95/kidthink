@@ -3,6 +3,7 @@ import { numeralItem } from "#src/inventories/index";
 
 export const C1_NCOMP_11_IDENTITY: SkillIdentity = {
   code: "C1.NCOMP.11",
+  taxonomy_key: "mathematics.operations.number-composition-parts",
   strand_code: "C1.NCOMP",
   competency_code: "C1",
   name: "Thành phần số",

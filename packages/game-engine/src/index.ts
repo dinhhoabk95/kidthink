@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 // Public barrel entry point for @mindkid/game-engine (BR-MPA-01)
 
+export type { InputEvent } from "@mindkid/kernel";
 export { EmojiRef } from "./contracts/shared-fields";
 export type {
   AgeBand,
@@ -66,6 +67,22 @@ export {
   type VocabularyEntry,
 } from "./generators/index.js";
 export {
+  createInputGate,
+  dispatchInputEvent,
+  gestureToInputEvent,
+  type InputDispatchOutcome,
+  type InputTargetSession,
+  inputEventToGesture,
+  inputVerbsOfPlayVerbs,
+  type SessionInputGateOptions,
+} from "./input/semantic.js";
+export {
+  sessionTouchTolerance,
+  TOUCH_TOLERANCE_BY_AGE_PROFILE,
+  type TouchTolerance,
+  touchToleranceOfProfile,
+} from "./input/touch-tolerance.js";
+export {
   acceptsDragVerb,
   type Beat,
   type ClientPoint,
@@ -101,6 +118,36 @@ export {
   spokenKeywordForAsset,
 } from "./labels/spoken-keyword.js";
 export {
+  type AdultScreen,
+  buildCoPlayCelebration,
+  buildCoPlayScreens,
+  CO_PLAY_ENTITLEMENT,
+  CO_PLAY_MAX_PLAYERS,
+  type CoPlayActivityContent,
+  type CoPlayAvailability,
+  type CoPlayCelebration,
+  type CoPlayEntitlementKey,
+  type CoPlayerKind,
+  type CoPlayLayout,
+  type CoPlayMode,
+  type CoPlayPlayer,
+  type CoPlayPlayerSettings,
+  type CoPlayScreens,
+  coPlayAvailability,
+  coPlayTouchFloor,
+  type KidScreen,
+  leakedAnswers,
+  longTermRecordOwner,
+  planCoPlayLayout,
+  REMOTE_PLAY,
+  type RemotePlayStatus,
+  type RosterIssue,
+  rectsOverlap,
+  requestRemotePlay,
+  settingsForPlayers,
+  validateCoPlayRoster,
+} from "./layout/co-play.js";
+export {
   getTouchFloor,
   getTouchFloorLogicPx,
   LOGIC_HEIGHT,
@@ -131,6 +178,19 @@ export {
   isPointInSlot,
   TAP_TOLERANCE_PX,
 } from "./layout/hit-test.js";
+export {
+  type LayoutBaseInput,
+  layoutForPlayers,
+  MAX_PLAYERS,
+  type PlayerLayout,
+  type PlayerSpec,
+  type PlayerZone,
+  partitionPlayerZones,
+  sessionTouchFloor,
+  touchFloorOfProfile,
+  touchFloorViolations,
+  youngestProfile,
+} from "./layout/player-zones.js";
 export {
   isLayoutId,
   LAYOUT_IDS,

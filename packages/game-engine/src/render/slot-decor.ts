@@ -3,7 +3,6 @@ import type { Slot } from "#src/layout/types";
 import { designTokens } from "#src/systems/designTokens";
 import type { RenderSystem } from "#src/systems/render-system";
 import { alpha } from "./color-utils.js";
-import { getEmojiSprite } from "./sprite-registry.js";
 import {
   applyCanvasFontAtSize,
   canvasFontPx,
@@ -76,24 +75,6 @@ export function drawEmptyTargetSlot(
     Math.max(10, r * 0.2)
   );
   ctx.stroke();
-  ctx.restore();
-}
-
-export function drawSlotOutline(
-  ctx: CanvasRenderingContext2D,
-  slot: Slot,
-  color: string,
-  lineWidth: number
-): void {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lineWidth;
-  ctx.strokeRect(
-    slot.x - slot.hitW / 2,
-    slot.y - slot.hitH / 2,
-    slot.hitW,
-    slot.hitH
-  );
   ctx.restore();
 }
 
@@ -212,7 +193,7 @@ export function drawLabelText(
   ctx.restore();
 }
 
-export function drawCounterBadge(
+function drawCounterBadge(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -245,231 +226,6 @@ export function drawProgressBadge(
 ): void {
   const { space, scale } = spaceOf(rs);
   drawCounterBadge(ctx, rs.LOGIC_WIDTH - 44, 40, current, total, space, scale);
-}
-
-export function drawDividerLine(
-  ctx: CanvasRenderingContext2D,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number
-): void {
-  ctx.save();
-  ctx.strokeStyle = designTokens.colors.surface[200];
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-  ctx.restore();
-}
-
-export function drawMatchLine(
-  ctx: CanvasRenderingContext2D,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  color: string = designTokens.colors.semantic.success[500]
-): void {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-  ctx.restore();
-}
-
-export function drawGridCell(
-  ctx: CanvasRenderingContext2D,
-  slot: Slot,
-  fill: string,
-  border: string
-): void {
-  ctx.save();
-  ctx.fillStyle = fill;
-  const rx = slot.x - slot.hitW / 2;
-  const ry = slot.y - slot.hitH / 2;
-  ctx.fillRect(rx, ry, slot.hitW, slot.hitH);
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(rx, ry, slot.hitW, slot.hitH);
-  ctx.restore();
-}
-
-/** Vẽ thẻ manh mối bo góc theo đúng kích thước ngang/dọc của slot (GT-009). */
-export function drawClueBannerSlot(
-  ctx: CanvasRenderingContext2D,
-  slot: Slot,
-  fill: string,
-  border: string
-): void {
-  const rx = slot.x - slot.w / 2;
-  const ry = slot.y - slot.h / 2;
-  const radius = Math.min(16, Math.min(slot.w, slot.h) * 0.28);
-  ctx.save();
-  ctx.save();
-  ctx.shadowColor = alpha(designTokens.colors.montessori.woodBorder, 0.16);
-  ctx.shadowBlur = 8;
-  ctx.shadowOffsetY = 4;
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.roundRect(rx, ry, slot.w, slot.h, radius);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(rx, ry, slot.w, slot.h, radius);
-  ctx.stroke();
-  ctx.restore();
-}
-
-/** Vẽ chữ manh mối 1 hoặc 2 dòng (GT-009). */
-export function drawClueText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxW: number,
-  fontSize = 16,
-  color = designTokens.colors.surface[700]
-): void {
-  ctx.save();
-  ctx.fillStyle = color;
-  applyCanvasFontAtSize(ctx, fontSize, "sans");
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const metrics = ctx.measureText(text);
-  if (metrics.width > maxW && text.includes(" ")) {
-    const words = text.split(" ");
-    const mid = Math.ceil(words.length / 2);
-    const line1 = words.slice(0, mid).join(" ");
-    const line2 = words.slice(mid).join(" ");
-    ctx.fillText(line1, x, y - 10, maxW);
-    ctx.fillText(line2, x, y + 10, maxW);
-  } else {
-    ctx.fillText(text, x, y, maxW);
-  }
-  ctx.restore();
-}
-
-/** Ký hiệu của một manh mối số — không chữ, trẻ chưa biết đọc vẫn hiểu hướng (`BR-ENG-10`). */
-export type ClueSymbol =
-  | { kind: "greater_than" | "less_than" | "not_equal"; value: number }
-  | { kind: "between"; min: number; max: number }
-  | { kind: "other" };
-
-function strokeClueArrow(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-  dir: "up" | "down" | "both"
-): void {
-  const half = size / 2;
-  const head = size * 0.28;
-  ctx.beginPath();
-  if (dir === "both") {
-    // Mũi tên hai đầu nằm ngang: "ở giữa hai số".
-    ctx.moveTo(x - half, y);
-    ctx.lineTo(x + half, y);
-    ctx.moveTo(x - half + head, y - head);
-    ctx.lineTo(x - half, y);
-    ctx.lineTo(x - half + head, y + head);
-    ctx.moveTo(x + half - head, y - head);
-    ctx.lineTo(x + half, y);
-    ctx.lineTo(x + half - head, y + head);
-  } else {
-    const tip = dir === "up" ? y - half : y + half;
-    const tail = dir === "up" ? y + half : y - half;
-    const back = dir === "up" ? head : -head;
-    ctx.moveTo(x, tail);
-    ctx.lineTo(x, tip);
-    ctx.moveTo(x - head, tip + back);
-    ctx.lineTo(x, tip);
-    ctx.lineTo(x + head, tip + back);
-  }
-  ctx.stroke();
-}
-
-/** Vẽ ký hiệu manh mối số trong thẻ: chữ số kèm mũi tên lớn hơn/bé hơn/khác/ở giữa (GT-009). */
-export function drawClueSymbol(
-  ctx: CanvasRenderingContext2D,
-  slot: Slot,
-  symbol: ClueSymbol,
-  color = designTokens.colors.surface[700]
-): void {
-  const fontSize = Math.max(18, Math.min(40, Math.floor(slot.h * 0.5)));
-  const arrow = fontSize * 0.9;
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.strokeStyle = designTokens.colors.montessori.amber;
-  ctx.lineWidth = 4;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  applyCanvasFontAtSize(ctx, fontSize, "sans");
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  if (symbol.kind === "other") {
-    const magSprite = getEmojiSprite("\u{1F50D}");
-    if (magSprite) {
-      const sz = Math.round(fontSize * 1.15);
-      const half = sz / 2;
-      ctx.drawImage(magSprite, slot.x - half, slot.y - half, sz, sz);
-    } else {
-      ctx.fillText("\u{1F50D}", slot.x, slot.y);
-    }
-  } else if (symbol.kind === "between") {
-    const gap = Math.min(slot.w * 0.28, fontSize * 2);
-    ctx.fillText(String(symbol.min), slot.x - gap - fontSize * 0.6, slot.y);
-    strokeClueArrow(ctx, slot.x, slot.y, gap * 1.2, "both");
-    ctx.fillText(String(symbol.max), slot.x + gap + fontSize * 0.6, slot.y);
-  } else {
-    const offset = fontSize * 0.9;
-    ctx.fillText(String(symbol.value), slot.x - offset / 2, slot.y);
-    if (symbol.kind === "not_equal") {
-      const tx = slot.x - offset / 2;
-      const r = fontSize * 0.7;
-      ctx.strokeStyle = designTokens.colors.montessori.coral;
-      ctx.beginPath();
-      ctx.moveTo(tx - r, slot.y + r);
-      ctx.lineTo(tx + r, slot.y - r);
-      ctx.stroke();
-    } else {
-      strokeClueArrow(
-        ctx,
-        slot.x + fontSize * 0.9,
-        slot.y,
-        arrow,
-        symbol.kind === "greater_than" ? "up" : "down"
-      );
-    }
-  }
-  ctx.restore();
-}
-
-/** Vẽ đường gạch chéo loại trừ ứng viên (GT-009). */
-export function drawSlashLine(
-  ctx: CanvasRenderingContext2D,
-  slot: Slot,
-  color = designTokens.colors.surface[500],
-  lineWidth = 3
-): void {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lineWidth;
-  ctx.lineCap = "round";
-  const half = Math.min(slot.w, slot.h) * 0.35;
-  ctx.beginPath();
-  ctx.moveTo(slot.x - half, slot.y - half);
-  ctx.lineTo(slot.x + half, slot.y + half);
-  ctx.stroke();
-  ctx.restore();
 }
 
 /** Viền bo góc quanh nhóm ô lưới (GT-011). */

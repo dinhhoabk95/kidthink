@@ -80,6 +80,10 @@ if (await hasEntitlement(userId, "play_premium_games")) { … }
 | `BR-ENT-08` | Add-on là **trục độc lập** — không mở `access_tier` nào | Chi phí add-on là biến phí; gộp vào tier cố định mất kiểm soát chi phí |
 | `BR-ENT-09` | Mọi thao tác cấp/thu hồi ghi `audit_logs` kèm lý do bắt buộc | Cấp quyền tay là đường lạm dụng dễ nhất |
 | `BR-ENT-10` | Quota reset theo **múi giờ ICT (UTC+7)**, mốc 00:00 | Lỗi múi giờ chỉ hiện ra một giờ trong ngày — đúng giờ trẻ hay chơi |
+| `BR-ENT-11` | Tính năng nâng cao (`motion_play`, `voice_reading`, `family_multiplayer`, `progress_report`, `program_access`) gate bằng **khóa riêng**, không gắn vào bậc `access_tier` | Bậc nội dung và tính năng là hai trục; gộp lại thì mua một tính năng kéo theo mở cả bậc |
+| `BR-ENT-12` | Thiếu khóa tính năng nâng cao → chạy **phương án thay thế dùng được** (ví dụ `offscreen` cho `motion_play`, người lớn đọc cùng bé cho `voice_reading`), không khóa cứng bé | Tầng cơ bản vẫn có giá trị đủ để tin sản phẩm; chặn cứng bé giữa chừng là lỗi trải nghiệm, không phải lợi thế thương mại |
+| `BR-ENT-13` | Khóa `classroom_tools` và `create_custom_activity` mở **bề mặt** (ví dụ `teacher-hub`), không mở **vai trò**. Cấm — **NEVER** thêm cột `role`/`persona` hay nhánh `if (isTeacher)` — theo `BR-ACT-05` (không cột vai trò trên `users`) | Một User, nhiều năng lực; nhãn nghề nghiệp sẽ lệch khỏi gói đã mua |
+| `BR-ENT-14` | Quota `daily_play_minutes` theo gói là **trần kỹ thuật**, không phải quyền lợi bán. Giới hạn thật do phụ huynh đặt — [`healthy-play-limits.md`](../04-play/healthy-play-limits.md) `BR-HPL-09` | Dùng số phút để bán gói là khuyến khích chơi nhiều hơn, trái hướng sức khỏe của sản phẩm |
 
 ## 7. Data
 
@@ -100,9 +104,31 @@ if (await hasEntitlement(userId, "play_premium_games")) { … }
 | `create_custom_game` | creator | Không | `addon_custom_game` |
 | `use_ai_analysis` | ai | Không | `addon_ai` |
 | `use_ai_search` | ai | Không | `addon_ai` |
+| `motion_play` | content | Không | khai báo trước — chưa gói nào cấp |
+| `voice_reading` | content | Không | khai báo trước — chưa gói nào cấp |
+| `family_multiplayer` | content | Không | khai báo trước — chưa gói nào cấp |
+| `progress_report` | report | Không | khai báo trước — chưa gói nào cấp |
+| `program_access` | content | Không | khai báo trước — chưa gói nào cấp (gói `pack`, `package-catalog.md` §7.2) |
+| `classroom_tools` | account | Không | `addon_educator` |
+| `create_custom_activity` | creator | Không | `addon_educator` |
 
-**13 key. 8 mở được ở MVP, 5 khai báo trước.** Key add-on tồn tại trong registry nhưng
-`package_entitlements` không có hàng nào cấp chúng ở MVP.
+**20 key. 8 mở được ở MVP, 12 khai báo trước.** Key khai báo trước tồn tại trong registry
+(`BR-ENT-04`) nhưng `package_entitlements` không có hàng nào cấp chúng ở MVP. Gói nào cấp key
+nào (và gói `pack` mở key `program_access` kèm tập lesson của gói) do
+[`package-catalog.md`](package-catalog.md) §7.2 sở hữu.
+
+Khóa chưa đăng ký bị chặn: `assertEntitlementKey(key)` ném `UNKNOWN_ENTITLEMENT_KEY` (§8), và
+`entitlements.entitlement_key` là FK thật tới registry nên không ghi được khóa lạ.
+
+**Phương án thay thế khi thiếu khóa** (`BR-ENT-12`):
+
+| Thiếu khóa | Hành vi thay thế |
+|---|---|
+| `motion_play` | Hoạt động chạy chế độ `offscreen` (người lớn hỗ trợ), không dùng camera |
+| `voice_reading` | Người lớn đọc cùng bé thay vì luyện đọc có nhận giọng |
+| `family_multiplayer` | Chơi một người, hoặc người lớn chơi kèm trên một thiết bị |
+| `progress_report` | Giữ `view_basic_report`; không hiện báo cáo mở rộng |
+| `program_access` | Nội dung gói không mở; bậc `core` và hoạt động mẫu vẫn dùng bình thường |
 
 ### 7.2 Bảng `entitlements`
 
@@ -128,6 +154,10 @@ Index: `(user_id, status, expires_at)`.
 | `custom_games_saved` | game | không reset | — | — | — *(add-on)* |
 | `ai_calls` | lượt | tháng | — | — | — *(add-on)* |
 | `upload_mb` | MB | không reset | — | — | — *(add-on)* |
+
+`daily_play_minutes` là **trần kỹ thuật** (`BR-ENT-14`): giới hạn thực tế do phụ huynh đặt cho
+từng bé và luôn thắng quota gói. Trang gói **không** nêu số phút này như quyền lợi.
+`child_profiles` của gói `addon_educator` được nâng thêm — con số **chờ chốt** (§11 Q4).
 
 Quota **không phải** entitlement. Entitlement trả lời "có được không"; quota trả lời
 "còn bao nhiêu". Một tính năng có thể cần cả hai.
@@ -215,6 +245,27 @@ Scenario: BR-ENT-08 — add-on không mở tier game
   When user gọi một game level access_tier = standard
   Then hệ thống trả 403
 
+Scenario: BR-ENT-12 — thiếu khóa nâng cao chạy phương án thay thế
+  Given user không có entitlement voice_reading
+  When bé mở hoạt động luyện đọc
+  Then hệ thống hiện chế độ người lớn đọc cùng bé
+  And không trả 403 và không chặn bé
+
+Scenario: BR-ENT-13 — khóa giáo viên không tạo vai trò
+  Given user có entitlement classroom_tools
+  When đọc bảng users
+  Then không có cột role hoặc persona
+  And teacher-hub hiện theo khóa classroom_tools
+
+Scenario: BR-ENT-03 — khóa chưa đăng ký bị chặn
+  When gate kiểm một key không có trong registry
+  Then hệ thống ném UNKNOWN_ENTITLEMENT_KEY
+
+Scenario: BR-ENT-14 — quota gói không vượt giới hạn phụ huynh
+  Given gói cho 90 phút mỗi ngày và phụ huynh đặt giới hạn 30 phút cho bé
+  When bé chơi đủ 30 phút
+  Then phiên mới bị chặn dù quota gói còn
+
 Scenario: BR-ENT-10 — quota reset đúng nửa đêm ICT
   Given user đã dùng hết daily_play_minutes lúc 23:50 ICT
   When đồng hồ sang 00:01 ICT ngày hôm sau
@@ -232,7 +283,7 @@ Scenario: BR-ENT-10 — quota reset đúng nửa đêm ICT
 - Reset quota theo ICT.
 
 **Ask first**
-- Thêm entitlement key mới.
+- Thêm entitlement key mới (kèm cập nhật số đếm registry §7.1 và seed).
 - Đổi hạn mức quota của một gói.
 - Đổi TTL cache năng lực.
 - Cấp một key add-on cho gói MVP.
@@ -244,6 +295,8 @@ Scenario: BR-ENT-10 — quota reset đúng nửa đêm ICT
 - Degrade âm thầm khi quota cạn.
 - Xoá dữ liệu khi gói hết hạn.
 - Coi quota là entitlement.
+- Thêm cột/nhánh `role` hay `persona` để phân giáo viên với phụ huynh.
+- Khóa cứng bé khi thiếu khóa tính năng nâng cao.
 
 ## 11. Open questions
 
@@ -252,3 +305,4 @@ Scenario: BR-ENT-10 — quota reset đúng nửa đêm ICT
 | 1 | `daily_play_minutes` 30/60/90 đã đúng chưa? Cần đối chiếu khuyến nghị thời gian màn hình cho trẻ 3–6 | [`healthy-play-limits.md`](../04-play/healthy-play-limits.md) | Hoãn, chặn phase P1 | hoãn |
 | 2 | `grace_period` kéo dài bao lâu sau `expires_at`? | Luồng gia hạn | Hoãn, chặn phase P1 | hoãn |
 | 3 | Có cần ledger cho quota kiểu credit (`ai_calls`) không, hay counter là đủ? | P4 add-on AI | Hoãn, chặn phase P4 | hoãn |
+| 4 | Quota `child_profiles` cho `addon_educator` là bao nhiêu? Danh sách `pack` đầu tiên (chủ đề/mùa/nghề)? | Đặt `is_public` cho add-on | Hoãn, chặn phase P2 | người quyết |

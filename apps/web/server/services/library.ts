@@ -6,15 +6,15 @@ import {
   type ContentEntityType,
   type DbExecutor,
 } from "@mindkid/db";
-import {
-  createRepositories,
-  type MindKidRepositories,
-} from "@mindkid/db/repositories";
+import type { MindKidRepositories } from "@mindkid/db/repositories";
 import { QuotaExceededError } from "@mindkid/errors/billing";
 import { NotFoundError } from "@mindkid/errors/common";
 import { CodeAlreadyExistsError } from "@mindkid/errors/content";
 import { type AccessTier, TIER_ORDER, TIER_RANK } from "@mindkid/shared";
-import { useOwnerRepositories } from "#server/utils/repositories";
+import {
+  resolveOwnerRepositories,
+  useOwnerRepositories,
+} from "#server/utils/repositories";
 import { getGuestRecommendations } from "./recommendation.ts";
 
 export interface GetLibraryOptions {
@@ -51,21 +51,6 @@ interface ResolvedEntityMeta {
   isArchived: boolean;
 }
 
-function isRepositories(
-  target: DbExecutor | MindKidRepositories
-): target is MindKidRepositories {
-  return "library" in target;
-}
-
-function toRepositories(
-  target?: DbExecutor | MindKidRepositories
-): MindKidRepositories {
-  if (!target) {
-    return useOwnerRepositories();
-  }
-  return isRepositories(target) ? target : createRepositories(target);
-}
-
 export async function getUserCollections(userId: number): Promise<
   Array<{
     id: number;
@@ -92,7 +77,9 @@ export async function getUserCollections(
   maybeUserId?: number
 ) {
   const isLegacyCall = typeof first !== "number";
-  const repos = isLegacyCall ? toRepositories(first) : useOwnerRepositories();
+  const repos = isLegacyCall
+    ? resolveOwnerRepositories(first)
+    : useOwnerRepositories();
   const userId = isLegacyCall ? (maybeUserId as number) : first;
 
   const [userCols, countMap] = await Promise.all([
@@ -136,7 +123,9 @@ export async function createCollection(
   third?: string
 ) {
   const isLegacyCall = typeof first !== "number";
-  const repos = isLegacyCall ? toRepositories(first) : useOwnerRepositories();
+  const repos = isLegacyCall
+    ? resolveOwnerRepositories(first)
+    : useOwnerRepositories();
   const userId = isLegacyCall ? (second as number) : first;
   const name = isLegacyCall ? (third as string) : (second as string);
 
@@ -210,7 +199,7 @@ export async function addLibraryItem(
 ) {
   const isLegacyCall = maybeParams !== undefined;
   const repos = isLegacyCall
-    ? toRepositories(first as DbExecutor | MindKidRepositories)
+    ? resolveOwnerRepositories(first as DbExecutor | MindKidRepositories)
     : useOwnerRepositories();
   const params = isLegacyCall ? maybeParams : (first as AddLibraryItemParams);
 
@@ -281,7 +270,7 @@ export async function removeLibraryItem(
 ) {
   const isLegacyCall = maybeParams !== undefined;
   const repos = isLegacyCall
-    ? toRepositories(first as DbExecutor | MindKidRepositories)
+    ? resolveOwnerRepositories(first as DbExecutor | MindKidRepositories)
     : useOwnerRepositories();
   const params = isLegacyCall
     ? maybeParams
@@ -391,7 +380,7 @@ export async function getUserLibrary(
 ) {
   const isLegacyCall = maybeOptions !== undefined;
   const repos = isLegacyCall
-    ? toRepositories(first as DbExecutor | MindKidRepositories)
+    ? resolveOwnerRepositories(first as DbExecutor | MindKidRepositories)
     : useOwnerRepositories();
   const options = isLegacyCall ? maybeOptions : (first as GetLibraryOptions);
 

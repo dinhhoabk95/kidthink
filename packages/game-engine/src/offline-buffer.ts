@@ -1,3 +1,5 @@
+import type { Clock } from "@mindkid/kernel";
+import { systemClock } from "#src/clock";
 import {
   isCritical as checkIsCritical,
   sanitizeTelemetryPayload as cleanTelemetryPayload,
@@ -116,6 +118,8 @@ export interface OfflineEventBufferOptions {
   sendBatch?: SendBufferedBatchFn;
   flushIntervalMs?: number;
   persistIntervalMs?: number;
+  /** Đồng hồ inject (engine-kernel 2.2); mặc định đồng hồ hệ thống. */
+  clock?: Clock;
 }
 
 export interface IngestibleTelemetryEvent {
@@ -179,6 +183,7 @@ export class OfflineEventBuffer {
   private readonly sendBatch: SendBufferedBatchFn | null;
   private readonly flushIntervalMs: number;
   private readonly persistIntervalMs: number;
+  private readonly clock: Clock;
 
   constructor(options?: OfflineEventBufferOptions) {
     if (options?.isGuest) {
@@ -189,6 +194,7 @@ export class OfflineEventBuffer {
     this.sendBatch = options?.sendBatch ?? null;
     this.flushIntervalMs = options?.flushIntervalMs ?? FLUSH_INTERVAL_MS;
     this.persistIntervalMs = options?.persistIntervalMs ?? PERSIST_INTERVAL_MS;
+    this.clock = options?.clock ?? systemClock;
   }
 
   initSession(meta: SessionMeta): void {
@@ -233,7 +239,7 @@ export class OfflineEventBuffer {
       throw new Error("Session not initialized in OfflineEventBuffer");
     }
 
-    const now = Date.now();
+    const now = this.clock.nowMs();
     const seq = this.getNextSeq();
     this.seenSeqs.add(seq);
     const ev: BufferedEvent = {
@@ -262,7 +268,7 @@ export class OfflineEventBuffer {
       throw new Error("Session not initialized in OfflineEventBuffer");
     }
     const added: BufferedEvent[] = [];
-    const now = Date.now();
+    const now = this.clock.nowMs();
     const existingSeqs = new Set(this.memoryEvents.map((e) => e.seq));
 
     for (const item of events) {
@@ -317,7 +323,7 @@ export class OfflineEventBuffer {
   }
 
   pruneBuffer(): void {
-    const now = Date.now();
+    const now = this.clock.nowMs();
     const beforeLen = this.memoryEvents.length;
 
     this.memoryEvents = this.memoryEvents.filter((e) => {
@@ -407,7 +413,7 @@ export class OfflineEventBuffer {
       return { accepted: 0, skipped: 0, allFlushed: true };
     }
 
-    const now = Date.now();
+    const now = this.clock.nowMs();
     const fresh = persisted.filter(
       (e) => now - e.queued_at <= MAX_EVENT_AGE_MS
     );

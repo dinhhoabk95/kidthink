@@ -33,6 +33,10 @@ const fetchAndStartGame = vi.fn(
     })
 );
 
+vi.mock("~/composables/play/use-kid-profile", () => ({
+  useKidProfile: () => ({ activeChild: ref(null) }),
+}));
+
 vi.mock("~/composables/play/use-play-error", () => ({
   usePlayError: () => ({
     errorMessage,

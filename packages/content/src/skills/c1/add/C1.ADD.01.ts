@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_ADD_01_IDENTITY: SkillIdentity = {
   code: "C1.ADD.01",
+  taxonomy_key: "mathematics.operations.add-with-objects",
   strand_code: "C1.ADD",
   competency_code: "C1",
   name: "Cộng bằng đồ vật",

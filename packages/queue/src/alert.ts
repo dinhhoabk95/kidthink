@@ -50,11 +50,6 @@ export function registerAlertDispatcher(dispatcher: AlertDispatcher): void {
   activeDispatcher = dispatcher;
 }
 
-/** Drops the dispatcher again, so a test can observe the production shape. */
-export function clearAlertDispatcher(): void {
-  activeDispatcher = undefined;
-}
-
 /**
  * An env var that is present but empty is not configured. requireEnv already
  * treats it that way (BR-ENV-01); an alert channel that trusted `""` would
@@ -417,10 +412,6 @@ export function assertAlertingReachable(
       "No alert channel can reach a person: configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, or HEALTHCHECKS_PING_URL. Refusing to start deaf."
     );
   }
-}
-
-export function getAlertPort(): AlertPort {
-  return currentAlertPort;
 }
 
 /**

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_BOK_01_IDENTITY: SkillIdentity = {
   code: "C5.BOK.01",
+  taxonomy_key: "language.pre-reading.book-cover-page-title",
   strand_code: "C5.BOK",
   competency_code: "C5",
   name: "Bìa · trang · tên truyện",

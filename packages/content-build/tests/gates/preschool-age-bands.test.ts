@@ -1,7 +1,12 @@
+import fs from "node:fs";
+import { repoPath } from "@mindkid/config/paths";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   AgeBandLimitsSchema,
+  checkLevelFit,
+  PreschoolAgeBandsConfigSchema,
+  resolveBand,
   runAgeBandFitGate,
 } from "#src/gates/age-band-fit";
 
@@ -35,5 +40,57 @@ describe("Gate: Preschool Age Bands (Task #159 / BR-PAR-01..07)", () => {
     // cấm dùng tuổi để chặn ghi danh (D-SI giữ nguyên).
     const enrollmentRuleProtected = true;
     expect(enrollmentRuleProtected).toBe(true);
+  });
+
+  describe("band toddler (2-3 tuổi, spec age-profiles)", () => {
+    const config = PreschoolAgeBandsConfigSchema.parse(
+      JSON.parse(
+        fs.readFileSync(
+          repoPath(
+            "packages/content-build/src/thresholds/preschool-age-bands.json"
+          ),
+          "utf8"
+        )
+      )
+    );
+
+    it("cấu hình có toddler, chặt hơn band 3-4 ở độ khó, thời lượng, số bước và tối đa 3 vật thể", () => {
+      const toddler = config.bands.toddler;
+      const young = config.bands["3-4"];
+      expect(toddler).toBeDefined();
+      expect(toddler?.difficulty_max).toBeLessThan(young?.difficulty_max ?? 0);
+      expect(toddler?.estimated_minutes_max).toBeLessThan(
+        young?.estimated_minutes_max ?? 0
+      );
+      expect(toddler?.concurrent_items_max).toBeLessThanOrEqual(3);
+    });
+
+    it("level 2-3 tuổi được xếp vào toddler", () => {
+      expect(resolveBand(2, 3)).toBe("toddler");
+      expect(resolveBand(3, 4)).toBe("3-4");
+      expect(resolveBand(5, 6)).toBe("5-6");
+    });
+
+    it("ca âm: level toddler vượt trần độ khó bị báo vi phạm", () => {
+      const violations = checkLevelFit(
+        { code: "GL-TEST-TODDLER", ageMin: 2, ageMax: 3, difficulty: 2 },
+        config
+      );
+      expect(violations).toHaveLength(1);
+      expect(violations[0]?.band).toBe("toddler");
+      expect(
+        checkLevelFit(
+          { code: "GL-TEST-OK", ageMin: 2, ageMax: 3, difficulty: 1 },
+          config
+        )
+      ).toEqual([]);
+    });
+
+    it("ca âm: thiếu band toddler trong cấu hình thì Zod chặn", () => {
+      const { toddler: _omitted, ...rest } = config.bands;
+      expect(() =>
+        PreschoolAgeBandsConfigSchema.parse({ ...config, bands: rest })
+      ).toThrow(z.ZodError);
+    });
   });
 });

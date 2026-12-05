@@ -85,6 +85,12 @@ export const PURGE_TABLE_CLASSIFICATIONS: readonly TablePurgeMetadata[] = [
     legalBasis: "BR-CDC-10 & BR-ADL-01",
   },
   {
+    tableName: "milestone_observations",
+    classification: "delete",
+    reason: "Xoá dữ liệu quan sát mốc phát triển của trẻ khi xoá hồ sơ trẻ",
+    legalBasis: "BR-CDC-10 & BR-ADL-01",
+  },
+  {
     tableName: "child_badges",
     classification: "delete",
     reason: "Xoá huy hiệu đạt được của trẻ khi xoá hồ sơ trẻ",

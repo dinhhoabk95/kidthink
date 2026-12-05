@@ -1,0 +1,29 @@
+{
+  "name": "@mindkid/play-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./systems/*": "./src/systems/*.ts",
+    "./mechanics/*": "./src/mechanics/*.ts"
+  },
+  "imports": {
+    "#src/*.js": "./src/*.ts",
+    "#src/*": "./src/*.ts",
+    "#tests/*.js": "./tests/*.ts",
+    "#tests/*": "./tests/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mindkid/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@mindkid/config": "workspace:*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  }
+}

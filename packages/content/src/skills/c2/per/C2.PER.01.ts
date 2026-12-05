@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_PER_01_IDENTITY: SkillIdentity = {
   code: "C2.PER.01",
+  taxonomy_key: "mathematics.shapes-space.perspective-view-from-front",
   strand_code: "C2.PER",
   competency_code: "C2",
   name: "Nhìn từ phía trước",

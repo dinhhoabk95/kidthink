@@ -243,7 +243,7 @@
     children: ChildProfileItem[];
   }
 
-  const MIN_AGE = 3;
+  const MIN_AGE = 2;
   const MAX_AGE = 6;
   const DEFAULT_AVATAR_ID = AVATAR_PRESETS[0]?.id ?? "avatar-preset-01";
 
@@ -265,7 +265,7 @@
   const loading = ref(true);
   const loadError = ref("");
   const displayName = ref("");
-  const birthYear = ref<number>(currentYear - MIN_AGE);
+  const birthYear = ref<number>(currentYear - 3);
   const loadedBirthYear = ref<number | null>(null);
   const avatarId = ref<string>(DEFAULT_AVATAR_ID);
   const relationship = ref<RelationshipKind>("child");

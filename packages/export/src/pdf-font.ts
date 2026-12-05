@@ -23,7 +23,7 @@ function isVietnameseCodePoint(codePoint: number): boolean {
   );
 }
 
-export function getGlyphAdvanceWidth(codePoint: number, bold: boolean): number {
+function getGlyphAdvanceWidth(codePoint: number, bold: boolean): number {
   const boldOffset = bold ? 40 : 0;
   if (codePoint === 0x20) {
     return 280;

@@ -550,14 +550,14 @@ describe("DatabaseManager (DB) & Multi-Driver Engine (SQLite & Cloudflare D1)", 
     }
   });
 
-  it("initializes all 66 schema tables via initLocalSqlite and enforces BR-DM-05 & BR-SPT-07 immutability triggers", async () => {
+  it("initializes all 67 schema tables via initLocalSqlite and enforces BR-DM-05 & BR-SPT-07 immutability triggers", async () => {
     const initDir = createTempSqliteDir("mk-sqlite-init-");
     const summary = initLocalSqlite(initDir);
 
     const allTables = collectAllTables();
-    expect(allTables.length).toBe(66);
-    expect(summary.schemaTableCount).toBe(66);
-    expect(summary.createdTableCount).toBe(66);
+    expect(allTables.length).toBe(67);
+    expect(summary.schemaTableCount).toBe(67);
+    expect(summary.createdTableCount).toBe(67);
     expect(summary.triggerCount).toBe(5);
 
     const sqliteDb = DB.connection("sqlite");

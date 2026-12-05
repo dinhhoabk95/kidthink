@@ -5,6 +5,7 @@
   "compatibility_date": "2026-04-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  "routes": [{ "pattern": "mamnon.site/*", "zone_name": "mamnon.site" }],
   "assets": {
     "directory": ".output/public",
     "binding": "ASSETS",
@@ -12,23 +13,33 @@
   },
   "vars": {
     "MINDKID_RUNTIME": "cloudflare",
-    "STORAGE_DRIVER": "d1-blobs"
+    "STORAGE_DRIVER": "d1-blobs",
+    "SITE_URL": "https://mamnon.site",
+    "NUXT_ALLOWED_ORIGINS": "https://mamnon.site,https://admin.mamnon.site",
+    "PAYMENT_MODE": "sandbox",
+    "VIETQR_BANK_ID": "970436",
+    "VIETQR_BANK_NAME": "Vietcombank",
+    "VIETQR_ACCOUNT_NO": "0000000000",
+    "VIETQR_ACCOUNT_NAME": "MINDKID",
+    "STORAGE_BASE_URL": "https://mamnon.site",
+    "TELEGRAM_CHAT_ID": "0",
+    "OPERATIONS_ALERT_EMAIL": "ops@mamnon.site"
   },
   "d1_databases": [
     {
       "binding": "DB_CORE",
       "database_name": "mindkid-core",
-      "database_id": "REPLACE_VIA_SYNC_WRANGLER_IDS"
+      "database_id": "360173da-9b0e-4d3c-b2de-1ab837ea98fd"
     },
     {
       "binding": "DB_LOGS",
       "database_name": "mindkid-logs",
-      "database_id": "REPLACE_VIA_SYNC_WRANGLER_IDS"
+      "database_id": "93f139b5-ca5b-422d-8b25-5c06ee0370a2"
     },
     {
       "binding": "DB_BLOBS",
       "database_name": "mindkid-blobs",
-      "database_id": "REPLACE_VIA_SYNC_WRANGLER_IDS"
+      "database_id": "3082848e-1e4d-49ad-865d-4fe84d1efd1e"
     }
   ],
   "durable_objects": {

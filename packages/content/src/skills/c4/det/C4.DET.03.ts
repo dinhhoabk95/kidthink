@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_DET_03_IDENTITY: SkillIdentity = {
   code: "C4.DET.03",
+  taxonomy_key: "discovery.science.detail-size",
   strand_code: "C4.DET",
   competency_code: "C4",
   name: "Quan sát kích thước",

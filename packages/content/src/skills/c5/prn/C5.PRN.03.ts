@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_PRN_03_IDENTITY: SkillIdentity = {
   code: "C5.PRN.03",
+  taxonomy_key: "language.pre-reading.print-left-right-top-bottom",
   strand_code: "C5.PRN",
   competency_code: "C5",
   name: "Đọc trái → phải, trên → dưới",

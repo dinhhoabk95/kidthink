@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_VIS_03_IDENTITY: SkillIdentity = {
   code: "C4.VIS.03",
+  taxonomy_key: "discovery.science.visual-attention-find-hidden-object",
   strand_code: "C4.VIS",
   competency_code: "C4",
   name: "Tìm vật ẩn trong tranh",

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_WRT_04_IDENTITY: SkillIdentity = {
   code: "C5.WRT.04",
+  taxonomy_key: "language.pre-writing.write-hook-ascender-strokes",
   strand_code: "C5.WRT",
   competency_code: "C5",
   name: "Nét móc, nét khuyết",

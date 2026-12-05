@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_GRD_02_IDENTITY: SkillIdentity = {
   code: "C2.GRD.02",
+  taxonomy_key: "mathematics.shapes-space.grid-move-by-cell",
   strand_code: "C2.GRD",
   competency_code: "C2",
   name: "Đi theo ô",

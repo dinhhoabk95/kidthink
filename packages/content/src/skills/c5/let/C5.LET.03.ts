@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_LET_03_IDENTITY: SkillIdentity = {
   code: "C5.LET.03",
+  taxonomy_key: "language.pre-reading.letter-consonants-group-one",
   strand_code: "C5.LET",
   competency_code: "C5",
   name: "Nhận biết b · c · d · đ · g · h",

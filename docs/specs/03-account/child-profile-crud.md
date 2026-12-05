@@ -45,7 +45,7 @@ tự phục vụ xem/sửa/rút, không cần để **tạo** hồ sơ lần đ�
 2. Ghi `consent_logs` `child_data`.
 3. Form: tên gọi · năm sinh · avatar từ preset · quan hệ (tuỳ chọn).
 4. Kiểm quota `child_profiles` của gói.
-5. Tạo → `age_band` suy tự động, `daily_play_cap_minutes` mặc định theo gói.
+5. Tạo → `age_band` và `age_profile` suy tự động, `daily_play_cap_minutes` mặc định theo gói.
 
 ## 5. Alternative flows
 
@@ -54,8 +54,8 @@ tự phục vụ xem/sửa/rút, không cần để **tạo** hồ sơ lần đ�
 | Chưa xác thực email | **403** — `BR-REG-04` |
 | Chưa đồng ý `child_data` | **428** `CONSENT_REQUIRED` |
 | Vượt quota | **402** `CHILD_LIMIT_EXCEEDED` kèm gói cần nâng |
-| Năm sinh cho tuổi ngoài 3–6 | **422** kèm giải thích sản phẩm dành cho 3–6 |
-| Trẻ sang tuổi mới | `age_band` tính lại tự động |
+| Năm sinh cho tuổi ngoài 2–6 | **422** kèm giải thích sản phẩm dành cho 2–6 |
+| Trẻ sang tuổi mới | `age_band` và `age_profile` tính lại tự động |
 | Sửa tên | Cho phép bất cứ lúc nào |
 
 ## 6. Business rules
@@ -69,9 +69,9 @@ tự phục vụ xem/sửa/rút, không cần để **tạo** hồ sơ lần đ�
 | `BR-CPC-05` | Đồng ý `child_data` trước khi tạo hồ sơ đầu tiên | `BR-CDC` §4 |
 | `BR-CPC-06` | Form hiện **giải thích ngắn** vì sao chỉ hỏi từng ấy | Minh bạch tạo niềm tin |
 | `BR-CPC-07` | Quota kiểm ở **server** | Đảm bảo thực thi đúng giới hạn entitlement của từng gói dịch vụ |
-| `BR-CPC-08` | `age_band` **suy tự động**, không nhập | Đảm bảo tính chính xác của phân nhóm tuổi và tránh lỗi nhập tay từ người dùng |
+| `BR-CPC-08` | `age_band` và `age_profile` (`toddler` \| `young-preschool` \| `middle-preschool` \| `pre-k`, spec `age-profiles`) **suy tự động** từ `birth_year`, không nhập; `age_profile` chỉ là đề xuất, không khóa nội dung | Đảm bảo tính chính xác của phân nhóm tuổi và tránh lỗi nhập tay từ người dùng |
 | `BR-CPC-09` | Ownership kiểm ở DB mọi thao tác sửa | `BR-ACT-07` |
-| `BR-CPC-10` | Tuổi ngoài 3–6 → từ chối kèm giải thích, không im lặng cắt | Người lớn cần biết vì sao |
+| `BR-CPC-10` | Tuổi ngoài 2–6 → từ chối kèm giải thích, không im lặng cắt | Người lớn cần biết vì sao |
 | `BR-CPC-11` | Khi hồ sơ đã đạt hạn mức gói, form tạo hồ sơ hiện **cảnh báo kèm đường nâng cấp/quản lý hồ sơ** và khoá nút gửi; server vẫn là nơi chặn thật (`BR-CPC-07`) | Điền xong form rồi mới bị từ chối là trải nghiệm tệ |
 
 ## 7. Data
@@ -81,7 +81,7 @@ tự phục vụ xem/sửa/rút, không cần để **tạo** hồ sơ lần đ�
 | Trường | Nhãn tiếng Việt | Ràng buộc |
 |---|---|---|
 | `display_name` | "Tên gọi ở nhà của bé" | 1–40 ký tự |
-| `birth_year` | "Bé sinh năm" | Cho tuổi 3–6 |
+| `birth_year` | "Bé sinh năm" | Cho tuổi 2–6 |
 | `avatar_id` | "Chọn hình đại diện" | Từ preset |
 | `relationship` | "Quan hệ" (tuỳ chọn) | `child` \| `student` \| `other` |
 
@@ -95,7 +95,7 @@ không upload.
 
 ### 7.3 Sau khi tạo
 
-`age_band` suy · `daily_play_cap_minutes` mặc định theo gói ·
+`age_band` và `age_profile` suy · `daily_play_cap_minutes` mặc định theo gói ·
 `status = active` · **không** tự ghi danh curriculum.
 
 ## 8. API contract
@@ -106,7 +106,7 @@ không upload.
 |---|---|
 | Auth | `requireUserAuth()` + email đã xác thực |
 | Body | `{ display_name, birth_year, avatar_id, relationship? }` |
-| 201 | `{ uuid, display_name, age_band, avatar_id }` |
+| 201 | `{ uuid, display_name, age_band, age_profile, avatar_id }` |
 | 400 | `CHILD_FIELD_NOT_ALLOWED` · `AVATAR_NOT_IN_PRESET` |
 | 402 | `CHILD_LIMIT_EXCEEDED` |
 | 403 | Email chưa xác thực |
@@ -146,9 +146,14 @@ Scenario: BR-CPC-07 — quota kiểm ở server
   And body nêu gói cần nâng
 
 Scenario: BR-CPC-10 — tuổi ngoài khoảng có giải thích
-  When tạo hồ sơ với năm sinh cho tuổi 8
-  Then trả 422
-  And thông báo nêu rõ sản phẩm dành cho 3–6 tuổi
+  When tạo hồ sơ với năm sinh cho tuổi 1 hoặc 7
+  Then trả 422 CHILD_AGE_OUT_OF_RANGE
+  And thông báo nêu rõ sản phẩm dành cho 2–6 tuổi
+
+Scenario: BR-CPC-10 — tuổi 2 được nhận
+  When tạo hồ sơ với năm sinh cho tuổi 2
+  Then trả 201
+  And age_profile là toddler
 
 Scenario: BR-CPC-09 — không sửa được hồ sơ người khác
   Given hồ sơ X thuộc user B
@@ -163,7 +168,8 @@ Scenario: BR-CPC-08 — age_band suy tự động
   Given năm sinh cho tuổi 4
   When tạo xong
   Then age_band là 4-5
-  And không có ô nhập age_band
+  And age_profile là middle-preschool
+  And không có ô nhập age_band hay age_profile
 ```
 
 ## 10. Boundaries

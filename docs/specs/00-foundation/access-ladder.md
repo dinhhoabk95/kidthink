@@ -75,6 +75,8 @@ Mọi handler trả nội dung: `/api/guest/levels/**` · `/api/users/levels/**`
 | `BR-LAD-08` | Phiên chơi đang mở **không bị ngắt** khi gói hết hạn | Cắt ngang lúc trẻ đang chơi thiệt hại lớn hơn doanh thu một lượt |
 | `BR-LAD-09` | **NEVER cache** response chứa nội dung trả phí | Cache là đường rò nội dung sang người chưa trả tiền |
 | `BR-LAD-10` | Phiên preview của Manager không ghi `mastery_state`, không đếm vào KPI (chỉ số đo hiệu quả) | Lượt test làm nhiễu dữ liệu học tập của trẻ |
+| `BR-LAD-11` | Bậc `access_tier` chỉ phân **nội dung** theo bốn bậc; khóa tính năng nâng cao (`motion_play`, `voice_reading`, `family_multiplayer`, `progress_report`, `program_access`, `classroom_tools`, `create_custom_activity`) và gói `pack`/`educator` là trục **độc lập**, không mở và không đóng bậc nào — `BR-ENT-08` | Trộn hai trục khiến mua một tính năng mở cả bậc, hoặc nâng bậc mà không có tính năng |
+| `BR-LAD-12` | Thiếu khóa **tính năng** nâng cao (camera, luyện đọc, nhiều người chơi, báo cáo) thì chạy phương án thay thế, **không** trả `TIER_LOCKED`; nội dung của gói `pack` thiếu `program_access` thì không mở, không phải phương án thay thế — `BR-ENT-12` | Chặn cứng bé giữa chừng không phải giá trị sản phẩm; `TIER_LOCKED` chỉ dành cho nội dung bậc cao |
 
 ## 7. Data
 
@@ -180,6 +182,18 @@ Scenario: BR-LAD-07 — guest chơi ngay mọi level access_tier = free
   Then hệ thống trả 200 kèm content_pack đầy đủ
   When guest gọi một level có access_tier = login
   Then hệ thống trả 403 TIER_LOCKED với required_entitlement là play_login_games
+
+Scenario: BR-LAD-11 — add-on không đổi bậc
+  Given user chỉ có entitlement program_access từ một gói pack
+  When user gọi một level access_tier = standard
+  Then hệ thống trả 403 TIER_LOCKED
+  And bậc hiệu lực của user không đổi
+
+Scenario: BR-LAD-12 — thiếu khóa tính năng không phải TIER_LOCKED
+  Given user không có entitlement motion_play
+  When bé mở hoạt động camera ở bậc user đã mở
+  Then hoạt động chạy chế độ offscreen
+  And hệ thống không trả 403 TIER_LOCKED
 
 Scenario: BR-LAD-08 — phiên đang mở không bị ngắt
   Given trẻ đang trong một phiên chơi level premium

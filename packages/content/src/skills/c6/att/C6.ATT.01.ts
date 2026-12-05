@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_ATT_01_IDENTITY: SkillIdentity = {
   code: "C6.ATT.01",
+  taxonomy_key: "cognition.executive-function.attention-sustain-to-task",
   strand_code: "C6.ATT",
   competency_code: "C6",
   name: "Duy trì chú ý tới hết nhiệm vụ",

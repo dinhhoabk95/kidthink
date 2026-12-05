@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_ORD_03_IDENTITY: SkillIdentity = {
   code: "C1.ORD.03",
+  taxonomy_key: "mathematics.counting.ordinal-up-to-fifth",
   strand_code: "C1.ORD",
   competency_code: "C1",
   name: "Thứ tự đến thứ năm",

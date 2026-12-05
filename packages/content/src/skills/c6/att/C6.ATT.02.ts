@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_ATT_02_IDENTITY: SkillIdentity = {
   code: "C6.ATT.02",
+  taxonomy_key: "cognition.executive-function.attention-find-target-among-many",
   strand_code: "C6.ATT",
   competency_code: "C6",
   name: "Tìm mục tiêu giữa nhiều vật",

@@ -1,9 +1,7 @@
 import type { ThinkingProcess } from "@mindkid/shared";
 import { describe, expect, it } from "vitest";
-import {
-  parseTaxonomyDocs,
-  validateTaxonomyInvariants,
-} from "#src/seed-master/taxonomy/index";
+import { parseTaxonomyDocs } from "#src/seed-master/taxonomy/parser";
+import { validateTaxonomyInvariants } from "#src/seed-master/taxonomy/validator";
 
 const CANONICAL_TAXONOMY_THINKING_PROCESSES: ReadonlySet<ThinkingProcess> =
   new Set<ThinkingProcess>([

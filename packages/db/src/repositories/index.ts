@@ -1,3 +1,4 @@
+import { AiCreditsRepository } from "#src/repositories/ai-credits-repository";
 import { AnalyticsRollupRepository } from "#src/repositories/analytics-repository";
 import {
   AuthAccountsRepository,
@@ -8,7 +9,6 @@ import { OrdersRepository } from "#src/repositories/billing-repository";
 import {
   GameLevelsRepository,
   PackagesRepository,
-  TaggingRepository,
 } from "#src/repositories/catalog-repository";
 import {
   ChildProfilesRepository,
@@ -20,15 +20,13 @@ import {
   CurriculaRepository,
   PersonalCurriculaRepository,
 } from "#src/repositories/curriculum-repository";
+import { CustomGamesRepository } from "#src/repositories/custom-games-repository";
 import { EntitlementsRepository } from "#src/repositories/entitlements-repository";
+import { ExportsRepository } from "#src/repositories/exports-repository";
 import { UsersRepository } from "#src/repositories/identity-repository";
-import {
-  AiCreditsRepository,
-  CustomGamesRepository,
-  ExportsRepository,
-  LibraryRepository,
-} from "#src/repositories/library-addons-repository";
+import { LibraryRepository } from "#src/repositories/library-repository";
 import { ManagersRepository } from "#src/repositories/managers-repository";
+import { MilestoneRepository } from "#src/repositories/milestone-repository";
 import { NotificationsRepository } from "#src/repositories/notifications-repository";
 import {
   AuditLogsRepository,
@@ -41,6 +39,7 @@ import {
   TelemetryRepository,
 } from "#src/repositories/play-repository";
 import { RecurringSubscriptionsRepository } from "#src/repositories/recurring-subscriptions-repository";
+import { TaggingRepository } from "#src/repositories/tagging-repository";
 import { TaxonomyRepository } from "#src/repositories/taxonomy-repository";
 
 export interface MindKidRepositories {
@@ -71,6 +70,7 @@ export interface MindKidRepositories {
   readonly entitlements: EntitlementsRepository;
   readonly recurringSubscriptions: RecurringSubscriptionsRepository;
   readonly auditLogs: AuditLogsRepository;
+  readonly milestones: MilestoneRepository;
   readonly notifications: NotificationsRepository;
   readonly system: SystemRepository;
 }
@@ -106,6 +106,7 @@ export function createRepositories(
     entitlements: new EntitlementsRepository(target),
     recurringSubscriptions: new RecurringSubscriptionsRepository(target),
     auditLogs: new AuditLogsRepository(target),
+    milestones: new MilestoneRepository(target),
     notifications: new NotificationsRepository(target),
     system: new SystemRepository(target),
   };

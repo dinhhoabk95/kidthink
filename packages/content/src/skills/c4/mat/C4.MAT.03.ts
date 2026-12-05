@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_MAT_03_IDENTITY: SkillIdentity = {
   code: "C4.MAT.03",
+  taxonomy_key: "discovery.science.matter-day-night",
   strand_code: "C4.MAT",
   competency_code: "C4",
   name: "Ngày và đêm",

@@ -26,6 +26,7 @@ import {
   drawTextInSlot,
   isEmojiRun,
 } from "./shared-render.js";
+import { drawAudioSpeakerIcon } from "./shared-render-shapes.js";
 import type { SceneBox } from "./types.js";
 
 type C2D = CanvasRenderingContext2D;
@@ -68,32 +69,6 @@ function drawAura(c2d: C2D, sl: Slot, r: number): void {
   c2d.translate(sl.x, sl.y);
   fillDot(c2d, 0, 0, r, g);
   c2d.restore();
-}
-function drawAudioSpeakerIcon(c2d: C2D, sl: Slot): void {
-  const r = Math.max(10, Math.min(sl.w, sl.h) * 0.36);
-  const w = Math.max(6, r * 0.55);
-  const h = Math.max(8, r * 0.72);
-  const lx = sl.x - r * 0.48;
-  c2d.fillStyle = c.brand[500];
-  c2d.strokeStyle = c.brand[700];
-  c2d.lineWidth = 2;
-  c2d.beginPath();
-  c2d.moveTo(lx, sl.y - h * 0.28);
-  c2d.lineTo(lx + w * 0.45, sl.y - h * 0.28);
-  c2d.lineTo(lx + w, sl.y - h * 0.58);
-  c2d.lineTo(lx + w, sl.y + h * 0.58);
-  c2d.lineTo(lx + w * 0.45, sl.y + h * 0.28);
-  c2d.lineTo(lx, sl.y + h * 0.28);
-  c2d.closePath();
-  c2d.fill();
-  c2d.stroke();
-  c2d.strokeStyle = c.cta[500];
-  c2d.lineWidth = 2.2;
-  for (const k of [0.34, 0.58]) {
-    c2d.beginPath();
-    c2d.arc(lx + w * 0.82, sl.y, Math.max(4, r * k), -0.9, 0.9);
-    c2d.stroke();
-  }
 }
 function drawItemAsset(
   c2d: C2D,

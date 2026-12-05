@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_PHO_07_IDENTITY: SkillIdentity = {
   code: "C5.PHO.07",
+  taxonomy_key: "language.phonological-awareness.phoneme-blend-onset-rime",
   strand_code: "C5.PHO",
   competency_code: "C5",
   name: "Ghép âm đầu với vần thành tiếng",

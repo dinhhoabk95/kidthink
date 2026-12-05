@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_PHO_02_IDENTITY: SkillIdentity = {
   code: "C5.PHO.02",
+  taxonomy_key: "language.phonological-awareness.phoneme-count-syllables",
   strand_code: "C5.PHO",
   competency_code: "C5",
   name: "Đếm tiếng trong từ",

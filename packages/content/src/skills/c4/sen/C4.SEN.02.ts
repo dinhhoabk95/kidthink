@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_SEN_02_IDENTITY: SkillIdentity = {
   code: "C4.SEN.02",
+  taxonomy_key: "discovery.science.sensory-near-identical-shape",
   strand_code: "C4.SEN",
   competency_code: "C4",
   name: "Phân biệt hình gần giống",

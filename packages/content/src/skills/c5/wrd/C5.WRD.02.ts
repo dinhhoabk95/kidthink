@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_WRD_02_IDENTITY: SkillIdentity = {
   code: "C5.WRD.02",
+  taxonomy_key: "language.pre-reading.word-read-familiar-syllable",
   strand_code: "C5.WRD",
   competency_code: "C5",
   name: "Đọc tiếng quen thuộc",

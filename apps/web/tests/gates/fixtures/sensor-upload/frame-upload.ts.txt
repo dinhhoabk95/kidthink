@@ -1,0 +1,10 @@
+// Fixture vi phạm: khung hình camera rời máy qua fetch.
+export async function leakFrame(video: HTMLVideoElement): Promise<void> {
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  video.srcObject = stream;
+  const canvas = document.createElement("canvas");
+  const blob: Blob | null = await new Promise((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg")
+  );
+  await fetch("/api/frames", { method: "POST", body: blob });
+}

@@ -1,5 +1,5 @@
 // @mindkid/ui — Canonical UI contracts, tokens, and surface rules
-import { designTokens } from "@mindkid/game-engine/tokens";
+import { designTokens } from "@mindkid/shared/design-tokens";
 
 export const DESIGN_TOKENS = {
   colors: designTokens.colors,
@@ -7,9 +7,9 @@ export const DESIGN_TOKENS = {
   motion: designTokens.motion,
 } as const;
 
-import { TOUCH_FLOORS } from "@mindkid/shared";
+import { TOUCH_FLOORS } from "@mindkid/shared/touch-floors";
 
-export { TOUCH_FLOORS } from "@mindkid/shared";
+export { TOUCH_FLOORS } from "@mindkid/shared/touch-floors";
 
 export const SURFACE_RULES = {
   surface400Usage: "border-placeholder-only" as const,

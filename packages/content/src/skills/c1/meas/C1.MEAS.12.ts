@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_MEAS_12_IDENTITY: SkillIdentity = {
   code: "C1.MEAS.12",
+  taxonomy_key: "mathematics.measurement.measure-parts-of-day",
   strand_code: "C1.MEAS",
   competency_code: "C1",
   name: "Buổi trong ngày: sáng · trưa · chiều · tối",

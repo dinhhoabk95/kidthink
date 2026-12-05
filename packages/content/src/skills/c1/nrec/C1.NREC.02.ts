@@ -3,6 +3,7 @@ import { numeralItem } from "#src/inventories/index";
 
 export const C1_NREC_02_IDENTITY: SkillIdentity = {
   code: "C1.NREC.02",
+  taxonomy_key: "mathematics.counting.numeral-recognize-zero-to-five",
   strand_code: "C1.NREC",
   competency_code: "C1",
   name: "Nhận biết số 0–5",

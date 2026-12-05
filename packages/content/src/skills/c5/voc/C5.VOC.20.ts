@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_VOC_20_IDENTITY: SkillIdentity = {
   code: "C5.VOC.20",
+  taxonomy_key: "language.speaking.vocab-spatial-words",
   strand_code: "C5.VOC",
   competency_code: "C5",
   name: "Từ vựng vị trí không gian bằng lời",

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_RHY_02_IDENTITY: SkillIdentity = {
   code: "C5.RHY.02",
+  taxonomy_key: "language.phonological-awareness.rhyme-find-same-rime-in-group",
   strand_code: "C5.RHY",
   competency_code: "C5",
   name: "Tìm tiếng cùng vần trong nhóm",

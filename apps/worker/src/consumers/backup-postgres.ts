@@ -36,10 +36,10 @@ function sha256File(filePath: string): Promise<string> {
   });
 }
 
-async function createSqliteVacuumSnapshot(snapshotPath: string): Promise<void> {
+function createSqliteVacuumSnapshot(snapshotPath: string): Promise<void> {
   const rawDb = DB.getSqliteDriver().getRawDatabase();
   rawDb.prepare("VACUUM INTO ?").run(snapshotPath);
-  await Promise.resolve();
+  return Promise.resolve();
 }
 
 async function writeEncryptedDump(

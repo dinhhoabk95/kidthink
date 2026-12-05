@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./zones": "./src/product-map/zones.ts"
   },
   "dependencies": {
     "@mindkid/shared": "workspace:*"

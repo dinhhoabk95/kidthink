@@ -719,6 +719,12 @@ importers:
       '@mindkid/emoji':
         specifier: workspace:*
         version: link:../emoji
+      '@mindkid/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@mindkid/play-rules':
+        specifier: workspace:*
+        version: link:../play-rules
       '@mindkid/shared':
         specifier: workspace:*
         version: link:../shared
@@ -732,6 +738,21 @@ importers:
       '@mindkid/content-build':
         specifier: workspace:*
         version: link:../content-build
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/kernel:
+    devDependencies:
+      '@mindkid/config':
+        specifier: workspace:*
+        version: link:../config
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -847,6 +868,22 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/play-rules:
+    dependencies:
+      '@mindkid/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+    devDependencies:
+      '@mindkid/config':
+        specifier: workspace:*
+        version: link:../config
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/queue:
     dependencies:
       '@mindkid/config':
@@ -940,9 +977,6 @@ importers:
       '@mindkid/emoji':
         specifier: workspace:*
         version: link:../emoji
-      '@mindkid/game-engine':
-        specifier: workspace:*
-        version: link:../game-engine
       '@mindkid/shared':
         specifier: workspace:*
         version: link:../shared

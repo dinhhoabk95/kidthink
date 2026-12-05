@@ -1,0 +1,5 @@
+import { RenderSystem } from "@mindkid/game-engine";
+import { draw } from "#src/render/board-shapes";
+export const now = (): number => Date.now() + window.innerWidth;
+export const audio = new AudioContext();
+export const pick = (): number => Math.random();

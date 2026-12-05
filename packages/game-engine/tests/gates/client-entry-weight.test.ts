@@ -8,6 +8,7 @@ import {
 
 const GAME_ENGINE_SRC = path.resolve(import.meta.dirname, "../../src");
 const GAME_ENGINE_PKG = path.resolve(import.meta.dirname, "../../package.json");
+const FIXTURES = path.join(import.meta.dirname, "fixtures");
 
 describe("BR-PRF-01 & BR-TAK-08: Client Entry Weight & Lazy Loading Gate", () => {
   it("src/index.ts does not static-import any GT-*/session or GT-*/fixtures", () => {
@@ -58,6 +59,32 @@ export { GT001Session } from "./templates/GT-001/session.js";
     expect(violations[0]?.importedSpecifier).toBe(
       "./templates/GT-001/session.js"
     );
+  });
+
+  it("negative test case: detects static import of a primitive chunk in client reachable path", () => {
+    const fixture = path.join(
+      FIXTURES,
+      "entry-weight-primitive-static/entry.ts"
+    );
+    const violations = findDirectForbiddenStaticImports(
+      fixture,
+      fs.readFileSync(fixture, "utf8")
+    );
+    expect(violations.length).toBe(1);
+    expect(violations[0]?.importedSpecifier).toContain("primitives/select/");
+  });
+
+  it("primitives/loader and primitives/catalog are not forbidden static imports", () => {
+    for (const name of ["entry.ts", "catalog-entry.ts"]) {
+      const fixture = path.join(FIXTURES, "entry-weight-loader-lazy", name);
+      expect(
+        findDirectForbiddenStaticImports(
+          fixture,
+          fs.readFileSync(fixture, "utf8")
+        ),
+        name
+      ).toEqual([]);
+    }
   });
 
   it("package.json declares sideEffects: false to enable bundler tree-shaking of generators and seed tables", () => {

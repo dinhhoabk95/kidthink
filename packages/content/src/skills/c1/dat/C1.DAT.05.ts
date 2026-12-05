@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_DAT_05_IDENTITY: SkillIdentity = {
   code: "C1.DAT.05",
+  taxonomy_key: "mathematics.data-sorting.data-answer-chart-questions",
   strand_code: "C1.DAT",
   competency_code: "C1",
   name: "Trả lời câu hỏi từ biểu đồ",

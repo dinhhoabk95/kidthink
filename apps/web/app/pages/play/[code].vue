@@ -5,6 +5,11 @@
       <div class="ambient-shape shape-2" />
     </div>
 
+    <!-- child-safety-privacy: dấu hiệu camera/micro đang bật + nút tắt ngay cho người lớn -->
+    <div class="fixed right-3 bottom-3 z-40">
+      <SensorActiveIndicator />
+    </div>
+
     <div class="loading-state" v-if="isLoading">
       <div class="loading-box">
         <KidMascot :pose="'listen'" :size="96" />
@@ -197,9 +202,16 @@
     />
     <KidPlayLimitModal
       v-if="isPlayLimitReached"
+      :age-profile="ageProfile"
       :child-uuid="activeChildUuid"
       @granted="handleExtraTimeGranted"
       @leave="router.push('/play')"
+    />
+    <PlayGentleReminder
+      class="fixed top-20 left-1/2 z-40 w-[min(92vw,34rem)] -translate-x-1/2"
+      v-if="activeReminder && !isPlayLimitReached"
+      :status="activeReminder"
+      @dismiss="dismissReminder"
     />
   </div>
 </template>
@@ -222,7 +234,9 @@
   import { computed, onMounted, onUnmounted, ref, watch } from "vue";
   import KidMascot from "~/components/kid/mascot.vue";
   import KidPlayAccessibleStage from "~/components/kid/play-accessible-stage.vue";
+  import PlayGentleReminder from "~/components/kid/play-gentle-reminder.vue";
   import KidPlayIntroControls from "~/components/kid/play-intro-controls.vue";
+  import SensorActiveIndicator from "~/components/sensor-active-indicator.vue";
   import { resolveNextPlayDestination } from "~/composables/play/adventure-navigation";
   import {
     attachPlayDebugBridge,
@@ -239,11 +253,13 @@
     tryLockPortrait,
   } from "~/composables/play/play-portrait-gate";
   import { resolveZonePromptText } from "~/composables/play/play-prompt-zone";
+  import { useKidProfile } from "~/composables/play/use-kid-profile";
   import { useMascotSprites } from "~/composables/play/use-mascot-sprites";
   import { useParentLockHold } from "~/composables/play/use-parent-lock-hold";
   import { usePlayAudio } from "~/composables/play/use-play-audio";
   import { usePlayError } from "~/composables/play/use-play-error";
   import { usePlayGesture } from "~/composables/play/use-play-gesture";
+  import { usePlayReminders } from "~/composables/play/use-play-reminders";
   import { usePlaySession } from "~/composables/play/use-play-session";
 
   // Bề mặt chơi của trẻ: không navbar/footer/liên kết rời trang (`BR-PSZ-11`).
@@ -302,8 +318,8 @@
     handleApiError,
   } = usePlayError();
 
-  const activeChildCookie = useCookie<string | null>("active_child_id");
-  const activeChildUuid = computed(() => activeChildCookie.value ?? "");
+  const { activeChild } = useKidProfile();
+  const activeChildUuid = computed(() => activeChild.value?.uuid ?? "");
 
   function applyLoadError(err: Error | Record<string, string | number>): void {
     isLoading.value = false;
@@ -399,6 +415,9 @@
     setPaused,
     cleanupSession,
   } = playSession;
+
+  const { ageProfile, activeReminder, dismissReminder } =
+    usePlayReminders(ageBand);
 
   function speakCelebration(phrase: string): void {
     getEngine()?.audio.speakPrompt(phrase);
@@ -628,7 +647,12 @@
     ) {
       setPaused(true, "tab_hidden");
     } else if (
-      !(showVictoryModal.value || showParentGate.value || needsPortrait.value)
+      !(
+        showVictoryModal.value ||
+        showParentGate.value ||
+        isPlayLimitReached.value ||
+        needsPortrait.value
+      )
     ) {
       setPaused(false);
     }

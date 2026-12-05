@@ -251,12 +251,6 @@ export function verifySignedUrlToken(
   return crypto.timingSafeEqual(sigBuf, expectedBuf);
 }
 
-export function isPrivateStorageConfigured(): boolean {
-  return Boolean(
-    process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
-  );
-}
-
 export const storage = {
   signedUrl,
   uploadPrivateAsset,

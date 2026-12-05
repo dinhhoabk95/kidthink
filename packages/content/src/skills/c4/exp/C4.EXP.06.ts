@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_EXP_06_IDENTITY: SkillIdentity = {
   code: "C4.EXP.06",
+  taxonomy_key: "discovery.science.experiment-change-one-variable",
   strand_code: "C4.EXP",
   competency_code: "C4",
   name: "Đổi một điều kiện rồi thử lại",

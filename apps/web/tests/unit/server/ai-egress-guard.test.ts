@@ -14,14 +14,14 @@ import {
   AiEgressViolationError,
   validateAiReportEgress,
 } from "#server/services/ai-egress-guard.js";
+import { aiProvider } from "#server/services/ai-provider.js";
 import {
-  aiProvider,
   assertProductionAiProviderConfigured,
   callHttpEmbedding,
   callHttpLlmCompletion,
   ensureSuggestionLabel,
   stripChildPii,
-} from "#server/services/ai-provider.js";
+} from "#server/services/ai-provider-http.js";
 
 describe("AI Egress Deep Scanner (BR-AIA-01, BR-AIA-02, BR-CDC-06)", () => {
   const validReportPayload = {

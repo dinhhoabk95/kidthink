@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { defineNuxtConfig } from "nuxt/config";
 import { dropOversizedHeaderLines } from "./cloudflare/headers";
 import { env } from "./env";
+import { permissionsPolicyRouteRules } from "./server/utils/permissions-policy";
 
 const isDevelopment = env.NODE_ENV === "development";
 const isCloudflareTarget = process.env.MINDKID_RUNTIME === "cloudflare";
@@ -32,6 +33,8 @@ function babelRuntimeCjsHelperAliases(): Record<string, string> {
       ])
   );
 }
+
+const permissionsPolicyRules = permissionsPolicyRouteRules();
 
 const allowedOrigins = env.NUXT_ALLOWED_ORIGINS.split(",")
   .map((origin) => origin.trim())
@@ -228,11 +231,15 @@ export default defineNuxtConfig({
     "/play/**": {
       headers: { "X-Robots-Tag": "noindex, nofollow" },
     },
+    // child-safety-privacy: camera/micro chỉ ở route hoạt động `/play/<code>`
+    ...permissionsPolicyRules,
     // BR-LPV-01: Cho phép nhúng iframe xem trước từ origin admin đã allowlist
     "/play/preview-sandbox": {
       headers: { "X-Robots-Tag": "noindex, nofollow" },
       security: {
         headers: {
+          // Giữ chặn camera/micro: rule này đè rule cùng khoá ở trên.
+          ...permissionsPolicyRules["/play/preview-sandbox"]?.security.headers,
           xFrameOptions: false,
           contentSecurityPolicy: {
             "frame-ancestors": ["'self'", ...allowedOrigins],

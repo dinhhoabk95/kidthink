@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_INH_02_IDENTITY: SkillIdentity = {
   code: "C6.INH.02",
+  taxonomy_key: "cognition.executive-function.inhibition-only-one-shape",
   strand_code: "C6.INH",
   competency_code: "C6",
   name: "Chỉ chọn một hình nhất định",

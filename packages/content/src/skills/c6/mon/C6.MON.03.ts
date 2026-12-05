@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_MON_03_IDENTITY: SkillIdentity = {
   code: "C6.MON.03",
+  taxonomy_key: "cognition.executive-function.self-monitoring-rate-own-result",
   strand_code: "C6.MON",
   competency_code: "C6",
   name: "Tự đánh giá kết quả",

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_QUE_01_IDENTITY: SkillIdentity = {
   code: "C5.QUE.01",
+  taxonomy_key: "language.speaking.question-answer-who",
   strand_code: "C5.QUE",
   competency_code: "C5",
   name: 'Trả lời "Ai?"',

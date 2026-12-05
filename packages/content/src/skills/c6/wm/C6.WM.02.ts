@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_WM_02_IDENTITY: SkillIdentity = {
   code: "C6.WM.02",
+  taxonomy_key: "cognition.executive-function.working-memory-three-steps",
   strand_code: "C6.WM",
   competency_code: "C6",
   name: "Nhớ và thực hiện 3 bước",

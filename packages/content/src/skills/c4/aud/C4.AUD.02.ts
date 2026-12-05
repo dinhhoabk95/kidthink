@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_AUD_02_IDENTITY: SkillIdentity = {
   code: "C4.AUD.02",
+  taxonomy_key: "discovery.science.auditory-animal-sounds",
   strand_code: "C4.AUD",
   competency_code: "C4",
   name: "Tiếng con vật",

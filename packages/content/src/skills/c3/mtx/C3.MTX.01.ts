@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_MTX_01_IDENTITY: SkillIdentity = {
   code: "C3.MTX.01",
+  taxonomy_key: "cognition.reasoning.matrix-find-missing-cell",
   strand_code: "C3.MTX",
   competency_code: "C3",
   name: "Tìm hình còn thiếu trong ô",

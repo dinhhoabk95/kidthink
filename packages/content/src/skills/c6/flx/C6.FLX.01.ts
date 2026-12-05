@@ -2,6 +2,8 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_FLX_01_IDENTITY: SkillIdentity = {
   code: "C6.FLX.01",
+  taxonomy_key:
+    "cognition.executive-function.flexibility-switch-rule-mid-round",
   strand_code: "C6.FLX",
   competency_code: "C6",
   name: "Đổi luật giữa vòng chơi",

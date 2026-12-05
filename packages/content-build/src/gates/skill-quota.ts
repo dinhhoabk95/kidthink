@@ -22,7 +22,7 @@ import { z } from "zod";
 import {
   type ParsedSkill,
   parseTaxonomyDocs,
-} from "#src/seed-master/taxonomy/index";
+} from "#src/seed-master/taxonomy/parser";
 import type { ContentSeed } from "#src/types";
 
 export interface QuotaConfig {

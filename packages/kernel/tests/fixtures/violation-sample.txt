@@ -1,0 +1,9 @@
+import { readFileSync } from "node:fs";
+import { RenderSystem } from "@mindkid/game-engine";
+export const now = (): number => Date.now() + performance.now() + window.innerWidth;
+export const pick = (): number => Math.random();
+export const el = document.createElement("canvas") as HTMLCanvasElement;
+export const ctx: CanvasRenderingContext2D | null = null;
+export const audio = new AudioContext();
+export const raf = requestAnimationFrame(() => undefined);
+export const t = setTimeout(() => undefined, 1);

@@ -2,6 +2,8 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_WM_04_IDENTITY: SkillIdentity = {
   code: "C6.WM.04",
+  taxonomy_key:
+    "cognition.executive-function.working-memory-shape-after-vanish",
   strand_code: "C6.WM",
   competency_code: "C6",
   name: "Nhớ hình sau khi biến mất",

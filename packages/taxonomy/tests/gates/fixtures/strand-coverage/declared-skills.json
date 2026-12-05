@@ -1,0 +1,7 @@
+{
+  "note": "Fixture ca âm: danh sách skill khai báo không có strand physical.gross-motor và arts.music.",
+  "skill_keys": [
+    "physical.fine-motor.pinch-and-grasp",
+    "arts.drawing-painting.scribble-freely"
+  ]
+}

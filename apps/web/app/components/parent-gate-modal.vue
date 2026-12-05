@@ -106,7 +106,9 @@
         <button
           class="flex min-h-16 flex-1 items-center justify-center rounded-2xl border-[3px] border-brand-700 bg-brand-600 px-4 font-heading font-bold text-white shadow-[0_4px_0_var(--color-brand-700)] transition-all hover:bg-brand-500 active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-brand-700)] disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
-          :disabled="!challenge || isVerifying || answer === null || isLocked"
+          :disabled="
+            !challenge || isVerifying || !hasValidAnswer || isLocked
+          "
           @click="submit"
         >
           {{ isVerifying ? "Kiểm tra..." : "Xác nhận" }}
@@ -117,7 +119,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { onMounted, ref } from "vue";
+  import { computed, onMounted, ref } from "vue";
   import { useParentGateState } from "~/composables/play/parent-gate-state";
   import { useFocusTrap } from "~/composables/play/use-focus-trap";
   import { recordParentGateTelemetry } from "~/composables/play/use-play-telemetry";
@@ -140,10 +142,12 @@
     defineProps<{
       clientOnly?: boolean;
       trigger?: string;
+      requireFresh?: boolean;
     }>(),
     {
       clientOnly: false,
       trigger: "parent_gate",
+      requireFresh: false,
     }
   );
 
@@ -166,7 +170,10 @@
 
   const challenge = ref<ParentGateChallenge | null>(null);
   const localExpectedAnswer = ref<number | null>(null);
-  const answer = ref<number | null>(null);
+  const answer = ref<number | string | null>(null);
+  const hasValidAnswer = computed<boolean>(
+    () => typeof answer.value === "number" && Number.isFinite(answer.value)
+  );
   const isVerifying = ref(false);
   const errorMessage = ref<string | null>(null);
 
@@ -192,7 +199,7 @@
     if (props.clientOnly) {
       // Chỉ đường client mới được đi tắt bằng trust đã có: không có ai chấm
       // token ở phía server nên "trusted_session" là đủ.
-      if (gateState.isTrusted()) {
+      if (!props.requireFresh && gateState.isTrusted()) {
         recordParentGateTelemetry("parent_gate_passed", { attempts: 0 });
         emit("parent_gate_passed", { attempts: 0 });
         emit("verified", "trusted_session");
@@ -256,7 +263,7 @@
   }
 
   async function submit() {
-    if (!challenge.value || answer.value === null || isLocked.value) {
+    if (!(challenge.value && hasValidAnswer.value ) || isLocked.value) {
       return;
     }
 

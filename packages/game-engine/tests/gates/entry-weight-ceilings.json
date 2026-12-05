@@ -1,0 +1,6 @@
+{
+  "_note": "Trần byte đồ thị tĩnh điểm vào client, đo bằng esbuild (xem entry-weight-bytes.ts). ĐỀ XUẤT: số đo 2026-12-01 cộng ~5% dư địa, làm tròn lên. Cần người chốt ngưỡng cuối (design.md, Open Questions). Số nền 2026-11-30: index 884585/194225, runtime 880051/192996, session-loader 878801/192266.",
+  "src/index.ts": { "rawBytes": 940000, "gzipBytes": 207000 },
+  "src/runtime.ts": { "rawBytes": 935000, "gzipBytes": 206000 },
+  "src/generated/session-loader.ts": { "rawBytes": 925000, "gzipBytes": 203000 }
+}

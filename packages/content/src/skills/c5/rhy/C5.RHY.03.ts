@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_RHY_03_IDENTITY: SkillIdentity = {
   code: "C5.RHY.03",
+  taxonomy_key: "arts.music.rhyme-recite-nursery-rhyme",
   strand_code: "C5.RHY",
   competency_code: "C5",
   name: "Đọc đồng dao có vần",

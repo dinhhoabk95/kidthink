@@ -1,0 +1,4 @@
+// Fixture vi phạm: landmark tư thế ghi vào kho bền trên thiết bị.
+export function keepLandmarks(poseLandmarks: number[][]): void {
+  localStorage.setItem("pose-history", JSON.stringify(poseLandmarks));
+}

@@ -575,6 +575,20 @@ CREATE TABLE `mfa_recovery_requests` (
 	CONSTRAINT `fk_mfa_recovery_requests_completed_by_manager_id_managers_id_fk` FOREIGN KEY (`completed_by_manager_id`) REFERENCES `managers`(`id`) ON DELETE SET NULL
 );
 --> statement-breakpoint
+CREATE TABLE `milestone_observations` (
+	`id` integer PRIMARY KEY AUTOINCREMENT,
+	`child_profile_id` integer NOT NULL,
+	`skill_key` text NOT NULL,
+	`reference_age_profile` text NOT NULL,
+	`status` text NOT NULL,
+	`observed_at` integer NOT NULL,
+	`note` text,
+	`created_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	`updated_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	CONSTRAINT `fk_milestone_observations_child_profile_id_child_profiles_id_fk` FOREIGN KEY (`child_profile_id`) REFERENCES `child_profiles`(`id`) ON DELETE CASCADE,
+	CONSTRAINT `milestone_observations_child_skill_unique` UNIQUE(`child_profile_id`,`skill_key`)
+);
+--> statement-breakpoint
 CREATE TABLE `notification_deliveries` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
 	`uuid` text NOT NULL UNIQUE,
@@ -1030,6 +1044,7 @@ CREATE INDEX `idx_mfa_recovery_requests_user_status` ON `mfa_recovery_requests` 
 CREATE INDEX `idx_mfa_recovery_requests_token_hash` ON `mfa_recovery_requests` (`verification_token_hash`) WHERE "mfa_recovery_requests"."verification_token_hash" IS NOT NULL;--> statement-breakpoint
 CREATE INDEX `idx_mfa_recovery_requests_requested_by_manager` ON `mfa_recovery_requests` (`requested_by_manager_id`);--> statement-breakpoint
 CREATE INDEX `idx_mfa_recovery_requests_completed_by_manager` ON `mfa_recovery_requests` (`completed_by_manager_id`) WHERE "mfa_recovery_requests"."completed_by_manager_id" IS NOT NULL;--> statement-breakpoint
+CREATE INDEX `idx_milestone_observations_child_id` ON `milestone_observations` (`child_profile_id`);--> statement-breakpoint
 CREATE UNIQUE INDEX `idx_notification_deliveries_active_channel` ON `notification_deliveries` (`notification_id`,`channel`);--> statement-breakpoint
 CREATE INDEX `idx_notification_deliveries_queued` ON `notification_deliveries` (`status`,`created_at`) WHERE "status" = 1;--> statement-breakpoint
 CREATE UNIQUE INDEX `idx_notification_endpoints_user_installation` ON `notification_endpoints` (`user_id`,`client_installation_id`);--> statement-breakpoint

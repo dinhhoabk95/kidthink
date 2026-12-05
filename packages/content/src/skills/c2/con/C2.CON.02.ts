@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_CON_02_IDENTITY: SkillIdentity = {
   code: "C2.CON.02",
+  taxonomy_key: "mathematics.shapes-space.construct-art-puzzle",
   strand_code: "C2.CON",
   competency_code: "C2",
   name: "Ghép hình nghệ thuật",

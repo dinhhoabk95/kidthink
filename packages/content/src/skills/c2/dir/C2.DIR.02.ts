@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_DIR_02_IDENTITY: SkillIdentity = {
   code: "C2.DIR.02",
+  taxonomy_key: "mathematics.shapes-space.direction-go-down",
   strand_code: "C2.DIR",
   competency_code: "C2",
   name: "Đi xuống",

@@ -2,6 +2,8 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_TON_06_IDENTITY: SkillIdentity = {
   code: "C5.TON.06",
+  taxonomy_key:
+    "language.phonological-awareness.tone-change-tone-change-meaning",
   strand_code: "C5.TON",
   competency_code: "C5",
   name: "Đổi thanh, đổi nghĩa",

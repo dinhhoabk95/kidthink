@@ -247,7 +247,7 @@ describe("P2.4 Entitlement Grant, Package Catalog Admin & Subscription View Inva
       const allPkgs = Object.values(PACKAGE_CATALOG) as PackageDefinition[];
       const unreleased = allPkgs.filter((p) => !p.is_public);
 
-      expect(unreleased.length).toBe(3);
+      expect(unreleased.length).toBe(4);
       for (const addon of unreleased) {
         expect(addon.is_public).toBe(false);
         expect(addon.requires_spec).toBeDefined();

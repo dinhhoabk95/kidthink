@@ -163,55 +163,6 @@ export function wrapSecondaryStorageForBetterAuth(
   };
 }
 
-interface TtlEntry<V> {
-  readonly value: V;
-  readonly expiresAtMs: number;
-}
-
-export class BoundedTtlMap<V> {
-  private readonly entries = new Map<string, TtlEntry<V>>();
-  private readonly ttlMs: number;
-  private readonly maxEntries: number;
-
-  constructor(ttlMs: number, maxEntries = 2048) {
-    this.ttlMs = ttlMs;
-    this.maxEntries = maxEntries;
-  }
-
-  private prune(nowMs: number): void {
-    for (const [key, entry] of this.entries) {
-      if (nowMs >= entry.expiresAtMs) {
-        this.entries.delete(key);
-      }
-    }
-    while (this.entries.size > this.maxEntries) {
-      const oldestKey = this.entries.keys().next().value;
-      if (oldestKey === undefined) {
-        break;
-      }
-      this.entries.delete(oldestKey);
-    }
-  }
-
-  set(key: string, value: V, nowMs = Date.now()): void {
-    this.prune(nowMs);
-    this.entries.delete(key);
-    this.entries.set(key, { value, expiresAtMs: nowMs + this.ttlMs });
-  }
-
-  consume(key: string, nowMs = Date.now()): V | undefined {
-    const entry = this.entries.get(key);
-    if (!entry) {
-      return undefined;
-    }
-    this.entries.delete(key);
-    if (nowMs >= entry.expiresAtMs) {
-      return undefined;
-    }
-    return entry.value;
-  }
-}
-
 const MAX_AGE_ATTR_PATTERN = /;\s*Max-Age=\d+/gi;
 
 export function alignSessionCookieMaxAge(

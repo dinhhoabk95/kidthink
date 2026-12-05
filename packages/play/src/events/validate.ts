@@ -25,12 +25,27 @@ export type EventPayloadValue = z.infer<typeof EventPayloadValueSchema>;
 export const EventPayloadSchema = z.record(z.string(), EventPayloadValueSchema);
 export type EventPayload = z.infer<typeof EventPayloadSchema>;
 
+export const PLAYER_KINDS = ["child", "adult", "guest"] as const;
+export type PlayerKind = (typeof PLAYER_KINDS)[number];
+
 export interface IngestEventItem {
   readonly seq: number;
   readonly event_name: string;
   readonly occurred_at_ms?: number;
   readonly payload?: EventPayload;
   readonly client_timestamp?: string;
+  readonly player_kind?: PlayerKind;
+}
+
+export function isGuestTelemetryEvent(event: IngestEventItem): boolean {
+  if (event.player_kind === "guest") {
+    return true;
+  }
+  const payload = event.payload;
+  if (!payload) {
+    return false;
+  }
+  return payload.player_kind === "guest" || payload.is_guest === true;
 }
 
 export const TelemetryEventRecordSchema = z.object({

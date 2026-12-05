@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  Language: Tiếng Việt
+  All artifacts must be written in Tiếng Việt.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Dự án: MindKid 2.0, nền tảng phát triển toàn diện cho trẻ mầm non 2-6 tuổi (monorepo pnpm,
+  Nuxt 4 + Nitro, Drizzle, SQLite dev / D1 production, Cloudflare Workers + Durable Objects).
+  Kế hoạch gốc: docs/tasks (task 322 trở đi). Luật cứng của repo: CLAUDE.md, docs/SPEC.md §0, docs/specs/.
+
+  Quy ước đặt tên (BẮT BUỘC):
+  - Mọi cấp bậc (domain, strand, skill, objective, lesson, zone, primitive, age profile...) dùng
+    từ khóa tiếng Anh dạng slug kebab-case, KHÔNG đánh mã số (không C1, W1, GT-001, KGM-001).
+    Khóa phân cấp nối bằng dấu chấm, ví dụ `physical.gross-motor.balance`.
+  - Mã cũ (C1-C6, GT-xxx, KGM-xxx) chỉ xuất hiện trong bảng ánh xạ truy vết `legacy`.
+  - Chuỗi hiển thị cho người dùng bằng tiếng Việt; code, slug, enum, path bằng tiếng Anh.
+
+  Ràng buộc chung cho mọi spec:
+  - Một loại tài khoản duy nhất, không phân role (BR-ACT-05). Phụ huynh/giáo viên khác nhau ở tính năng
+    đã kích hoạt (entitlement), gate theo hasEntitlement(userId, key) (BR-ENT-01/02).
+  - Trẻ chơi tự do; độ tuổi chỉ là đề xuất, không khóa. Không điểm số, không thua, không phạt.
+  - Camera, micro: xử lý tức thời trên thiết bị, không upload, không lưu khung hình/âm thanh/landmark.
+  - Không có người dùng thật: đổi schema không cần migration dữ liệu.
+  - Commit thẳng vào main. Cổng chất lượng: pnpm check, vitest từng workspace, chạy qua `rtk proxy`.
+
+rules:
+  proposal:
+    - Nêu rõ Out of scope.
+    - Dẫn chiếu BR-* hoặc quyết định D* trong docs/SPEC.md khi đụng luật hiện có.
+  specs:
+    - Mỗi Requirement có ít nhất một Scenario đo được.
+    - Khóa taxonomy là slug tiếng Anh, không mã số.
+  design:
+    - Ghi rõ phần giữ lại từ game-engine cũ và phần viết lại.
+  tasks:
+    - Chia nhỏ theo lát cắt dọc có thể kiểm chứng; mỗi task ghi lệnh kiểm tra.

@@ -1,0 +1,6 @@
+// Fixture ca âm: phần thưởng có số dư, giá và cửa hàng. Đuôi .txt để các cổng khác không quét.
+export interface BadReward {
+  readonly sticker_price: number;
+  readonly coinBalance: number;
+}
+export const shopItems: readonly BadReward[] = [];

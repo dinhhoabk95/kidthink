@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_GRM_02_IDENTITY: SkillIdentity = {
   code: "C5.GRM.02",
+  taxonomy_key: "language.speaking.grammar-word-order",
   strand_code: "C5.GRM",
   competency_code: "C5",
   name: "Trật tự từ trong câu",

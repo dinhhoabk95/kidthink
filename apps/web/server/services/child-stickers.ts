@@ -6,11 +6,11 @@
  */
 
 import type { DbExecutor } from "@mindkid/db";
+import type { MindKidRepositories } from "@mindkid/db/repositories";
 import {
-  createRepositories,
-  type MindKidRepositories,
-} from "@mindkid/db/repositories";
-import { useOwnerRepositories } from "#server/utils/repositories";
+  resolveOwnerRepositories,
+  useOwnerRepositories,
+} from "#server/utils/repositories";
 import {
   type AlbumTheme,
   groupStickerAlbum,
@@ -27,8 +27,6 @@ export interface AwardPlayStickerInput {
   readonly levelThemes?: readonly (string | null)[];
 }
 
-export type AwardLessonStickerInput = AwardPlayStickerInput;
-
 export interface LoadStickerAlbumInput {
   readonly childId: number;
   readonly themeCode?: string;
@@ -36,21 +34,6 @@ export interface LoadStickerAlbumInput {
 
 export interface StickerAlbumView {
   readonly themes: readonly AlbumTheme[];
-}
-
-function isRepositories(
-  target: DbExecutor | MindKidRepositories
-): target is MindKidRepositories {
-  return "childStickers" in target;
-}
-
-function toRepositories(
-  target?: DbExecutor | MindKidRepositories
-): MindKidRepositories {
-  if (!target) {
-    return useOwnerRepositories();
-  }
-  return isRepositories(target) ? target : createRepositories(target);
 }
 
 /** `theme_id` của level đã xuất bản (`BR-STK-04`). */
@@ -77,7 +60,7 @@ export async function awardPlaySticker(
   txOrRepos: DbExecutor | MindKidRepositories,
   input: AwardPlayStickerInput
 ): Promise<StickerDef> {
-  const repos = toRepositories(txOrRepos);
+  const repos = resolveOwnerRepositories(txOrRepos);
   const themeCode = pickLevelTheme(
     await loadLevelThemes(repos, input),
     input.levelCode
@@ -103,8 +86,6 @@ export async function awardPlaySticker(
   };
 }
 
-export const awardLessonSticker = awardPlaySticker;
-
 /** Album của **một** trẻ (`BR-STK-07`), gom theo chủ đề (§7.2). */
 export async function loadStickerAlbum(
   input: LoadStickerAlbumInput
@@ -120,7 +101,7 @@ export async function loadStickerAlbum(
   const repos =
     maybeInput === undefined
       ? useOwnerRepositories()
-      : toRepositories(first as DbExecutor | MindKidRepositories);
+      : resolveOwnerRepositories(first as DbExecutor | MindKidRepositories);
   const input = maybeInput ?? (first as LoadStickerAlbumInput);
 
   const rows = await repos.childStickers.listByChild(

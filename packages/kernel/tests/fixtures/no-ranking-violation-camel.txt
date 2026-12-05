@@ -1,0 +1,8 @@
+// Mẫu vi phạm camelCase cho cổng no-ranking: mỗi dòng phải làm cổng đỏ.
+export interface BadCamel {
+  playerRank: number;
+  weeklyLeaderboard: string[];
+  roundWinner: string;
+  totalScore: number;
+  roundLoser: string;
+}

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_DGR_01_IDENTITY: SkillIdentity = {
   code: "C5.DGR.01",
+  taxonomy_key: "language.pre-reading.digraph-two-letter",
   strand_code: "C5.DGR",
   competency_code: "C5",
   name: "Chữ ghép hai: ch · gh · gi · kh · nh · ph · th · tr · qu",

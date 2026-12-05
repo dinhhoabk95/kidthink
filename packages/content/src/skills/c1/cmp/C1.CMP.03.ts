@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_CMP_03_IDENTITY: SkillIdentity = {
   code: "C1.CMP.03",
+  taxonomy_key: "mathematics.measurement.compare-equal",
   strand_code: "C1.CMP",
   competency_code: "C1",
   name: "Bằng nhau",

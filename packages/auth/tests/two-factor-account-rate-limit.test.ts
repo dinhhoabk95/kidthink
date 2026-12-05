@@ -1,7 +1,7 @@
 import { RateLimitedError } from "@mindkid/errors/common";
 import { describe, expect, it } from "vitest";
 import { InMemoryRedisClient, MfaAttemptGuard } from "#src/index";
-import { handleTwoFactorVerifyBeforeHook } from "#src/user-auth-helpers";
+import { handleTwoFactorVerifyBeforeHook } from "#src/user-auth-mfa-hooks";
 
 const TF_COOKIE = "mindkid-user.two_factor";
 const SIGNED_IDENTIFIER = "tf-identifier";

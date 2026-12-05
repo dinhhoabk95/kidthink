@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_ANA_02_IDENTITY: SkillIdentity = {
   code: "C3.ANA.02",
+  taxonomy_key: "cognition.reasoning.analogy-pair-related",
   strand_code: "C3.ANA",
   competency_code: "C3",
   name: "Ghép đôi có liên quan",

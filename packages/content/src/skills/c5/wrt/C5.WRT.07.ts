@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_WRT_07_IDENTITY: SkillIdentity = {
   code: "C5.WRT.07",
+  taxonomy_key: "language.pre-writing.write-letters-in-ruled-box",
   strand_code: "C5.WRT",
   competency_code: "C5",
   name: "Viết chữ cái trong ô li",

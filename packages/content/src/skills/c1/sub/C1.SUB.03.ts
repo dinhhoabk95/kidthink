@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_SUB_03_IDENTITY: SkillIdentity = {
   code: "C1.SUB.03",
+  taxonomy_key: "mathematics.operations.subtract-within-five",
   strand_code: "C1.SUB",
   competency_code: "C1",
   name: "Trừ trong phạm vi 5",

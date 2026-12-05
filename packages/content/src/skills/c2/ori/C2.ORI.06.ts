@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_ORI_06_IDENTITY: SkillIdentity = {
   code: "C2.ORI.06",
+  taxonomy_key: "mathematics.shapes-space.orientation-behind",
   strand_code: "C2.ORI",
   competency_code: "C2",
   name: "Sau",

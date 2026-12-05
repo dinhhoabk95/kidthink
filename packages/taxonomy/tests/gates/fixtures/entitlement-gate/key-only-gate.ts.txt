@@ -1,0 +1,4 @@
+// Fixture ca dương: chỉ hỏi khóa tính năng; nhãn "PKG-premium" nằm trong comment.
+export function canUseCamera(has: (key: string) => boolean): boolean {
+  return has("motion_play");
+}

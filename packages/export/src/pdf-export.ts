@@ -23,7 +23,7 @@ import {
   renderLessonPlanPdf,
 } from "./pdf-renderer.js";
 
-export async function loadLessonPlanForExport(
+async function loadLessonPlanForExport(
   userId: number,
   planUuid: string
 ): Promise<LessonPlanExportDTO> {
@@ -79,7 +79,7 @@ export interface ExportJobResultDTO {
 /**
  * Returns the start of the current month in ICT timezone (UTC+7).
  */
-export function getIctMonthStart(date = new Date()): Date {
+function getIctMonthStart(date = new Date()): Date {
   const utc = date.getTime() + date.getTimezoneOffset() * 60_000;
   const ictDate = new Date(utc + 7 * 3_600_000);
   const startOfMonthIct = new Date(
@@ -212,6 +212,43 @@ export async function getExportJobByUuid(
   };
 }
 
+async function recordPdfRenderFailure(
+  db: ReturnType<typeof getDb>,
+  job: { readonly id: number; readonly userId: number; readonly uuid: string },
+  errorMessage: string
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    const txRepos = createRepositories(tx);
+    // Mark failed -> this automatically refunds the quota for user (BR-PDF-02, BR-PDF-09)
+    await txRepos.exports.markFailed(job.id, errorMessage);
+
+    await txRepos.notifications.createInAppWithDelivery({
+      recipientType: RECIPIENT_TYPE.USER,
+      recipientId: job.userId,
+      templateCode: "pdf_export_failed",
+      payload: {
+        title: "Giáo án",
+        error: errorMessage,
+        job_uuid: job.uuid,
+      },
+    });
+
+    await writeAudit(tx, {
+      actor_type: "user",
+      actor_id: job.userId,
+      action: "data_exported",
+      entity_type: "export_job",
+      entity_id: job.uuid,
+      after_data: {
+        job_uuid: job.uuid,
+        status: "failed",
+        error: errorMessage,
+      },
+      reason: "Xuất PDF thất bại và hoàn quota",
+    });
+  });
+}
+
 /**
  * Worker processor for rendering and storing the PDF (BR-PDF-01..09).
  */
@@ -226,7 +263,6 @@ export async function processPdfRenderJob(
     return { success: false };
   }
 
-  // Idempotency: skip if already terminal state
   if (job.status === EXPORT_JOB_STATUS.DONE) {
     return {
       success: true,
@@ -238,29 +274,16 @@ export async function processPdfRenderJob(
     return { success: false };
   }
 
-  // Set processing
   await repos.exports.markProcessing(job.id);
 
   try {
-    let pdfBuffer: Buffer;
-    let pageCount: number;
-    let documentTitle = "Tài liệu";
-
-    if (job.kind === EXPORT_JOB_KIND.CURRICULUM_PLAN) {
-      const planDetail = await loadLessonPlanForExport(job.userId, job.refId);
-      documentTitle = planDetail.title;
-
-      const renderResult = renderLessonPlanPdf(planDetail);
-      pdfBuffer = renderResult.pdfBuffer;
-      pageCount = renderResult.pageCount;
-    } else {
+    if (job.kind !== EXPORT_JOB_KIND.CURRICULUM_PLAN) {
       throw new Error(`Loại xuất ${job.kind} chưa được hỗ trợ renderer.`);
     }
 
-    // 7 days retention (BR-PDF-08, BR-IMG-15)
+    const planDetail = await loadLessonPlanForExport(job.userId, job.refId);
+    const { pdfBuffer, pageCount } = renderLessonPlanPdf(planDetail);
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-    // Upload to private storage
     const storageKey = `exports/${job.userId}/${job.uuid}.pdf`;
     const uploadResult = await storage.uploadPrivateAsset({
       key: storageKey,
@@ -277,13 +300,12 @@ export async function processPdfRenderJob(
         expiresAt,
       });
 
-      // In-app Notification (BR-PDF-09)
       await txRepos.notifications.createInAppWithDelivery({
         recipientType: RECIPIENT_TYPE.USER,
         recipientId: job.userId,
         templateCode: "pdf_export_ready",
         payload: {
-          title: documentTitle,
+          title: planDetail.title,
           job_uuid: job.uuid,
           page_count: pageCount,
         },
@@ -320,38 +342,7 @@ export async function processPdfRenderJob(
     } else if (error instanceof Error) {
       errorMessage = error.message;
     }
-
-    await db.transaction(async (tx) => {
-      const txRepos = createRepositories(tx);
-      // Mark failed -> this automatically refunds the quota for user (BR-PDF-02, BR-PDF-09)
-      await txRepos.exports.markFailed(job.id, errorMessage);
-
-      await txRepos.notifications.createInAppWithDelivery({
-        recipientType: RECIPIENT_TYPE.USER,
-        recipientId: job.userId,
-        templateCode: "pdf_export_failed",
-        payload: {
-          title: "Giáo án",
-          error: errorMessage,
-          job_uuid: job.uuid,
-        },
-      });
-
-      await writeAudit(tx, {
-        actor_type: "user",
-        actor_id: job.userId,
-        action: "data_exported",
-        entity_type: "export_job",
-        entity_id: job.uuid,
-        after_data: {
-          job_uuid: job.uuid,
-          status: "failed",
-          error: errorMessage,
-        },
-        reason: "Xuất PDF thất bại và hoàn quota",
-      });
-    });
-
+    await recordPdfRenderFailure(db, job, errorMessage);
     if (isTooLarge) {
       return { success: false };
     }

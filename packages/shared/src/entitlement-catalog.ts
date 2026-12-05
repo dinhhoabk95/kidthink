@@ -79,6 +79,48 @@ export const ENTITLEMENT_KEYS = [
     label: "Sử dụng tìm kiếm AI",
     is_mvp: false,
   },
+  {
+    key: "motion_play",
+    group: "content",
+    label: "Chơi vận động bằng camera",
+    is_mvp: false,
+  },
+  {
+    key: "voice_reading",
+    group: "content",
+    label: "Luyện đọc bằng giọng nói",
+    is_mvp: false,
+  },
+  {
+    key: "family_multiplayer",
+    group: "content",
+    label: "Chơi nhiều người trong gia đình",
+    is_mvp: false,
+  },
+  {
+    key: "progress_report",
+    group: "report",
+    label: "Báo cáo tiến bộ",
+    is_mvp: false,
+  },
+  {
+    key: "program_access",
+    group: "content",
+    label: "Truy cập chương trình theo gói",
+    is_mvp: false,
+  },
+  {
+    key: "classroom_tools",
+    group: "account",
+    label: "Công cụ lớp học",
+    is_mvp: false,
+  },
+  {
+    key: "create_custom_activity",
+    group: "creator",
+    label: "Tạo hoạt động tùy chỉnh",
+    is_mvp: false,
+  },
 ] as const;
 
 export type EntitlementKey = (typeof ENTITLEMENT_KEYS)[number]["key"];
@@ -155,6 +197,8 @@ export interface PackageDefinition {
   status: "active" | "retired";
   requires_spec?: string;
   credits_grant?: number;
+  /** Gói `pack` (`PKG-addon_pack_*`): lesson thuộc gói, `BR-PKG-10`. */
+  lesson_keys?: readonly string[];
 }
 
 export const PACKAGE_CATALOG: Record<string, PackageDefinition> = {
@@ -286,5 +330,27 @@ export const PACKAGE_CATALOG: Record<string, PackageDefinition> = {
     is_featured: false,
     status: "active",
     requires_spec: "07-addon/ai-credit-ledger.md",
+  },
+  "PKG-addon_educator": {
+    code: "PKG-addon_educator",
+    name: "Add-on Giáo viên",
+    audience: "Giáo viên và người chăm nhóm trẻ",
+    description:
+      "Công cụ lớp học và tạo hoạt động tùy chỉnh trên cùng một loại tài khoản",
+    entitlements: ["classroom_tools", "create_custom_activity"],
+    // Quota `child_profiles` chờ chốt (`entitlement-model.md` §11 Q4): chưa khai số.
+    quotas: {},
+    offers: [
+      {
+        offer_code: "annual",
+        billing_period: "1 năm",
+        price_vnd: PENDING_PRICE_VND,
+        duration_days: 365,
+      },
+    ],
+    is_public: false,
+    is_featured: false,
+    status: "active",
+    requires_spec: "00-foundation/package-catalog.md",
   },
 };

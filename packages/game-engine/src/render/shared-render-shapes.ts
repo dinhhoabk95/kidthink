@@ -8,10 +8,7 @@ import {
   setCachedGradient,
 } from "./cache.js";
 import { alpha } from "./color-utils.js";
-import { drawSlotItem } from "./shared-render.js";
-import { getEmojiSprite } from "./sprite-registry.js";
-import { applyEmojiFont } from "./type-scale.js";
-import type { ItemVisualState, RenderAsset, SceneBox } from "./types.js";
+import type { RenderAsset, SceneBox } from "./types.js";
 
 /**
  * Bàn chơi riêng của từng engine — mê cung, cân, đồng hồ, khối lập phương,
@@ -104,49 +101,6 @@ export function sceneObjectSlot(
         box.x + (obj.x / rs.LOGIC_WIDTH) * box.w,
         box.y + (obj.y / rs.LOGIC_HEIGHT) * box.h
       );
-}
-
-export function drawSceneObjectAt(
-  ctx: CanvasRenderingContext2D,
-  rs: RenderSystem,
-  box: SceneBox,
-  obj: PositionedObject,
-  fallback: Slot | undefined,
-  opts: { found?: boolean; wrong?: boolean } = {}
-): void {
-  const slot = sceneObjectSlot(rs, box, obj, fallback);
-  if (!slot) {
-    return;
-  }
-  let state: ItemVisualState = "idle";
-  if (opts.found) {
-    state = "correct";
-  } else if (opts.wrong) {
-    state = "wrong";
-  }
-  drawSlotItem(ctx, rs, slot, {
-    id: obj.id,
-    asset: obj.asset,
-    state,
-  });
-}
-
-/** Vật đang nằm trên một đĩa cân — cỡ nhỏ, xếp đều theo bề ngang đĩa. */
-export function drawPanItems(
-  ctx: CanvasRenderingContext2D,
-  rs: RenderSystem,
-  pan: SceneBox,
-  items: readonly PositionedObject[]
-): void {
-  if (items.length === 0) {
-    return;
-  }
-  const size = Math.min(pan.w / items.length, pan.h * 2.5) * 0.88;
-  const startX = pan.x + (pan.w - size * items.length) / 2 + size / 2;
-  items.forEach((item, i) => {
-    const slot = slotAtPoint(startX + i * size, pan.y - size / 2, size);
-    drawSlotItem(ctx, rs, slot, { id: item.id, asset: item.asset });
-  });
 }
 
 // ── Đĩa gỗ tròn & Đĩa đậy nắp Cloche (GT-002, GT-012) ────────────────
@@ -258,71 +212,6 @@ export function drawWoodenPlate(
   ctx.stroke();
 
   ctx.restore();
-}
-
-/** Đĩa nắp bạc Cloche hé mở cho GT-012 */
-export function drawClocheScene(
-  ctx: CanvasRenderingContext2D,
-  slot: Slot,
-  isRevealed: boolean
-): void {
-  const cx = slot.x;
-  const cy = slot.y;
-  const r = Math.min(slot.w, slot.h) / 2;
-
-  // Vẽ đĩa gỗ bên dưới
-  drawWoodenPlate(ctx, slot, false);
-
-  if (!isRevealed) {
-    // Nắp bạc đậy kín
-    ctx.save();
-    const clocheR = r * 0.78;
-    const gen = getContextGeneration(ctx);
-    let clocheGrad = getCachedGradient(
-      ctx,
-      gen,
-      PRIMITIVE_GRADIENTS.PLATE_CLOCHE,
-      slot.index
-    );
-    if (!clocheGrad) {
-      clocheGrad = ctx.createRadialGradient(
-        cx - clocheR * 0.3,
-        cy - clocheR * 0.4,
-        clocheR * 0.1,
-        cx,
-        cy,
-        clocheR
-      );
-      clocheGrad.addColorStop(0, designTokens.colors.surface[0]);
-      clocheGrad.addColorStop(0.5, designTokens.colors.surface[200]);
-      clocheGrad.addColorStop(1, designTokens.colors.surface[400]);
-      setCachedGradient(
-        ctx,
-        gen,
-        PRIMITIVE_GRADIENTS.PLATE_CLOCHE,
-        slot.index,
-        clocheGrad
-      );
-    }
-    ctx.fillStyle = clocheGrad;
-    ctx.strokeStyle = designTokens.colors.surface[500];
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, clocheR, Math.PI, 0, false);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Tay nắm nắp (Knob)
-    ctx.fillStyle = designTokens.colors.montessori.amber;
-    ctx.strokeStyle = designTokens.colors.montessori.amberDark;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy - clocheR - 6, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
 }
 
 // ── Khay thả hình học Montessori (GT-008) ────────────────────────────
@@ -447,28 +336,6 @@ export function drawLocomotive(
   ctx.restore();
 }
 
-// ── Bảng phương trình & thay thế biểu tượng (GT-010) ─────────────────
-export function drawEquationTray(
-  ctx: CanvasRenderingContext2D,
-  box: SceneBox
-): void {
-  ctx.save();
-  ctx.save();
-  ctx.shadowColor = alpha(designTokens.colors.montessori.woodBorder, 0.16);
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 6;
-  ctx.fillStyle = designTokens.colors.surface[100];
-  ctx.beginPath();
-  ctx.roundRect(box.x, box.y, box.w, box.h, 24);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = designTokens.colors.montessori.woodBevel;
-  ctx.lineWidth = 4;
-  ctx.stroke();
-  ctx.restore();
-}
-
 // ── Bướm đối xứng Montessori (GT-021) ────────────────────────────────
 /** Tỉ lệ rộng/cao tối đa của bướm (khung dẹt không kéo cánh bè ngang). */
 const BUTTERFLY_MAX_ASPECT = 1.05;
@@ -538,90 +405,35 @@ export function drawButterflyWingsBoard(
   ctx.restore();
 }
 
-// ── Máy hát loa kèn phát âm thanh (GT-018) ───────────────────────────
-export function drawGramophone(
+export function drawAudioSpeakerIcon(
   ctx: CanvasRenderingContext2D,
-  slot: Slot,
-  isPlaying: boolean
+  s: Slot
 ): void {
-  const cx = slot.x;
-  const cy = slot.y;
-  const r = Math.min(slot.w, slot.h) / 2;
-
+  const r = Math.max(10, Math.min(s.w, s.h) * 0.36);
+  const w = Math.max(6, r * 0.55);
+  const h = Math.max(8, r * 0.72);
+  const lx = s.x - r * 0.48;
   ctx.save();
-  // Đế gỗ cổ điển
-  ctx.fillStyle = designTokens.colors.montessori.amberDark;
-  ctx.strokeStyle = designTokens.colors.montessori.woodBorder;
-  ctx.lineWidth = 3;
+  ctx.fillStyle = designTokens.colors.brand[500];
+  ctx.strokeStyle = designTokens.colors.brand[700];
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(cx - r * 0.45, cy + r * 0.1, r * 0.9, r * 0.4, 8);
-  ctx.fill();
-  ctx.stroke();
-
-  // Loa kèn đồng thau Honey Amber
-  const gen = getContextGeneration(ctx);
-  let hornGrad = getCachedGradient(
-    ctx,
-    gen,
-    PRIMITIVE_GRADIENTS.PARTY_HORN,
-    slot.index
-  );
-  if (!hornGrad) {
-    hornGrad = ctx.createRadialGradient(
-      cx + r * 0.2,
-      cy - r * 0.3,
-      r * 0.1,
-      cx,
-      cy,
-      r * 0.7
-    );
-    hornGrad.addColorStop(0, designTokens.colors.montessori.amberGlow);
-    hornGrad.addColorStop(0.5, designTokens.colors.montessori.amber);
-    hornGrad.addColorStop(1, designTokens.colors.montessori.amberDeep);
-    setCachedGradient(
-      ctx,
-      gen,
-      PRIMITIVE_GRADIENTS.PARTY_HORN,
-      slot.index,
-      hornGrad
-    );
-  }
-  ctx.fillStyle = hornGrad;
-  ctx.beginPath();
-  ctx.moveTo(cx - r * 0.1, cy + r * 0.1);
-  ctx.lineTo(cx - r * 0.2, cy - r * 0.2);
-  ctx.lineTo(cx + r * 0.45, cy - r * 0.55);
-  ctx.lineTo(cx + r * 0.55, cy - r * 0.1);
+  ctx.moveTo(lx, s.y - h * 0.28);
+  ctx.lineTo(lx + w * 0.45, s.y - h * 0.28);
+  ctx.lineTo(lx + w, s.y - h * 0.58);
+  ctx.lineTo(lx + w, s.y + h * 0.58);
+  ctx.lineTo(lx + w * 0.45, s.y + h * 0.28);
+  ctx.lineTo(lx, s.y + h * 0.28);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Vành miệng loa
-  ctx.beginPath();
-  ctx.ellipse(
-    cx + r * 0.48,
-    cy - r * 0.32,
-    r * 0.12,
-    r * 0.25,
-    0.4,
-    0,
-    Math.PI * 2
-  );
-  ctx.fill();
-  ctx.stroke();
-
-  // Nốt nhạc bay ra khi đang phát âm
-  if (isPlaying) {
-    const noteA = getEmojiSprite("🎵");
-    const noteB = getEmojiSprite("🎶");
-    if (noteA && noteB) {
-      ctx.drawImage(noteA, cx + r * 0.65 - 12, cy - r * 0.6 - 12, 24, 24);
-      ctx.drawImage(noteB, cx + r * 0.8 - 12, cy - r * 0.3 - 12, 24, 24);
-    } else {
-      applyEmojiFont(ctx, 22);
-      ctx.fillText("🎵", cx + r * 0.65, cy - r * 0.6);
-      ctx.fillText("🎶", cx + r * 0.8, cy - r * 0.3);
-    }
+  ctx.strokeStyle = designTokens.colors.cta[500];
+  ctx.lineWidth = 2.2;
+  for (const ratio of [0.34, 0.58]) {
+    ctx.beginPath();
+    ctx.arc(lx + w * 0.82, s.y, Math.max(4, r * ratio), -0.9, 0.9);
+    ctx.stroke();
   }
   ctx.restore();
 }

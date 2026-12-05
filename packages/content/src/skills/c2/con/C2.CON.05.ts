@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_CON_05_IDENTITY: SkillIdentity = {
   code: "C2.CON.05",
+  taxonomy_key: "mathematics.shapes-space.construct-stack-from-pattern",
   strand_code: "C2.CON",
   competency_code: "C2",
   name: "Xếp khối theo mẫu",

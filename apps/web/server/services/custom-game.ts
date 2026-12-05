@@ -36,28 +36,16 @@ import {
   validateCustomGameContent,
 } from "@mindkid/shared";
 import { assertChildDailyPlayQuota } from "#server/utils/game-config-runtime";
-import { useRepositories } from "#server/utils/repositories";
+import {
+  resolveRepositories,
+  useRepositories,
+} from "#server/utils/repositories";
 
 export const DEFAULT_CUSTOM_GAMES_SAVED_QUOTA = 10;
 
 type JsonPrimitive = string | number | boolean | null;
 type JsonValue = JsonPrimitive | { [key: string]: JsonValue } | JsonValue[];
 type JsonRecord = Record<string, JsonValue>;
-
-function isRepositories(
-  target: DbExecutor | MindKidRepositories
-): target is MindKidRepositories {
-  return "customGames" in target;
-}
-
-function toRepositories(
-  target?: DbExecutor | MindKidRepositories
-): MindKidRepositories {
-  if (!target) {
-    return useRepositories();
-  }
-  return isRepositories(target) ? target : createRepositories(target);
-}
 
 /**
  * Checks the user's custom game saved quota (BR-CGB-08).
@@ -77,7 +65,7 @@ export async function checkCustomGamesQuota(
   third?: number
 ): Promise<number> {
   const isLegacyCall = typeof first !== "number";
-  const repos = isLegacyCall ? toRepositories(first) : useRepositories();
+  const repos = isLegacyCall ? resolveRepositories(first) : useRepositories();
   const userId = isLegacyCall ? (second as number) : first;
   const quotaLimit = isLegacyCall
     ? (third ?? DEFAULT_CUSTOM_GAMES_SAVED_QUOTA)

@@ -66,6 +66,17 @@ describe("security-headers middleware", () => {
     }
   });
 
+  it("child-safety-privacy: chỉ route hoạt động được mở camera và micro", () => {
+    expect(runMiddleware("/play/GT-001").get("permissions-policy")).toBe(
+      "camera=(self), microphone=(self), geolocation=()"
+    );
+    for (const path of ["/me/children/create", "/me/subscription", "/play"]) {
+      expect(runMiddleware(path).get("permissions-policy"), path).toBe(
+        "camera=(), microphone=(), geolocation=()"
+      );
+    }
+  });
+
   it("locks JSON responses down to default-src 'none'", () => {
     const headers = runMiddleware("/api/guest/health");
     expect(headers.get("content-security-policy")).toBe(

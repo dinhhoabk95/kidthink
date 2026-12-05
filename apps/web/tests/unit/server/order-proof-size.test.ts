@@ -1,7 +1,7 @@
 import { PROOF_MAX_IMAGE_SIZE_BYTES } from "@mindkid/config";
 import { PayloadTooLargeError } from "@mindkid/errors/common";
 import { describe, expect, it } from "vitest";
-import { uploadProofFileIfProvided } from "#server/services/order-service";
+import { uploadProofFileIfProvided } from "#server/services/order-proof-service";
 
 describe("ảnh chứng từ vượt trần (BR-IMG-14)", () => {
   it("trần là 1,5 MB", () => {

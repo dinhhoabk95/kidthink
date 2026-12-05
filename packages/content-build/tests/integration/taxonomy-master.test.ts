@@ -3,12 +3,14 @@ import type { SkillDataset } from "@mindkid/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  getAllTaxonomySkills,
-  parseTaxonomyDocs,
   seedSkillDatasetsStep,
   seedTaxonomyMasterData,
-  validateTaxonomyInvariants,
 } from "#src/seed-master/taxonomy/index";
+import {
+  getAllTaxonomySkills,
+  parseTaxonomyDocs,
+} from "#src/seed-master/taxonomy/parser";
+import { validateTaxonomyInvariants } from "#src/seed-master/taxonomy/validator";
 
 const CYCLE_REGEX = /Cycle detected in skill prerequisites/;
 const BR_TAX_02_REGEX = /BR-TAX-02 violation/;

@@ -1,0 +1,5 @@
+// Fixture ca âm: nhánh theo nghề và cột role trên bề mặt người lớn.
+export function surfaceFor(user: { role: string }): string {
+  const isTeacher = user.role === "teacher";
+  return isTeacher ? "teacher-hub" : "parent-hub";
+}

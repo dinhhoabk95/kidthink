@@ -3,6 +3,7 @@ import { ordinalItem } from "#src/inventories/index";
 
 export const C1_ORD_04_IDENTITY: SkillIdentity = {
   code: "C1.ORD.04",
+  taxonomy_key: "mathematics.counting.ordinal-up-to-tenth",
   strand_code: "C1.ORD",
   competency_code: "C1",
   name: "Thứ tự đến thứ mười",

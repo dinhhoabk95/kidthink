@@ -1,0 +1,10 @@
+{
+  "note": "Fixture ca âm: học phần trỏ tới skill không tồn tại và học phần không có khóa.",
+  "units": [
+    {
+      "unit_code": "KGM-FIXTURE-A",
+      "primary_skill_key": "mathematics.counting.does-not-exist"
+    },
+    { "unit_code": "KGM-FIXTURE-B", "primary_skill_key": "" }
+  ]
+}

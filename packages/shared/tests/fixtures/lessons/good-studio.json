@@ -1,0 +1,29 @@
+{
+  "approaches": ["creativity"],
+  "age": {
+    "min": 2,
+    "max": 4
+  },
+  "channels": ["draw", "touch"],
+  "alternative_channels": [],
+  "sensory_friendly": false,
+  "players": {
+    "min": 1,
+    "max": 2
+  },
+  "suggested_minutes": 8,
+  "entitlement_key": null,
+  "tags": [],
+  "key": "arts.drawing-painting.scribble-freely.free-canvas",
+  "title_vi": "Tô vẽ tự do",
+  "kind": "studio",
+  "skill_keys": ["arts.drawing-painting.scribble-freely"],
+  "playfulness": {
+    "joyful": "Bé chơi với bóng bay màu sắc và cười khi bóng bay lên",
+    "meaningful": "Gắn với việc dọn đồ chơi quen thuộc ở nhà",
+    "actively-engaging": "Bé tự di chuyển và chọn đồ để bỏ vào rổ",
+    "iterative": "Bé thử lại nhiều lần với số vật khác nhau",
+    "socially-interactive": "Bé và người lớn thay phiên nhặt đồ"
+  },
+  "usage_events": ["stroke-drawn", "colour-picked"]
+}

@@ -72,6 +72,9 @@ một điều.
 | `BR-PKG-07` | Package là **Lớp 1** — admin không tạo/sửa qua UI | Giá và quyền lợi là contract thương mại, đổi phải qua review |
 | `BR-PKG-08` | `premium` **bao hàm** mọi entitlement của `standard` | Ladder bao hàm — `BR-LAD-01` |
 | `BR-PKG-09` | Đổi giá không hồi tố. Entitlement đã cấp giữ nguyên thời hạn | Người đã trả tiền không bị ảnh hưởng bởi quyết định thương mại sau đó |
+| `BR-PKG-10` | Gói mở rộng `pack` là add-on **độc lập tầng** (`BR-ENT-08`): khai báo tập lesson thuộc gói và khóa nó mở; chỉ `is_public = true` khi mọi lesson của gói đã tồn tại và `published` | Bán gói thiếu nội dung là bán thứ chưa có (cùng lý do `BR-PKG-04`) |
+| `BR-PKG-11` | Gói `educator` là add-on mở `classroom_tools` và `create_custom_activity`, nâng quota `child_profiles`. **Không** tạo role/persona — theo `BR-ACT-05` (không cột vai trò trên `users`) | Giáo viên là một User có thêm năng lực, không phải loại User khác |
+| `BR-PKG-12` | Trang gói chỉ nêu **lợi ích** (nhóm khóa thành bộ), không liệt kê khóa kỹ thuật, và **không** dùng số phút chơi (`daily_play_minutes`) làm quyền lợi bán | Quá nhiều khóa nhỏ làm khó hiểu gói; bán phút chơi trái hướng sức khỏe — `BR-ENT-14` |
 
 ## 7. Data
 
@@ -118,6 +121,20 @@ một điều.
 
 Add-on là **trục độc lập** — không mở `access_tier` nào (quy tắc `BR-ENT-08` của
 [`entitlement-model.md`](entitlement-model.md)).
+
+**Add-on khai báo thêm cho thương mại mới** (cũng `is_public = false` tới khi đủ điều kiện):
+
+| `code` | Mở entitlement | Quota | Lên catalog khi |
+|---|---|---|---|
+| `PKG-addon_pack_<slug>` (mỗi chủ đề/mùa/nghề một gói; mã vẫn khớp `^PKG-[a-z_]{3,24}$` nên `slug` chỉ `[a-z_]`, tối đa 13 ký tự) | `program_access` | — | Mọi lesson của gói `published` — `BR-PKG-10` |
+| `PKG-addon_educator` | `classroom_tools` `create_custom_activity` | nâng `child_profiles` (**chờ chốt**, §11 Q5) | Có spec pháp lý dữ liệu lớp học nếu bật nhập hàng loạt; xem `BR-PKG-11` |
+
+Hai khai báo này **không đặt số tiền** (`BR-PKG-04` về giá và §11 Q1 đang chờ chốt). Danh sách
+`pack` đầu tiên chờ chốt (§11 Q5). `educator` **không** có route hay bảng role: chỉ là một
+package; `teacher-hub` hiện theo khóa `classroom_tools`.
+
+Người dùng xem trước nội dung gói và một hoạt động dùng thử trước khi mua, không cần đăng nhập
+mua. Phần quyền lợi hiển thị vẫn sinh từ `package_entitlements` — `BR-PKG-06`.
 
 **"Build game custom theo yêu cầu" không phải SKU tự phục vụ** — báo giá tay, Manager tạo
 trong studio rồi gán bằng `manual_grant`. Lý do: mỗi yêu cầu custom cần thẩm định sư phạm,
@@ -211,6 +228,18 @@ Scenario: BR-PKG-02 — không hardcode giá
   When grep tìm số tiền dạng chữ số trong apps và packages
   Then không kết quả nào nằm ngoài file định nghĩa PACKAGE_CATALOG
 
+Scenario: BR-PKG-10 — gói thiếu lesson không công khai
+  Given một gói pack khai báo lesson chưa published
+  When guest gọi GET /api/guest/packages
+  Then gói đó không có trong response
+  And tạo đơn cho gói đó trả 400 PACKAGE_NOT_SELLABLE
+
+Scenario: BR-PKG-11 — educator không tạo role
+  Given user mua PKG-addon_educator
+  When đọc bảng users và entitlements
+  Then users không có cột role hoặc persona
+  And entitlements chứa classroom_tools và create_custom_activity
+
 Scenario: BR-PKG-09 — đổi giá không hồi tố
   Given user đã mua premium với giá cũ, expires_at = D
   When PACKAGE_CATALOG đổi giá premium
@@ -228,7 +257,7 @@ Scenario: BR-PKG-09 — đổi giá không hồi tố
 **Ask first**
 - Đổi giá, thời hạn, hoặc quota của một gói.
 - Thêm SKU thứ ba vào catalog MVP.
-- Đặt `is_public = true` cho một add-on.
+- Đặt `is_public = true` cho một add-on (gồm `pack`, `educator`).
 - Retire một gói đang có người dùng.
 
 **Never**
@@ -237,6 +266,8 @@ Scenario: BR-PKG-09 — đổi giá không hồi tố
 - Cho admin tạo/sửa package qua UI.
 - Bán một gói chưa mở được tính năng nào.
 - Viết tay danh sách quyền lợi trong component.
+- Đặt số tiền cho `pack` hoặc `educator` khi §11 Q1 chưa chốt.
+- Dùng số phút chơi làm quyền lợi bán.
 
 ## 11. Open questions
 
@@ -246,3 +277,4 @@ Scenario: BR-PKG-09 — đổi giá không hồi tố
 | ~~2~~ | ~~Có bán gói tháng không, hay chỉ năm~~ **Đóng 2026-08-06 (T12)**: **chỉ năm ở MVP**. Enum `billing_period` giữ chỗ cho `monthly`; kích hoạt khi có cổng thanh toán tự động (P5). Gói tháng tăng tải duyệt tay VietQR lên 12× | — | Đã đóng | D-X (T12) |
 | 3 | Giá nâng cấp `standard → premium` giữa chu kỳ tính thế nào — trừ theo tỉ lệ hay giá đầy đủ? | Luồng nâng cấp | Hoãn, chặn phase P2 | hoãn |
 | 4 | `premium` vĩnh viễn có rủi ro chi phí dài hạn không? Cần mô hình chi phí phục vụ mỗi user/năm | Quyết định thương mại | Hoãn, chặn thương mại | hoãn |
+| 5 | Danh sách `pack` đầu tiên (chủ đề/mùa/nghề) và quota `child_profiles` của `educator` | Đặt `is_public` cho `pack`, `educator` | Hoãn, chặn phase P2 | người quyết |

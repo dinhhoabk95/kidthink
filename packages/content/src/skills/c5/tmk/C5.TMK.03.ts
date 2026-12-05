@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_TMK_03_IDENTITY: SkillIdentity = {
   code: "C5.TMK.03",
+  taxonomy_key: "language.pre-reading.tone-mark-hook-and-tilde",
   strand_code: "C5.TMK",
   competency_code: "C5",
   name: "Dấu hỏi và dấu ngã",

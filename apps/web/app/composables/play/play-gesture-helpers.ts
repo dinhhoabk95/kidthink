@@ -84,10 +84,7 @@ export function dragSlopCssPx(band: AgeBand): number {
 export function sessionVerbs(
   session: GameSession | null | undefined
 ): readonly PlayVerb[] {
-  if (
-    session instanceof TemplateGameSession &&
-    typeof session.acceptedVerbs === "function"
-  ) {
+  if (session instanceof TemplateGameSession) {
     return session.acceptedVerbs();
   }
   return PLAY_VERBS;

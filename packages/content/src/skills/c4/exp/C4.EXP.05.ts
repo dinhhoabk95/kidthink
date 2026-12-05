@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_EXP_05_IDENTITY: SkillIdentity = {
   code: "C4.EXP.05",
+  taxonomy_key: "discovery.science.experiment-compare-with-prediction",
   strand_code: "C4.EXP",
   competency_code: "C4",
   name: "So kết quả với dự đoán",

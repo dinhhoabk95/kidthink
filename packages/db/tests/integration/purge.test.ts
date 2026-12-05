@@ -6,8 +6,11 @@ import {
   CONSENT_TYPE,
   cancelUserDeletion,
   consentLogs,
+  createRepositories,
   getOwnerDb,
+  hardPurgeChildProfile,
   hardPurgeUser,
+  milestoneObservations,
   requestUserDeletion,
   USER_STATUS,
   userAccounts,
@@ -240,5 +243,190 @@ describe("Purge and Anonymization Integration Tests — Task 10", () => {
     expect(restoredUser?.status).toBe(USER_STATUS.PENDING_VERIFICATION);
     expect(restoredUser?.status).not.toBe(USER_STATUS.ACTIVE);
     expect(restoredUser?.purgeAt).toBeNull();
+  });
+
+  it("BR-CDC-10 & BR-ADL-01: hardPurgeChildProfile xoá sạch milestone_observations của bé bị xoá và giữ nguyên mốc của bé khác", async () => {
+    const db = getOwnerDb();
+    const { milestones } = createRepositories(db);
+    const email = `purge-milestone-child-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+
+    const [u] = await db
+      .insert(users)
+      .values({
+        email,
+        displayName: "Parent Milestone Child Purge",
+        emailVerified: true,
+        status: USER_STATUS.ACTIVE,
+      })
+      .returning();
+    if (!u) {
+      throw new Error("Failed to insert user");
+    }
+
+    const [childToDelete] = await db
+      .insert(childProfiles)
+      .values({
+        userId: u.id,
+        displayName: "Bé Xoá",
+        birthYear: 2022,
+        avatarId: "preset_cat_01",
+      })
+      .returning();
+    const [childToKeep] = await db
+      .insert(childProfiles)
+      .values({
+        userId: u.id,
+        displayName: "Bé Giữ",
+        birthYear: 2021,
+        avatarId: "preset_dog_01",
+      })
+      .returning();
+    if (!(childToDelete && childToKeep)) {
+      throw new Error("Failed to insert children");
+    }
+
+    await milestones.upsert({
+      childProfileId: childToDelete.id,
+      skillKey: "physical.gross-motor.balance",
+      referenceAgeProfile: "toddler",
+      status: "emerging",
+      observedAt: new Date("2026-12-01T00:00:00Z"),
+    });
+    await milestones.upsert({
+      childProfileId: childToKeep.id,
+      skillKey: "physical.gross-motor.balance",
+      referenceAgeProfile: "young-preschool",
+      status: "consistent",
+      observedAt: new Date("2026-12-01T00:00:00Z"),
+    });
+
+    await hardPurgeChildProfile(db, childToDelete.id, childToDelete.uuid);
+
+    const deletedRows = await db
+      .select()
+      .from(milestoneObservations)
+      .where(eq(milestoneObservations.childProfileId, childToDelete.id));
+    expect(deletedRows).toHaveLength(0);
+
+    const keptRows = await db
+      .select()
+      .from(milestoneObservations)
+      .where(eq(milestoneObservations.childProfileId, childToKeep.id));
+    expect(keptRows).toHaveLength(1);
+    expect(keptRows[0]?.status).toBe("consistent");
+  });
+
+  it("BR-CDC-10 & BR-ADL-01: hardPurgeUser xoá sạch milestone_observations của mọi bé thuộc user bị xoá", async () => {
+    const db = getOwnerDb();
+    const { milestones } = createRepositories(db);
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    const [purgedUser] = await db
+      .insert(users)
+      .values({
+        email: `purge-milestone-user-${suffix}@example.com`,
+        displayName: "Purged User",
+        emailVerified: true,
+        status: USER_STATUS.ACTIVE,
+      })
+      .returning();
+    const [otherUser] = await db
+      .insert(users)
+      .values({
+        email: `keep-milestone-user-${suffix}@example.com`,
+        displayName: "Kept User",
+        emailVerified: true,
+        status: USER_STATUS.ACTIVE,
+      })
+      .returning();
+    if (!(purgedUser && otherUser)) {
+      throw new Error("Failed to insert users");
+    }
+
+    const [c1] = await db
+      .insert(childProfiles)
+      .values({
+        userId: purgedUser.id,
+        displayName: "Bé 1",
+        birthYear: 2022,
+        avatarId: "preset_cat_01",
+      })
+      .returning();
+    const [c2] = await db
+      .insert(childProfiles)
+      .values({
+        userId: purgedUser.id,
+        displayName: "Bé 2",
+        birthYear: 2021,
+        avatarId: "preset_dog_01",
+      })
+      .returning();
+    const [otherChild] = await db
+      .insert(childProfiles)
+      .values({
+        userId: otherUser.id,
+        displayName: "Bé Khác",
+        birthYear: 2021,
+        avatarId: "preset_fox_01",
+      })
+      .returning();
+    if (!(c1 && c2 && otherChild)) {
+      throw new Error("Failed to insert children");
+    }
+
+    await milestones.upsert({
+      childProfileId: c1.id,
+      skillKey: "mathematics.counting.one-to-one",
+      referenceAgeProfile: "toddler",
+      status: "not_yet",
+      observedAt: new Date("2026-12-01T00:00:00Z"),
+    });
+    await milestones.upsert({
+      childProfileId: c2.id,
+      skillKey: "language.listening.follow-steps",
+      referenceAgeProfile: "young-preschool",
+      status: "emerging",
+      observedAt: new Date("2026-12-01T00:00:00Z"),
+    });
+    await milestones.upsert({
+      childProfileId: otherChild.id,
+      skillKey: "language.listening.follow-steps",
+      referenceAgeProfile: "young-preschool",
+      status: "consistent",
+      observedAt: new Date("2026-12-01T00:00:00Z"),
+    });
+
+    const baseDate = new Date("2026-08-01T00:00:00Z");
+    const { scheduledPurgeAt } = await requestUserDeletion(
+      db,
+      purgedUser.id,
+      baseDate
+    );
+    const result = await hardPurgeUser(
+      db,
+      purgedUser.id,
+      new Date("2026-09-01T00:00:00Z"),
+      scheduledPurgeAt
+    );
+    expect(result.purged).toBe(true);
+
+    expect(
+      await db
+        .select()
+        .from(milestoneObservations)
+        .where(eq(milestoneObservations.childProfileId, c1.id))
+    ).toHaveLength(0);
+    expect(
+      await db
+        .select()
+        .from(milestoneObservations)
+        .where(eq(milestoneObservations.childProfileId, c2.id))
+    ).toHaveLength(0);
+    expect(
+      await db
+        .select()
+        .from(milestoneObservations)
+        .where(eq(milestoneObservations.childProfileId, otherChild.id))
+    ).toHaveLength(1);
   });
 });

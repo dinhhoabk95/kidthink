@@ -1,6 +1,6 @@
 import { defineEventHandler, getQuery } from "h3";
 import { z } from "zod";
-import { getManagerLevelAnalytics } from "#server/services/dashboard-service";
+import { getManagerLevelAnalytics } from "#server/services/dashboard-manager-service";
 import { requireManagerSession } from "#server/utils/admin-auth-runtime";
 
 const AnalyticsLevelsQuerySchema = z.object({

@@ -110,8 +110,8 @@ function getColumnSqlNames(table: SQLiteTable): string[] {
 }
 
 describe("Dynamic Schema Tables Extraction & Architecture (SQLite + Relations + TinyInt)", () => {
-  it("trích xuất đủ 66 bảng chính từ schema/ và loại bỏ 5 bảng phụ trợ", () => {
-    expect(TABLES.length).toBe(66);
+  it("trích xuất đủ 67 bảng chính từ schema/ và loại bỏ 5 bảng phụ trợ", () => {
+    expect(TABLES.length).toBe(67);
     expect(TABLES).toContain("skill_datasets");
     expect(TABLES).toContain("content_skill_map");
     expect(TABLES).toContain("users");
@@ -208,7 +208,7 @@ describe("Dynamic Schema Tables Extraction & Architecture (SQLite + Relations + 
     expect(migrationSql).not.toMatch(SQL_CHECK_CLAUSE_REGEX);
   });
 
-  it("BR-DM-14 & Relational API: toàn bộ 66 bảng có 0 CHECK constraint và đăng ký đầy đủ db.query.*", async () => {
+  it("BR-DM-14 & Relational API: toàn bộ 67 bảng có 0 CHECK constraint và đăng ký đầy đủ db.query.*", async () => {
     const tablesWithChecks: string[] = [];
     for (const value of Object.values(schema)) {
       if (!is(value, SQLiteTable)) {
@@ -224,7 +224,7 @@ describe("Dynamic Schema Tables Extraction & Architecture (SQLite + Relations + 
     const driver = new SqliteLocalDriver({ dataDir: ":memory:" });
     try {
       const memDb = driver.getAppDb();
-      expect(Object.keys(memDb.query).length).toBe(66);
+      expect(Object.keys(memDb.query).length).toBe(67);
       expect(memDb.query.users).toBeDefined();
       expect(memDb.query.childProfiles).toBeDefined();
       expect(memDb.query.playSessions).toBeDefined();
@@ -377,16 +377,16 @@ describe("Schema Identity, Sensitive Hiding, & Billing Rules (BR-SIB-01..BR-SIB-
     expect(userColNames).not.toContain("tenant_id");
   });
 
-  it("BR-SIB-02: seed catalog chứa đúng 13 entitlement_keys (8 MVP + 5 P2) và 2 gói MVP công khai", () => {
-    expect(SEED_ENTITLEMENT_KEYS.length).toBe(13);
+  it("BR-SIB-02: seed catalog chứa đúng 20 entitlement_keys (8 MVP + 12 khai báo trước) và 2 gói MVP công khai", () => {
+    expect(SEED_ENTITLEMENT_KEYS.length).toBe(20);
     expect(SEED_ENTITLEMENT_KEYS.filter((k) => k.isMvp).length).toBe(8);
-    expect(SEED_ENTITLEMENT_KEYS.filter((k) => !k.isMvp).length).toBe(5);
+    expect(SEED_ENTITLEMENT_KEYS.filter((k) => !k.isMvp).length).toBe(12);
     expect(
       SEED_PACKAGES.filter((p) => p.isPublic)
         .map((p) => p.code)
         .sort()
     ).toEqual(["PKG-premium", "PKG-standard"]);
-    expect(SEED_PACKAGES.length).toBe(5);
+    expect(SEED_PACKAGES.length).toBe(6);
   });
 
   it("BR-SIB-03: managers.role dùng tinyint + MANAGER_ROLE_CODEC cho super_admin / content_reviewer", () => {

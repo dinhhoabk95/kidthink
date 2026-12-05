@@ -2,6 +2,8 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_ONS_01_IDENTITY: SkillIdentity = {
   code: "C5.ONS.01",
+  taxonomy_key:
+    "language.phonological-awareness.onset-split-syllable-onset-rime",
   strand_code: "C5.ONS",
   competency_code: "C5",
   name: "Tách tiếng ra âm đầu và vần",

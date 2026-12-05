@@ -33,7 +33,7 @@ import {
 import { UnauthenticatedError } from "@mindkid/errors/auth";
 import { isAppError } from "@mindkid/errors/base";
 import { ServiceUnavailableError } from "@mindkid/errors/common";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, ne, type SQL, sql } from "drizzle-orm";
 import type { H3Event } from "h3";
 import { resolveAllowedOrigins } from "#server/utils/auth-runtime-factory";
 import {
@@ -53,12 +53,8 @@ function getRootAuthSecret(): string {
   return requireEnv("NUXT_SESSION_PASSWORD");
 }
 
-function getSiteUrl(): string {
-  return resolveSiteUrl();
-}
-
 function getTrustedOriginsList(): string[] {
-  const origins = new Set<string>([getSiteUrl()]);
+  const origins = new Set<string>([resolveSiteUrl()]);
   for (const allowed of resolveAllowedOrigins()) {
     origins.add(allowed);
   }
@@ -119,7 +115,7 @@ export function getUserAuth(): MindKidUserAuth {
       },
       redis: getAuthRedisClient(),
       rootSecret: getRootAuthSecret(),
-      siteUrl: getSiteUrl(),
+      siteUrl: resolveSiteUrl(),
       trustedOrigins: getTrustedOriginsList(),
       isProduction: process.env.NODE_ENV === "production",
       oauth: {
@@ -166,7 +162,7 @@ export function getManagerAuth(): MindKidManagerAuth {
       },
       redis: getAuthRedisClient(),
       rootSecret: getRootAuthSecret(),
-      siteUrl: getSiteUrl(),
+      siteUrl: resolveSiteUrl(),
       trustedOrigins: getTrustedOriginsList(),
       isProduction: process.env.NODE_ENV === "production",
       callbacks: buildManagerAuthCallbacks(
@@ -431,6 +427,26 @@ async function purgeSessionsFromStore(
   }
 }
 
+function getNamespaceTables(namespace: AuthInstanceNamespace) {
+  return namespace === "user"
+    ? { sessionTable: userSessions, accountTable: users }
+    : { sessionTable: managerSessions, accountTable: managers };
+}
+
+async function deleteSessionsMatching(
+  db: DbExecutor,
+  namespace: AuthInstanceNamespace,
+  whereClause: SQL | undefined
+): Promise<void> {
+  const { sessionTable } = getNamespaceTables(namespace);
+  const rows = await db
+    .select({ id: sessionTable.id, token: sessionTable.token })
+    .from(sessionTable)
+    .where(whereClause);
+  await db.delete(sessionTable).where(whereClause);
+  await purgeSessionsFromStore(namespace, rows);
+}
+
 export async function revokeAllBetterAuthSessions(
   namespace: AuthInstanceNamespace,
   accountId: number,
@@ -445,14 +461,15 @@ export async function revokeAllBetterAuthSessions(
     getAuthRedisClient(),
     namespace
   );
+  const { sessionTable } = getNamespaceTables(namespace);
 
-  if (namespace === "user") {
-    const rows = await db
-      .select({ id: userSessions.id, token: userSessions.token })
-      .from(userSessions)
-      .where(eq(userSessions.userId, accountId));
-    await db.delete(userSessions).where(eq(userSessions.userId, accountId));
-    if (shouldIncrement) {
+  await deleteSessionsMatching(
+    db,
+    namespace,
+    eq(sessionTable.userId, accountId)
+  );
+  if (shouldIncrement) {
+    if (namespace === "user") {
       await db
         .update(users)
         .set({
@@ -460,27 +477,16 @@ export async function revokeAllBetterAuthSessions(
           updatedAt: new Date(),
         })
         .where(eq(users.id, accountId));
+    } else {
+      await db
+        .update(managers)
+        .set({
+          sessionVersion: sql`${managers.sessionVersion} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(eq(managers.id, accountId));
     }
-    await purgeSessionsFromStore("user", rows);
-    await secondary.delete(`active-sessions-${accountId}`);
-    return;
   }
-
-  const rows = await db
-    .select({ id: managerSessions.id, token: managerSessions.token })
-    .from(managerSessions)
-    .where(eq(managerSessions.userId, accountId));
-  await db.delete(managerSessions).where(eq(managerSessions.userId, accountId));
-  if (shouldIncrement) {
-    await db
-      .update(managers)
-      .set({
-        sessionVersion: sql`${managers.sessionVersion} + 1`,
-        updatedAt: new Date(),
-      })
-      .where(eq(managers.id, accountId));
-  }
-  await purgeSessionsFromStore("manager", rows);
   await secondary.delete(`active-sessions-${accountId}`);
 }
 
@@ -491,37 +497,13 @@ export async function revokeOtherBetterAuthSessions(
 ): Promise<void> {
   const db = getOwnerDb();
   const keepIdNum = Number(keepSessionId);
-
-  if (namespace === "user") {
-    const whereClause =
-      Number.isInteger(keepIdNum) && keepIdNum > 0
-        ? and(
-            eq(userSessions.userId, accountId),
-            ne(userSessions.id, keepIdNum)
-          )
-        : eq(userSessions.userId, accountId);
-    const rows = await db
-      .select({ id: userSessions.id, token: userSessions.token })
-      .from(userSessions)
-      .where(whereClause);
-    await db.delete(userSessions).where(whereClause);
-    await purgeSessionsFromStore("user", rows);
-    return;
-  }
-
+  const { sessionTable } = getNamespaceTables(namespace);
   const whereClause =
     Number.isInteger(keepIdNum) && keepIdNum > 0
-      ? and(
-          eq(managerSessions.userId, accountId),
-          ne(managerSessions.id, keepIdNum)
-        )
-      : eq(managerSessions.userId, accountId);
-  const rows = await db
-    .select({ id: managerSessions.id, token: managerSessions.token })
-    .from(managerSessions)
-    .where(whereClause);
-  await db.delete(managerSessions).where(whereClause);
-  await purgeSessionsFromStore("manager", rows);
+      ? and(eq(sessionTable.userId, accountId), ne(sessionTable.id, keepIdNum))
+      : eq(sessionTable.userId, accountId);
+
+  await deleteSessionsMatching(db, namespace, whereClause);
 }
 
 export async function revokeOtherBetterAuthSessionsByToken(
@@ -530,33 +512,13 @@ export async function revokeOtherBetterAuthSessionsByToken(
   keepSessionToken: string
 ): Promise<void> {
   const db = getOwnerDb();
-
-  if (namespace === "user") {
-    const whereClause = keepSessionToken
-      ? and(
-          eq(userSessions.userId, accountId),
-          ne(userSessions.token, keepSessionToken)
-        )
-      : eq(userSessions.userId, accountId);
-    const rows = await db
-      .select({ id: userSessions.id, token: userSessions.token })
-      .from(userSessions)
-      .where(whereClause);
-    await db.delete(userSessions).where(whereClause);
-    await purgeSessionsFromStore("user", rows);
-    return;
-  }
-
+  const { sessionTable } = getNamespaceTables(namespace);
   const whereClause = keepSessionToken
     ? and(
-        eq(managerSessions.userId, accountId),
-        ne(managerSessions.token, keepSessionToken)
+        eq(sessionTable.userId, accountId),
+        ne(sessionTable.token, keepSessionToken)
       )
-    : eq(managerSessions.userId, accountId);
-  const rows = await db
-    .select({ id: managerSessions.id, token: managerSessions.token })
-    .from(managerSessions)
-    .where(whereClause);
-  await db.delete(managerSessions).where(whereClause);
-  await purgeSessionsFromStore("manager", rows);
+    : eq(sessionTable.userId, accountId);
+
+  await deleteSessionsMatching(db, namespace, whereClause);
 }

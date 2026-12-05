@@ -42,8 +42,11 @@ import { moderateText } from "@mindkid/moderation";
 import {
   type CreateChildProfileInput,
   deriveAgeBand,
+  deriveAgeProfile,
   isValidAvatarPreset,
+  isValidChildAge,
   parseChildProfileInput,
+  resolveChildProfileQuota,
 } from "@mindkid/shared";
 import { z } from "zod";
 import { executeArchiveChildProfile } from "#server/utils/child-archive-runtime";
@@ -55,6 +58,7 @@ export interface ChildProfileSummaryItem {
   readonly display_name: string;
   readonly birth_year: number;
   readonly age_band: ReturnType<typeof deriveAgeBand>;
+  readonly age_profile: ReturnType<typeof deriveAgeProfile>;
   readonly avatar_id: string;
   readonly relationship: ChildRelationshipLabel;
   readonly status: ChildStatusLabel;
@@ -103,6 +107,7 @@ export async function listChildrenForUser(
       display_name: child.displayName,
       birth_year: child.birthYear,
       age_band: deriveAgeBand(child.birthYear, currentYear),
+      age_profile: deriveAgeProfile(child.birthYear, currentYear),
       avatar_id: child.avatarId,
       relationship: child.relationship
         ? CHILD_RELATIONSHIP_CODEC.toLabel(child.relationship)
@@ -137,7 +142,7 @@ function parseCreateChildInput(
     }
     if (errorObj?.message === "INVALID_BIRTH_YEAR") {
       throw new ChildAgeOutOfRangeError(
-        "MindKid là sản phẩm dành riêng cho trẻ từ 3–6 tuổi. Vui lòng chọn năm sinh phù hợp."
+        "MindKid là sản phẩm dành riêng cho trẻ từ 2–6 tuổi. Vui lòng chọn năm sinh phù hợp."
       );
     }
     throw new ValidationError(errorObj?.message || "");
@@ -153,14 +158,9 @@ async function resolveMaxAllowedChildren(
     userId,
     now
   );
-  const keys = new Set(activeEntitlements.map((row) => row.entitlementKey));
-  if (keys.has("play_premium_games")) {
-    return 5;
-  }
-  if (keys.has("play_standard_games")) {
-    return 3;
-  }
-  return 1;
+  return resolveChildProfileQuota(
+    activeEntitlements.map((row) => row.entitlementKey)
+  );
 }
 
 function assertDisplayNameModerated(displayName: string): void {
@@ -198,9 +198,9 @@ export async function createChildProfileForUser(params: {
   }
 
   const age = currentYear - parsedInput.birth_year;
-  if (age < 3 || age > 6) {
+  if (!isValidChildAge(age)) {
     throw new ChildAgeOutOfRangeError(
-      "MindKid là sản phẩm dành riêng cho trẻ từ 3–6 tuổi. Vui lòng chọn năm sinh phù hợp."
+      "MindKid là sản phẩm dành riêng cho trẻ từ 2–6 tuổi. Vui lòng chọn năm sinh phù hợp."
     );
   }
 
@@ -235,6 +235,7 @@ export async function createChildProfileForUser(params: {
     uuid: newChild.uuid,
     display_name: newChild.displayName,
     age_band: deriveAgeBand(parsedInput.birth_year, currentYear),
+    age_profile: deriveAgeProfile(parsedInput.birth_year, currentYear),
     avatar_id: newChild.avatarId,
   };
 }
@@ -251,9 +252,9 @@ function validatePatchBirthYear(
     return birthYear;
   }
   const age = currentYear - birthYear;
-  if (age < 3 || age > 6) {
+  if (!isValidChildAge(age)) {
     throw new ChildAgeOutOfRangeError(
-      "MindKid là sản phẩm dành riêng cho trẻ từ 3–6 tuổi."
+      "MindKid là sản phẩm dành riêng cho trẻ từ 2–6 tuổi."
     );
   }
   return birthYear;
@@ -329,6 +330,7 @@ export async function updateChildProfileForUser(params: {
     display_name: updated.displayName,
     birth_year: updated.birthYear,
     age_band: deriveAgeBand(updated.birthYear, currentYear),
+    age_profile: deriveAgeProfile(updated.birthYear, currentYear),
     avatar_id: updated.avatarId,
     relationship: updated.relationship
       ? CHILD_RELATIONSHIP_CODEC.toLabel(updated.relationship)

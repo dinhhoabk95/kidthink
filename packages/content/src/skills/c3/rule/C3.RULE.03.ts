@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C3_RULE_03_IDENTITY: SkillIdentity = {
   code: "C3.RULE.03",
+  taxonomy_key: "cognition.reasoning.rule-find-rule-breaker",
   strand_code: "C3.RULE",
   competency_code: "C3",
   name: "Tìm hình đặt nhầm quy luật",

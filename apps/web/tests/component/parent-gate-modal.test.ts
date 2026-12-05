@@ -210,4 +210,59 @@ describe("ParentGateModal — khoá tin cậy tách theo mode & telemetry (Task 
     second.unmount();
     first.unmount();
   });
+
+  it("requireFresh=true: bỏ qua trust 5 phút của clientOnly, luôn sinh câu đố mới (child-safety-privacy 3.1)", async () => {
+    sessionStorage.setItem(
+      "pg_client_trusted_until",
+      String(Date.now() + 5 * 60 * 1000)
+    );
+
+    const wrapper = mount(ParentGateModal, {
+      props: { clientOnly: true, requireFresh: true },
+      attachTo: document.body,
+      global: { stubs: { UIcon: true } },
+    });
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.emitted("verified")).toBeUndefined();
+    const text = wrapper.text().replace(WHITESPACE_REGEX, " ");
+    const match = CHALLENGE_REGEX.exec(text);
+    expect(
+      match,
+      `phải sinh câu đố mới thay vì đi tắt: ${text}`
+    ).not.toBeNull();
+
+    const expected = Number(match?.[1]) * Number(match?.[2]);
+    const input = wrapper.find("input");
+    await input.setValue(String(expected));
+    await input.trigger("keyup.enter");
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.emitted("verified")).toBeTruthy();
+    wrapper.unmount();
+  });
+
+  it("nhập rồi xoá trắng input không gửi đáp án rỗng (0) lên kiểm tra", async () => {
+    const wrapper = mount(ParentGateModal, {
+      props: { clientOnly: true },
+      attachTo: document.body,
+      global: { stubs: { UIcon: true } },
+    });
+    await wrapper.vm.$nextTick();
+
+    const input = wrapper.find("input");
+    await input.setValue("5");
+    await input.setValue("");
+    await wrapper.vm.$nextTick();
+
+    const confirmBtn = wrapper
+      .findAll("button")
+      .find((b) => b.text().includes("Xác nhận"));
+    expect(confirmBtn?.attributes("disabled")).toBeDefined();
+
+    await input.trigger("keyup.enter");
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted("parent_gate_failed")).toBeUndefined();
+    wrapper.unmount();
+  });
 });

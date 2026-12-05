@@ -1,11 +1,17 @@
 import fs from "node:fs";
 import { repoPath } from "@mindkid/config/paths";
-import type { AgeBand } from "@mindkid/game-engine/contracts";
 import { AGE_BANDS } from "@mindkid/shared";
 import { z } from "zod";
 import { ALL_SEED_LEVELS } from "#src/catalog";
 
 export const SEED_LEVELS_CORPUS = ALL_SEED_LEVELS;
+
+/**
+ * Band của cổng: ba band legacy cộng `toddler` (2-3 tuổi, spec `age-profiles`).
+ * `toddler` không có band legacy tương ứng nên đứng riêng.
+ */
+export const GATE_BANDS = ["toddler", ...AGE_BANDS] as const;
+export type GateBand = (typeof GATE_BANDS)[number];
 
 export const AgeBandLimitsSchema = z.object({
   difficulty_max: z.number().int().min(1).max(5),
@@ -19,7 +25,7 @@ export const PreschoolAgeBandsConfigSchema = z.object({
   date: z.string(),
   version: z.string(),
   description: z.string(),
-  bands: z.record(z.enum(AGE_BANDS), AgeBandLimitsSchema),
+  bands: z.record(z.enum(GATE_BANDS), AgeBandLimitsSchema),
 });
 
 export type PreschoolAgeBandsConfig = z.infer<
@@ -29,7 +35,7 @@ export type PreschoolAgeBandsConfig = z.infer<
 export interface ViolationRecord {
   readonly code: string;
   readonly type: "level";
-  readonly band: AgeBand;
+  readonly band: GateBand;
   readonly metric: string;
   readonly limit: number;
   readonly actual: number;
@@ -41,7 +47,10 @@ export interface AgeBandFitResult {
   readonly violations: readonly ViolationRecord[];
 }
 
-function resolveBand(ageMin: number, ageMax: number): AgeBand {
+export function resolveBand(ageMin: number, ageMax: number): GateBand {
+  if (ageMin <= 2 && ageMax <= 3) {
+    return "toddler";
+  }
   if (ageMin <= 3 && ageMax <= 4) {
     return "3-4";
   }
@@ -51,33 +60,45 @@ function resolveBand(ageMin: number, ageMax: number): AgeBand {
   return "4-5";
 }
 
-function checkLevelsFit(config: PreschoolAgeBandsConfig): ViolationRecord[] {
-  const violations: ViolationRecord[] = [];
-
-  for (const level of ALL_SEED_LEVELS) {
-    const min = level.header.age_min ?? 3;
-    const max = level.header.age_max ?? 6;
-    const band = resolveBand(min, max);
-    const limits = config.bands[band];
-
-    if (!limits) {
-      continue;
-    }
-
-    const diff = level.header.difficulty ?? 1;
-    if (diff > limits.difficulty_max) {
-      violations.push({
-        code: level.header.code,
-        type: "level",
-        band,
-        metric: "difficulty",
-        limit: limits.difficulty_max,
-        actual: diff,
-      });
-    }
+/** Đối chiếu một level với trần của band tương ứng (thuần, test được bằng dữ liệu tổng hợp). */
+export function checkLevelFit(
+  level: {
+    readonly code: string;
+    readonly ageMin: number;
+    readonly ageMax: number;
+    readonly difficulty: number;
+  },
+  config: PreschoolAgeBandsConfig
+): ViolationRecord[] {
+  const band = resolveBand(level.ageMin, level.ageMax);
+  const limits = config.bands[band];
+  if (!limits || level.difficulty <= limits.difficulty_max) {
+    return [];
   }
+  return [
+    {
+      code: level.code,
+      type: "level",
+      band,
+      metric: "difficulty",
+      limit: limits.difficulty_max,
+      actual: level.difficulty,
+    },
+  ];
+}
 
-  return violations;
+function checkLevelsFit(config: PreschoolAgeBandsConfig): ViolationRecord[] {
+  return ALL_SEED_LEVELS.flatMap((level) =>
+    checkLevelFit(
+      {
+        code: level.header.code,
+        ageMin: level.header.age_min ?? 3,
+        ageMax: level.header.age_max ?? 6,
+        difficulty: level.header.difficulty ?? 1,
+      },
+      config
+    )
+  );
 }
 
 export function runAgeBandFitGate(configPath?: string): AgeBandFitResult {

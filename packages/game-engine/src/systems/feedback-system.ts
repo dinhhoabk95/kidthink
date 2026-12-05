@@ -3,7 +3,9 @@
  * Implements BR-FBK-01..10 & spec FEEDBACK-AND-CELEBRATION.
  */
 
+import type { Clock } from "@mindkid/kernel";
 import { resolveTeacherVoicePath } from "@mindkid/shared/voice-path";
+import { systemClock } from "#src/clock";
 import type { Rng } from "#src/rng/types";
 
 export type FeedbackState = "lift" | "success" | "retry" | "celebrate_level";
@@ -127,9 +129,12 @@ export class FeedbackSystem {
   private lastComplimentIndex = -1;
   private lastRetryIndex = -1;
   private readonly rng?: Rng;
+  private readonly clock: Clock;
 
-  constructor(rng?: Rng) {
+  /** `clock` inject được (engine-kernel 2.2); mặc định đồng hồ hệ thống. */
+  constructor(rng?: Rng, clock: Clock = systemClock) {
     this.rng = rng;
+    this.clock = clock;
   }
 
   /**
@@ -206,7 +211,7 @@ export class FeedbackSystem {
     return {
       config,
       touchPoint: { x, y },
-      timestamp: Date.now(),
+      timestamp: this.clock.nowMs(),
     };
   }
 }

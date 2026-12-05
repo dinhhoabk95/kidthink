@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_PLN_03_IDENTITY: SkillIdentity = {
   code: "C6.PLN.03",
+  taxonomy_key: "cognition.executive-function.planning-mental-trial",
   strand_code: "C6.PLN",
   competency_code: "C6",
   name: "Thử trong đầu trước khi thao tác",

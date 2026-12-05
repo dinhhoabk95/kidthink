@@ -1,0 +1,34 @@
+{
+  "approaches": ["playfulness", "initiative"],
+  "age": {
+    "min": 2,
+    "max": 4
+  },
+  "channels": ["touch"],
+  "alternative_channels": [],
+  "sensory_friendly": false,
+  "players": {
+    "min": 1,
+    "max": 2
+  },
+  "suggested_minutes": 8,
+  "entitlement_key": null,
+  "tags": [],
+  "key": "life-skills.practical-life.tidy-up-toys.basket-race",
+  "title_vi": "Nhặt đồ vào rổ",
+  "kind": "activity",
+  "skill_keys": ["life-skills.practical-life.tidy-up-toys"],
+  "playfulness": {
+    "joyful": "Bé chơi với bóng bay màu sắc và cười khi bóng bay lên",
+    "meaningful": "Gắn với việc dọn đồ chơi quen thuộc ở nhà",
+    "actively-engaging": "Bé tự di chuyển và chọn đồ để bỏ vào rổ",
+    "iterative": "Bé thử lại nhiều lần với số vật khác nhau",
+    "socially-interactive": "Bé và người lớn thay phiên nhặt đồ"
+  },
+  "primitive": {
+    "id": "drag-to-container",
+    "params": {
+      "items": 3
+    }
+  }
+}

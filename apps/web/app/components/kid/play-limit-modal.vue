@@ -42,18 +42,23 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div
             class="p-3.5 rounded-2xl border-2 border-brand-200 bg-brand-50/50 flex items-start gap-3"
+            data-testid="offscreen-activity-card"
             v-for="act in offlineActivities"
-            :key="act.title"
+            :key="act.id"
           >
-            <span class="text-2xl shrink-0" role="img" :aria-label="act.title">
+            <span
+              class="text-2xl shrink-0"
+              role="img"
+              :aria-label="act.title_vi"
+            >
               <BrandEmoji decorative :emoji="act.emoji" />
             </span>
             <div>
               <h3 class="font-heading font-bold text-brand-900 text-base">
-                {{ act.title }}
+                {{ act.title_vi }}
               </h3>
               <p class="text-base text-surface-600 mt-0.5">
-                {{ act.desc }}
+                {{ act.summary_vi }}
               </p>
             </div>
           </div>
@@ -126,26 +131,27 @@
 
 <script lang="ts" setup>
   import { normalizeApiError } from "@mindkid/errors/client";
+  import type { AgeProfile } from "@mindkid/shared/age-bands";
+  import {
+    type OffscreenActivityCard,
+    pickOffscreenActivities,
+  } from "@mindkid/shared/offscreen-activities";
   import BrandEmoji from "@mindkid/ui/brand-emoji";
-  import { ref } from "vue";
+  import { computed, ref } from "vue";
   import KidMascot from "~/components/kid/mascot.vue";
   import ParentGateModal from "~/components/parent-gate-modal.vue";
   import { useFocusTrap } from "~/composables/play/use-focus-trap";
   import { useApi } from "~/composables/use-api";
   import { useCsrfHeaders } from "~/composables/use-csrf-fetch";
 
-  interface OfflineActivity {
-    readonly emoji: string;
-    readonly title: string;
-    readonly desc: string;
-  }
-
   const props = withDefaults(
     defineProps<{
       childUuid?: string;
+      ageProfile?: AgeProfile;
     }>(),
     {
       childUuid: "",
+      ageProfile: undefined,
     }
   );
 
@@ -168,18 +174,9 @@
 
   const { headers: getCsrfHeaders } = useCsrfHeaders();
 
-  const offlineActivities: readonly OfflineActivity[] = [
-    {
-      emoji: "🎨",
-      title: "Vẽ tranh sáng tạo",
-      desc: "Lấy giấy và sáp màu vẽ tặng ba mẹ một bức tranh nhé!",
-    },
-    {
-      emoji: "🧱",
-      title: "Xếp đồ chơi yêu thích",
-      desc: "Thử tài kiến trúc sư với những khối xếp hình xem nào!",
-    },
-  ];
+  const offlineActivities = computed<readonly OffscreenActivityCard[]>(() =>
+    pickOffscreenActivities(props.ageProfile, 2)
+  );
 
   function onParentGateVerified(token?: string): void {
     showParentGate.value = false;
@@ -191,6 +188,8 @@
 
   async function handleGrantTime(minutes: number): Promise<void> {
     if (!(props.childUuid && parentGateToken.value)) {
+      grantErrorMessage.value =
+        "Chưa xác định được hồ sơ bé hoặc phiên xác nhận. Vui lòng thử lại!";
       return;
     }
     isSubmitting.value = true;

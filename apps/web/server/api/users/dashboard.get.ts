@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   getUserDashboard,
   type UserDashboardQuery,
-} from "#server/services/dashboard-service";
+} from "#server/services/dashboard-user-service";
 import { requireWebUserSession } from "#server/utils/auth-runtime";
 
 const DashboardQuerySchema = z.object({

@@ -10,7 +10,7 @@ import {
 import {
   type ProofFileUploadInput,
   submitUserOrderProof,
-} from "#server/services/order-service";
+} from "#server/services/order-proof-service";
 import {
   getVerifiedRemoteIp,
   requireWebUserSession,

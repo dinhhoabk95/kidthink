@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_NREC_05_IDENTITY: SkillIdentity = {
   code: "C1.NREC.05",
+  taxonomy_key: "mathematics.counting.numeral-match-numeral-to-quantity",
   strand_code: "C1.NREC",
   competency_code: "C1",
   name: "Ghép số với lượng",

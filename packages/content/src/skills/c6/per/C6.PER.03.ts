@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C6_PER_03_IDENTITY: SkillIdentity = {
   code: "C6.PER.03",
+  taxonomy_key: "cognition.executive-function.persistence-finish-before-play",
   strand_code: "C6.PER",
   competency_code: "C6",
   name: "Làm xong rồi mới chơi tiếp",

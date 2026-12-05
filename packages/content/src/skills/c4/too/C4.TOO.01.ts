@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_TOO_01_IDENTITY: SkillIdentity = {
   code: "C4.TOO.01",
+  taxonomy_key: "discovery.technology.tools-sit-right-rest-eyes",
   strand_code: "C4.TOO",
   competency_code: "C4",
   name: "Ngồi đúng, nghỉ mắt",

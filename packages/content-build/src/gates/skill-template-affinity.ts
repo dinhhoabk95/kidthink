@@ -20,7 +20,7 @@ import type { ProjectionRequires, SkillDataset } from "@mindkid/shared";
 import {
   type ParsedSkill,
   parseTaxonomyDocs,
-} from "#src/seed-master/taxonomy/index";
+} from "#src/seed-master/taxonomy/parser";
 
 export interface TemplateStructuralAffinityResult {
   readonly compatible: boolean;

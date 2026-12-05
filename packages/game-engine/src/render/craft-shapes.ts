@@ -375,80 +375,6 @@ export function drawLiquidCup(
   ctx.restore();
 }
 
-export interface WeaveCellParams {
-  readonly cellIndex: number;
-  readonly colorId: string | null;
-  readonly isOriginal: boolean;
-  readonly isSelected?: boolean;
-  readonly isBrokenRow?: boolean;
-  readonly isBrokenCol?: boolean;
-}
-
-export function drawWeaveCell(
-  ctx: CanvasRenderingContext2D,
-  _rs: RenderSystem,
-  slot: Slot,
-  params: WeaveCellParams
-): void {
-  const w = slot.w;
-  const h = slot.h;
-  const x = slot.x - w / 2;
-  const y = slot.y - h / 2;
-
-  ctx.save();
-
-  // Cell base background
-  ctx.fillStyle = params.colorId
-    ? getColorForYarn(params.colorId)
-    : designTokens.colors.surface[100];
-  ctx.strokeStyle = designTokens.colors.surface[300];
-  ctx.lineWidth = 2;
-
-  if (params.isBrokenRow || params.isBrokenCol) {
-    ctx.strokeStyle = designTokens.colors.retry[500];
-    ctx.lineWidth = 4;
-  }
-
-  if (params.isSelected) {
-    ctx.strokeStyle = designTokens.colors.semantic.success[500];
-    ctx.lineWidth = 4;
-  }
-
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 8);
-  ctx.fill();
-  ctx.stroke();
-
-  // Ký hiệu hình theo màu: trẻ mù màu đỏ-lục vẫn phân biệt được (`BR-A11-03`).
-  if (params.colorId) {
-    drawYarnMark(ctx, params.colorId, slot.x, slot.y, Math.min(w, h) * 0.28);
-  }
-
-  // Weave texture lines if color is present
-  if (params.colorId) {
-    ctx.strokeStyle = alpha(designTokens.colors.surface[0], 0.35);
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    // Horizontal yarn line
-    ctx.moveTo(x + 4, y + h / 2);
-    ctx.lineTo(x + w - 4, y + h / 2);
-    // Vertical yarn line
-    ctx.moveTo(x + w / 2, y + 4);
-    ctx.lineTo(x + w / 2, y + h - 4);
-    ctx.stroke();
-  } else {
-    // Empty dashed border indicator
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = designTokens.colors.surface[400];
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(x + 4, y + 4, w - 8, h - 8, 4);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
 type YarnMarkShape = "circle" | "square" | "diamond" | "triangle" | "cross";
 
 /** Mỗi họ màu một hình — màu không bao giờ là tín hiệu duy nhất. */
@@ -546,26 +472,6 @@ export function drawYarnMark(
   ctx.fill();
   ctx.stroke();
   ctx.restore();
-}
-
-/** Chấm màu len kèm ký hiệu hình — dùng cho bảng màu, nơi asset len giống hệt nhau. */
-export function drawYarnSwatch(
-  ctx: CanvasRenderingContext2D,
-  colorId: string,
-  cx: number,
-  cy: number,
-  radius: number
-): void {
-  ctx.save();
-  ctx.fillStyle = getColorForYarn(colorId);
-  ctx.strokeStyle = designTokens.colors.surface[0];
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-  drawYarnMark(ctx, colorId, cx, cy, radius * 1.1);
 }
 
 /** Màu vẽ của sợi/cuộn len theo `color_id` (một nguồn cho ô, cuộn, sợi kéo). */

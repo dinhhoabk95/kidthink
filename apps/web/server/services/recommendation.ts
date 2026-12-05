@@ -15,10 +15,7 @@ import {
   type DbExecutor,
   type GameLevelEntity,
 } from "@mindkid/db";
-import {
-  createRepositories,
-  type MindKidRepositories,
-} from "@mindkid/db/repositories";
+import type { MindKidRepositories } from "@mindkid/db/repositories";
 import {
   type AccessTier,
   type AgeBand,
@@ -27,7 +24,10 @@ import {
   resolveNextStep,
 } from "@mindkid/shared";
 import { resolveLevelThumbnailEmoji } from "#server/utils/level-thumbnail";
-import { useRepositories } from "#server/utils/repositories";
+import {
+  resolveRepositories,
+  useRepositories,
+} from "#server/utils/repositories";
 
 export interface GetChildRecommendationsOptions {
   childId: number;
@@ -50,21 +50,6 @@ export interface PlayedLevelCodes {
 }
 
 const MAX_RECOMMENDATION_LEVEL_POOL = 2000;
-
-function isRepositories(
-  target: DbExecutor | MindKidRepositories
-): target is MindKidRepositories {
-  return "gameLevels" in target;
-}
-
-function toRepositories(
-  target?: DbExecutor | MindKidRepositories
-): MindKidRepositories {
-  if (!target) {
-    return useRepositories();
-  }
-  return isRepositories(target) ? target : createRepositories(target);
-}
 
 /**
  * Resolves thumbnail emoji to string with fallback. (Task #202 D-EE)
@@ -387,7 +372,7 @@ export async function loadPlayedLevelCodes(
   maybeChildId?: number
 ): Promise<PlayedLevelCodes> {
   const isLegacyCall = typeof first !== "number";
-  const repos = isLegacyCall ? toRepositories(first) : useRepositories();
+  const repos = isLegacyCall ? resolveRepositories(first) : useRepositories();
   const childId = isLegacyCall ? (maybeChildId as number) : first;
 
   const playedCodes =
@@ -416,7 +401,7 @@ export async function getRecommendationsForChild(
 ): Promise<RecommendationsPayload> {
   const isLegacyCall = maybeOptions !== undefined;
   const repos = isLegacyCall
-    ? toRepositories(first as DbExecutor | MindKidRepositories)
+    ? resolveRepositories(first as DbExecutor | MindKidRepositories)
     : useRepositories();
   const options = isLegacyCall
     ? maybeOptions
@@ -591,7 +576,7 @@ export async function getGuestRecommendations(
   const isDbCall =
     first !== undefined &&
     ("gameLevels" in first || ("select" in first && "transaction" in first));
-  const repos = isDbCall ? toRepositories(first) : useRepositories();
+  const repos = isDbCall ? resolveRepositories(first) : useRepositories();
   const options = isDbCall
     ? (maybeOptions ?? {})
     : ((first as GetGuestRecommendationsOptions | undefined) ?? {});

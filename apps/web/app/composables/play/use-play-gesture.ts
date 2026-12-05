@@ -8,12 +8,15 @@ import {
   type GameSession,
   type Gesture,
   type GestureTransitionFlight,
+  gestureToInputEvent,
+  type InputEvent,
   isPointInZone,
   type OverlayFeedbackKind,
-  type PlayVerb,
+  type PlayerSpec,
+  type PlayerZone,
   type StageZones,
+  sessionTouchTolerance,
   TemplateGameSession,
-  toLogicPoint,
   type ViewEntity,
 } from "@mindkid/game-engine";
 import type { AgeBand } from "@mindkid/shared/client";
@@ -21,9 +24,6 @@ import { computed, type Ref, ref } from "vue";
 import {
   acceptsPointerOver,
   actionButtonOf,
-  adjustDeltaOf,
-  buildDragFlight,
-  buildTapFlight,
   dispatchSessionGesture,
   dragSlopCssPx,
   ENTITY_NAME_REPEAT_MS,
@@ -38,26 +38,25 @@ import {
   speakSessionRetryVoice,
   WRONG_COOLDOWN_MS,
 } from "~/composables/play/play-gesture-helpers";
+import {
+  acceptsTouchingItem,
+  buildDragGestureForSession,
+  computePostReleaseFlight,
+  newPointerState,
+  type PointerState,
+  type PointerTrack,
+  resolvePointerLogicPoint,
+  resolveReleaseTapGesture,
+} from "~/composables/play/play-gesture-pointer";
+
+/** Người chơi mặc định khi phiên chỉ có một người chơi và chưa khai vùng. */
+const DEFAULT_PLAYER_ID = "player-1";
 
 /** Nút hành động ở `zones.action` cho bàn phím và trình đọc màn hình (`BR-PSZ-05`). */
 export interface ActionButtonState {
   readonly visible: boolean;
   readonly enabled: boolean;
   readonly label: string;
-}
-
-interface TouchingAwareSession {
-  setTouchingItem(itemId: string | null): void;
-}
-
-function acceptsTouchingItem(
-  candidate: GameSession
-): candidate is GameSession & TouchingAwareSession {
-  if (!("setTouchingItem" in candidate)) {
-    return false;
-  }
-  const fn = (candidate as Partial<TouchingAwareSession>).setTouchingItem;
-  return typeof fn === "function" && fn.length <= 1;
 }
 
 export interface GestureOptions {
@@ -90,6 +89,16 @@ export interface GestureOptions {
    * Verdict đúng/sai tại điểm trẻ chạm hoặc thả — shell đẩy vào lớp phủ phản
    * hồi chung và đổi dáng mascot (`BR-FBK-05`, `BR-FBK-11`).
    */
+  /** Người chơi và vùng của họ (`partitionPlayerZones`); thiếu = một người chơi. */
+  readonly getPlayerZones?: () => readonly PlayerZone[];
+  /** Hồ sơ tuổi từng người chơi — dung sai kéo lấy theo hồ sơ nhỏ tuổi nhất. */
+  readonly getPlayers?: () => readonly PlayerSpec[];
+  /** Người chơi cho input bàn phím/trình đọc màn hình (vd. người đến lượt). */
+  readonly getActivePlayerId?: () => string;
+  /** Ở chế độ `turn`: `false` thì ngón của người đó bị bỏ qua nhẹ. */
+  readonly acceptsPlayerInput?: (playerId: string) => boolean;
+  /** Mỗi cử chỉ đi qua đây dưới dạng `InputEvent` ngữ nghĩa kèm `playerId`. */
+  readonly onInputEvent?: (event: InputEvent) => void;
   readonly onFeedback?: (
     kind: OverlayFeedbackKind,
     point: FeedbackPoint
@@ -105,22 +114,13 @@ export function usePlayGesture(options: GestureOptions) {
   const stagedSourceEntity = ref<ViewEntity | null>(null);
   const stagedEntityId = computed(() => stagedSourceEntity.value?.id ?? null);
 
-  let activePointerId: number | null = null;
+  /** Ngón đang chạm, theo `pointerId`: mỗi người chơi một ngón (`semantic-input`: nhiều con trỏ). */
+  const tracks = new Map<number, PointerTrack>();
   let cachedCanvasRect: DOMRect | null = null;
-  let startClientX = 0;
-  let startClientY = 0;
-  let startLogicX = 0;
-  let startLogicY = 0;
-  let currentLogicX = 0;
-  let currentLogicY = 0;
-  let isDragging = false;
-  /**
-   * Phiên nhận nét kéo không (`BR-EIC-08`), chốt lúc nhấn. Trò chỉ chạm thì
-   * không có bóng bay theo tay, âm nhấc hay ô đích — cử động chỉ là chạm.
-   */
-  let dragEnabled = true;
-  let activeDragEntity: ViewEntity | null = null;
-  let hoveredTargetEntity: ViewEntity | null = null;
+  /** Trạng thái con trỏ đang xử lý (đổi theo `pointerId` ở đầu mỗi handler). */
+  let s: PointerState = newPointerState();
+  let currentPlayerId = defaultPlayerId();
+
   /** Lúc verdict sai gần nhất (ms epoch) — cửa sổ cooldown `WRONG_COOLDOWN_MS`. */
   let lastWrongAtMs = Number.NEGATIVE_INFINITY;
   /** Xoay vòng câu khích lệ xuyên suốt phiên chơi (không lặp liên tiếp). */
@@ -135,9 +135,6 @@ export function usePlayGesture(options: GestureOptions) {
   let retryPending = false;
   /** Tăng khi lời dẫn chiếm kênh giọng: chuỗi nối của giọng cũ tự huỷ. */
   let voiceEpoch = 0;
-  let trailPoints: { readonly x: number; readonly y: number }[] = [];
-  let lastMazeCellId: string | null = null;
-  let didLiveMazeStep = false;
   let lastVerdictValid = false;
   let activeFlight: GestureTransitionFlight | null = null;
   let touchingEntityId: string | null = null;
@@ -196,38 +193,31 @@ export function usePlayGesture(options: GestureOptions) {
     }
   }
 
+  function defaultPlayerId(): string {
+    return (
+      options.getActivePlayerId?.() ??
+      options.getPlayerZones?.()[0]?.playerId ??
+      DEFAULT_PLAYER_ID
+    );
+  }
+
+  /** Người chơi sở hữu điểm chạm: vùng chứa điểm; ngoài mọi vùng thì người đầu. */
+  function playerIdAt(pt: { x: number; y: number }): string {
+    const zones = options.getPlayerZones?.() ?? [];
+    for (const zone of zones) {
+      if (zone.rect && isPointInZone(pt.x, pt.y, zone.rect)) {
+        return zone.playerId;
+      }
+    }
+    return defaultPlayerId();
+  }
+
   function getCanvasRect(): DOMRect | null {
     return cachedCanvasRect ?? canvasRef.value?.getBoundingClientRect() ?? null;
   }
 
   function getLogicPoint(e: PointerEvent): { x: number; y: number } {
-    const rect = getCanvasRect();
-    if (!rect) {
-      return { x: e.clientX, y: e.clientY };
-    }
-    const engine = getEngine();
-    if (
-      engine?.renderSystem?.viewport &&
-      engine.renderSystem.viewport.scale > 0
-    ) {
-      return engine.renderSystem.toLogicPoint(
-        e.clientX - rect.left,
-        e.clientY - rect.top
-      );
-    }
-    const lw = engine?.renderSystem?.LOGIC_WIDTH ?? 960;
-    const lh = engine?.renderSystem?.LOGIC_HEIGHT ?? 540;
-    return toLogicPoint(
-      { x: e.clientX, y: e.clientY },
-      {
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-      },
-      lw,
-      lh
-    );
+    return resolvePointerLogicPoint(e, getCanvasRect(), getEngine());
   }
 
   function emitFeedback(kind: OverlayFeedbackKind, gesture: Gesture): void {
@@ -436,6 +426,12 @@ export function usePlayGesture(options: GestureOptions) {
   }
 
   function dispatchGesture(gesture: Gesture): void {
+    // Lượt có thể đổi giữa lúc nhấn và lúc nhả: kiểm lại trước khi phát sự kiện,
+    // để cử chỉ bị bỏ qua không lọt ra `onInputEvent` như một hành động.
+    if (options.acceptsPlayerInput?.(currentPlayerId) === false) {
+      return;
+    }
+    options.onInputEvent?.(gestureToInputEvent(gesture, currentPlayerId));
     if (isSpeakerTap(gesture)) {
       options.onPromptSpeakerTap?.();
       return;
@@ -483,7 +479,7 @@ export function usePlayGesture(options: GestureOptions) {
       return;
     }
     const hitCell = findHitEntity(viewEntities.value, pt.x, pt.y);
-    if (!(hitCell?.id.startsWith("cell_") && hitCell.id !== lastMazeCellId)) {
+    if (!(hitCell?.id.startsWith("cell_") && hitCell.id !== s.lastMazeCellId)) {
       return;
     }
     const tapGesture: Gesture = {
@@ -496,61 +492,90 @@ export function usePlayGesture(options: GestureOptions) {
     if (!(action && session.validateAction(action).valid)) {
       return;
     }
-    lastMazeCellId = hitCell.id;
-    didLiveMazeStep = true;
+    s.lastMazeCellId = hitCell.id;
+    s.didLiveMazeStep = true;
     dispatchGesture(tapGesture);
   }
 
   function currentSlop(): number {
+    const profiles = options.getPlayers?.().map((p) => p.ageProfile);
+    if (profiles && profiles.length > 0) {
+      return sessionTouchTolerance(profiles).slopCssPx;
+    }
     return dragSlopCssPx(options.getAgeBand?.() ?? "4-5");
   }
 
   function appendTrailPoint(pt: { x: number; y: number }): void {
-    const lastPt = trailPoints.at(-1);
+    const lastPt = s.trailPoints.at(-1);
     if (lastPt && Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y) < 6) {
       return;
     }
-    if (trailPoints.length >= 48) {
-      trailPoints = [...trailPoints.slice(1), { x: pt.x, y: pt.y }];
+    if (s.trailPoints.length >= 48) {
+      s.trailPoints = [...s.trailPoints.slice(1), { x: pt.x, y: pt.y }];
     } else {
-      trailPoints.push({ x: pt.x, y: pt.y });
+      s.trailPoints.push({ x: pt.x, y: pt.y });
     }
   }
 
+  /**
+   * Nhận ngón mới: mỗi người chơi một ngón (ngón thứ hai của cùng người bị bỏ
+   * qua như cũ); ngoài lượt thì bỏ qua nhẹ, không cử chỉ, không âm, không phạt.
+   */
+  function claimTrack(
+    pointerId: number,
+    downPt: { x: number; y: number }
+  ): boolean {
+    const playerId = playerIdAt(downPt);
+    const taken = [...tracks.values()].some((t) => t.playerId === playerId);
+    if (taken || options.acceptsPlayerInput?.(playerId) === false) {
+      return false;
+    }
+    s = newPointerState();
+    tracks.set(pointerId, { state: s, playerId });
+    currentPlayerId = playerId;
+    return true;
+  }
+
   function handlePointerDown(e: PointerEvent): void {
-    if (activePointerId !== null) {
+    if (tracks.has(e.pointerId)) {
       return;
     }
-    activePointerId = e.pointerId;
-    cachedCanvasRect = canvasRef.value?.getBoundingClientRect() ?? null;
-    startClientX = e.clientX;
-    startClientY = e.clientY;
-    isDragging = false;
+    if (tracks.size === 0) {
+      cachedCanvasRect = canvasRef.value?.getBoundingClientRect() ?? null;
+    }
+    const downPt = getLogicPoint(e);
+    if (!claimTrack(e.pointerId, downPt)) {
+      return;
+    }
+    s.activePointerId = e.pointerId;
+    s.startClientX = e.clientX;
+    s.startClientY = e.clientY;
+    s.isDragging = false;
 
-    const pt = getLogicPoint(e);
-    startLogicX = pt.x;
-    startLogicY = pt.y;
-    currentLogicX = pt.x;
-    currentLogicY = pt.y;
-    activeDragEntity = findHitEntity(viewEntities.value, pt.x, pt.y);
-    syncTouchingItem(activeDragEntity?.id ?? null);
-    hoveredTargetEntity = null;
+    const pt = downPt;
+    s.startLogicX = pt.x;
+    s.startLogicY = pt.y;
+    s.currentLogicX = pt.x;
+    s.currentLogicY = pt.y;
+    s.activeDragEntity = findHitEntity(viewEntities.value, pt.x, pt.y);
+    syncTouchingItem(s.activeDragEntity?.id ?? null);
+    s.hoveredTargetEntity = null;
     const engine = getEngine();
     const openSession = engine ? getActiveSession(engine) : null;
-    dragEnabled = sessionAcceptsDrag(engine?.activeSession);
+    s.dragEnabled = sessionAcceptsDrag(engine?.activeSession);
     if (
       openSession &&
-      dragEnabled &&
-      activeDragEntity?.role === "source" &&
-      activeDragEntity.state !== "correct"
+      s.dragEnabled &&
+      s.activeDragEntity?.role === "source" &&
+      s.activeDragEntity.state !== "correct"
     ) {
       playWoodPickupCue(engine);
     }
-    trailPoints = [{ x: pt.x, y: pt.y }];
-    lastMazeCellId = activeDragEntity?.id.startsWith("cell_")
-      ? activeDragEntity.id
+    s.trailPoints = [{ x: pt.x, y: pt.y }];
+    s.lastMazeCellId = s.activeDragEntity?.id.startsWith("cell_")
+      ? s.activeDragEntity.id
       : null;
-    didLiveMazeStep = false;
+    s.didLiveMazeStep = false;
 
     if (canvasRef.value) {
       canvasRef.value.setPointerCapture?.(e.pointerId);
@@ -558,14 +583,14 @@ export function usePlayGesture(options: GestureOptions) {
   }
 
   function updateDragHoverFeedback(pt: { x: number; y: number }): void {
-    const candidates = findDropTargetsFor(activeDragEntity);
-    const prevHoveredId = hoveredTargetEntity?.id ?? null;
-    hoveredTargetEntity = findHitEntity(candidates, pt.x, pt.y);
+    const candidates = findDropTargetsFor(s.activeDragEntity);
+    const prevHoveredId = s.hoveredTargetEntity?.id ?? null;
+    s.hoveredTargetEntity = findHitEntity(candidates, pt.x, pt.y);
     const inputOpen = Boolean(getEngine()?.acceptingInput);
     if (
       inputOpen &&
-      hoveredTargetEntity &&
-      hoveredTargetEntity.id !== prevHoveredId
+      s.hoveredTargetEntity &&
+      s.hoveredTargetEntity.id !== prevHoveredId
     ) {
       playWoodClackHoverCue(getEngine());
     }
@@ -582,27 +607,41 @@ export function usePlayGesture(options: GestureOptions) {
     if (acceptsPointerOver(session)) {
       session.setPointerOver(pt.x, pt.y);
     }
-    session.onPointerMove(pt, { x: startLogicX, y: startLogicY });
+    session.onPointerMove(pt, { x: s.startLogicX, y: s.startLogicY });
+  }
+
+  /** Chọn trạng thái của ngón `pointerId`; `false` nếu ngón không được theo dõi. */
+  function selectTrack(pointerId: number): boolean {
+    const track = tracks.get(pointerId);
+    if (!track) {
+      return false;
+    }
+    s = track.state;
+    currentPlayerId = track.playerId;
+    return true;
   }
 
   function handlePointerMove(e: PointerEvent): void {
-    if (activePointerId !== e.pointerId) {
+    if (!selectTrack(e.pointerId)) {
       return;
     }
     const pt = getLogicPoint(e);
-    currentLogicX = pt.x;
-    currentLogicY = pt.y;
+    s.currentLogicX = pt.x;
+    s.currentLogicY = pt.y;
     if (
       touchingEntityId !== null &&
       findHitEntity(viewEntities.value, pt.x, pt.y)?.id !== touchingEntityId
     ) {
       syncTouchingItem(null);
     }
-    const dist = Math.hypot(e.clientX - startClientX, e.clientY - startClientY);
-    if (dragEnabled && dist > currentSlop()) {
-      isDragging = true;
+    const dist = Math.hypot(
+      e.clientX - s.startClientX,
+      e.clientY - s.startClientY
+    );
+    if (s.dragEnabled && dist > currentSlop()) {
+      s.isDragging = true;
     }
-    if (!isDragging) {
+    if (!s.isDragging) {
       return;
     }
 
@@ -625,160 +664,97 @@ export function usePlayGesture(options: GestureOptions) {
     dragged: ViewEntity | null,
     endPt: { x: number; y: number }
   ): void {
-    const startMs = nowClockMs();
-    const nextFlight = wasTap
-      ? buildTapFlight(
-          viewEntities.value,
-          prevSelected,
-          { x: startLogicX, y: startLogicY },
-          lastVerdictValid,
-          startMs
-        )
-      : buildDragFlight(
-          dragged,
-          hoveredTargetEntity,
-          endPt,
-          lastVerdictValid,
-          startMs
-        );
+    const nextFlight = computePostReleaseFlight({
+      wasTap,
+      state: s,
+      entities: viewEntities.value,
+      prevSelected,
+      dragged,
+      endPt,
+      valid: lastVerdictValid,
+      startMs: nowClockMs(),
+    });
     if (nextFlight) {
       activeFlight = nextFlight;
     }
   }
 
+  /** Xoá ngón đang xử lý; hết ngón thì bỏ luôn rect canvas đã cache. */
   function resetPointerTracking(): void {
-    activePointerId = null;
-    cachedCanvasRect = null;
-    isDragging = false;
-    dragEnabled = true;
-    activeDragEntity = null;
-    hoveredTargetEntity = null;
-    trailPoints = [];
-    lastMazeCellId = null;
-    didLiveMazeStep = false;
+    if (s.activePointerId !== null) {
+      tracks.delete(s.activePointerId);
+    }
+    if (tracks.size === 0) {
+      cachedCanvasRect = null;
+    }
+    s = newPointerState();
   }
 
-  /**
-   * Nét kéo → một gesture mà session đọc được, chỉ trong số verb phiên nhận
-   * (`BR-EIC-08`): `stroke` (từ `trailPoints`) → `drop` from→to → `adjust`
-   * (không bao giờ cho nét bắt đầu trên vật nguồn — thả hụt Cấm xoay vật,
-   * `BR-EIC-09`) → nhả lại trên chính vật vừa nhấn thì là `tap`. Không gì
-   * khớp: `drop` nếu phiên nhận (vật bay về), không thì `null`.
-   * Probe `toAction` chỉ với stroke/drop/adjust — các nhánh này của mọi
-   * template không đổi trạng thái (`BR-EIC-04`).
-   */
   function buildDragGesture(
     from: { x: number; y: number },
     to: { x: number; y: number },
     timeMs: number
   ): Gesture | null {
-    const drop: Extract<Gesture, { type: "drop" }> = {
-      type: "drop",
-      fromX: from.x,
-      fromY: from.y,
-      toX: to.x,
-      toY: to.y,
-      timeMs,
-    };
     const engine = getEngine();
     const session = engine ? getActiveSession(engine) : null;
-    if (!session?.toAction) {
-      return drop;
-    }
-    const verbs = sessionVerbs(session);
-    const accepted = acceptedDragGesture(session, verbs, drop);
-    if (accepted) {
-      return accepted;
-    }
-    const tap = releaseAsTap(to, timeMs);
-    if (tap) {
-      return tap;
-    }
-    return verbs.includes("drop") ? drop : null;
+    return buildDragGestureForSession({
+      state: s,
+      session,
+      entities: viewEntities.value,
+      from,
+      to,
+      timeMs,
+    });
   }
 
-  /** Verb kéo đầu tiên (`stroke` → `drop` → `adjust`) mà phiên đọc được. */
-  function acceptedDragGesture(
-    session: TemplateGameSession,
-    verbs: readonly PlayVerb[],
-    drop: Extract<Gesture, { type: "drop" }>
-  ): Gesture | null {
-    const to = { x: drop.toX, y: drop.toY };
-    const candidates: Gesture[] = [];
-    if (verbs.includes("stroke") && trailPoints.length >= 2) {
-      candidates.push({
-        type: "stroke",
-        points: [...trailPoints, to],
-        timeMs: drop.timeMs,
-      });
-    }
-    if (verbs.includes("drop")) {
-      candidates.push(drop);
-    }
-    if (verbs.includes("adjust") && activeDragEntity?.role !== "source") {
-      candidates.push({
-        type: "adjust",
-        delta: adjustDeltaOf({ x: drop.fromX, y: drop.fromY }, to),
-        timeMs: drop.timeMs,
-      });
-    }
-    return candidates.find((g) => session.toAction?.(g)) ?? null;
-  }
-
-  /**
-   * Nhả trên chính vật vừa nhấn → chạm tại điểm nhấn (`BR-EIC-09`): ngón trẻ
-   * trượt quá ngưỡng kéo vẫn là một lần chạm có nghĩa, không bị nuốt.
-   */
   function releaseAsTap(
     to: { x: number; y: number },
     timeMs: number
   ): Gesture | null {
-    const pressed = activeDragEntity;
-    if (!pressed) {
-      return null;
-    }
-    if (!sessionVerbs(getEngine()?.activeSession).includes("tap")) {
-      return null;
-    }
-    const released = findHitEntity(viewEntities.value, to.x, to.y);
-    if (released?.id !== pressed.id) {
-      return null;
-    }
-    return { type: "tap", x: startLogicX, y: startLogicY, timeMs };
+    return resolveReleaseTapGesture(
+      s,
+      getEngine()?.activeSession,
+      viewEntities.value,
+      to,
+      timeMs
+    );
   }
 
   function handlePointerUp(e: PointerEvent): void {
-    if (activePointerId !== e.pointerId) {
+    if (!selectTrack(e.pointerId)) {
       return;
     }
 
     const endPt = getLogicPoint(e);
     const timeMs = Date.now();
-    const dist = Math.hypot(e.clientX - startClientX, e.clientY - startClientY);
+    const dist = Math.hypot(
+      e.clientX - s.startClientX,
+      e.clientY - s.startClientY
+    );
     const prevSelected =
       viewEntities.value.find(
         (ent) => ent.role === "source" && ent.state === "selected"
       ) ?? stagedSourceEntity.value;
-    const dragged = activeDragEntity;
+    const dragged = s.activeDragEntity;
     lastVerdictValid = false;
 
-    if (!isDragging && dist <= currentSlop()) {
+    if (!s.isDragging && dist <= currentSlop()) {
       dispatchGesture({
         type: "tap",
-        x: startLogicX,
-        y: startLogicY,
+        x: s.startLogicX,
+        y: s.startLogicY,
         timeMs,
       });
       triggerPostReleaseFlight(true, prevSelected, dragged, endPt);
-    } else if (!dragEnabled) {
+    } else if (!s.dragEnabled) {
       const tap = releaseAsTap(endPt, timeMs);
       if (tap) {
         dispatchGesture(tap);
         triggerPostReleaseFlight(true, prevSelected, dragged, endPt);
       }
-    } else if (!didLiveMazeStep && (isDragging || dist > currentSlop())) {
+    } else if (!s.didLiveMazeStep && (s.isDragging || dist > currentSlop())) {
       const gesture = buildDragGesture(
-        { x: startLogicX, y: startLogicY },
+        { x: s.startLogicX, y: s.startLogicY },
         endPt,
         timeMs
       );
@@ -798,10 +774,18 @@ export function usePlayGesture(options: GestureOptions) {
   }
 
   function handlePointerCancel(e: PointerEvent): void {
-    if (activePointerId === e.pointerId) {
+    if (selectTrack(e.pointerId)) {
       releasePointerFeedback();
       resetPointerTracking();
     }
+  }
+
+  /** Ngón vẽ bóng bay/vệt: ngón đầu tiên còn chạm, không có thì trạng thái rỗng. */
+  function visualPointerState(): PointerState {
+    for (const track of tracks.values()) {
+      return track.state;
+    }
+    return s;
   }
 
   function getGestureVisualState(nowMs: number): ActiveGestureVisualState {
@@ -811,6 +795,7 @@ export function usePlayGesture(options: GestureOptions) {
     ) {
       activeFlight = null;
     }
+    const v = visualPointerState();
     const acceptsDrop = sessionVerbs(getEngine()?.activeSession).includes(
       "drop"
     );
@@ -819,20 +804,20 @@ export function usePlayGesture(options: GestureOptions) {
           (ent) => ent.role === "source" && ent.state === "selected"
         ) ?? stagedSourceEntity.value)
       : null;
-    const targetEntities = findDropTargetsFor(activeDragEntity ?? staged);
+    const targetEntities = findDropTargetsFor(v.activeDragEntity ?? staged);
 
     return {
-      activeEntity: activeDragEntity,
+      activeEntity: v.activeDragEntity,
       stagedEntity: staged,
       targetEntities,
-      hoveredTarget: hoveredTargetEntity,
-      startX: startLogicX,
-      startY: startLogicY,
-      currentX: currentLogicX,
-      currentY: currentLogicY,
-      isPointerDown: activePointerId !== null,
-      isDragging,
-      trailPoints,
+      hoveredTarget: v.hoveredTargetEntity,
+      startX: v.startLogicX,
+      startY: v.startLogicY,
+      currentX: v.currentLogicX,
+      currentY: v.currentLogicY,
+      isPointerDown: v.activePointerId !== null,
+      isDragging: v.isDragging,
+      trailPoints: v.trailPoints,
       flight: activeFlight,
     };
   }
@@ -871,6 +856,7 @@ export function usePlayGesture(options: GestureOptions) {
   }
 
   function handleAccessibleEntityTap(entity: ViewEntity): void {
+    currentPlayerId = defaultPlayerId();
     const timeMs = Date.now();
     const staged = stagedSourceEntity.value;
     const twoStep = isTwoStepSurface();
@@ -889,6 +875,7 @@ export function usePlayGesture(options: GestureOptions) {
   }
 
   function pressActionButton(): void {
+    currentPlayerId = defaultPlayerId();
     const timeMs = Date.now();
     const zones = options.getStageZones?.();
     if (zones) {
@@ -910,7 +897,9 @@ export function usePlayGesture(options: GestureOptions) {
 
   function destroy(): void {
     syncTouchingItem(null);
-    resetPointerTracking();
+    tracks.clear();
+    cachedCanvasRect = null;
+    s = newPointerState();
     activeFlight = null;
   }
 

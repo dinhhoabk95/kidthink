@@ -107,7 +107,7 @@ export function detectAudioMimeType(
   return null;
 }
 
-export function estimateAudioDurationMs(
+function estimateAudioDurationMs(
   buffer: Buffer | Uint8Array,
   mimeType: AllowedAudioMimeType,
   declaredDurationMs?: number

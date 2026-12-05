@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_GRM_03_IDENTITY: SkillIdentity = {
   code: "C5.GRM.03",
+  taxonomy_key: "language.speaking.grammar-connectors",
   strand_code: "C5.GRM",
   competency_code: "C5",
   name: "Từ nối: và · rồi · nhưng · vì",

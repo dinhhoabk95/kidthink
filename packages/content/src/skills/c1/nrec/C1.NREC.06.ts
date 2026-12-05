@@ -3,6 +3,7 @@ import { numeralItem } from "#src/inventories/index";
 
 export const C1_NREC_06_IDENTITY: SkillIdentity = {
   code: "C1.NREC.06",
+  taxonomy_key: "mathematics.counting.numeral-pick-numeral-symbol",
   strand_code: "C1.NREC",
   competency_code: "C1",
   name: "Chọn đúng ký hiệu số",

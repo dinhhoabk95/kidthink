@@ -1,0 +1,6 @@
+// Fixture ca dương: phần thưởng sưu tập không tiền tệ. Lời văn "giá" và "số dư" nằm trong comment.
+export interface GoodReward {
+  readonly kind: "sticker";
+  readonly theme_code: string;
+}
+export const label = "giá trị sưu tập";

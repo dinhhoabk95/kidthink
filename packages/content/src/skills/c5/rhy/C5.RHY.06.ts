@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_RHY_06_IDENTITY: SkillIdentity = {
   code: "C5.RHY.06",
+  taxonomy_key: "language.phonological-awareness.rhyme-medial-glide-rime",
   strand_code: "C5.RHY",
   competency_code: "C5",
   name: "Vần có âm đệm: oa · oe · uy",

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_PRA_06_IDENTITY: SkillIdentity = {
   code: "C5.PRA.06",
+  taxonomy_key: "language.speaking.conversation-give-opinion-with-reason",
   strand_code: "C5.PRA",
   competency_code: "C5",
   name: "Nói ý kiến kèm lý do",

@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C2_MIR_01_IDENTITY: SkillIdentity = {
   code: "C2.MIR.01",
+  taxonomy_key: "mathematics.shapes-space.symmetry-balanced-sides",
   strand_code: "C2.MIR",
   competency_code: "C2",
   name: "Hình hai bên cân đối",

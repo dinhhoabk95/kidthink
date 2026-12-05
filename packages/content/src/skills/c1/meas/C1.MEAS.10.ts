@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_MEAS_10_IDENTITY: SkillIdentity = {
   code: "C1.MEAS.10",
+  taxonomy_key: "mathematics.measurement.measure-time-before-after",
   strand_code: "C1.MEAS",
   competency_code: "C1",
   name: "Thời gian: trước/sau",

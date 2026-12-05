@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C1_OTO_06_IDENTITY: SkillIdentity = {
   code: "C1.OTO.06",
+  taxonomy_key: "mathematics.counting.one-to-one-by-order",
   strand_code: "C1.OTO",
   competency_code: "C1",
   name: "Ghép theo thứ tự",

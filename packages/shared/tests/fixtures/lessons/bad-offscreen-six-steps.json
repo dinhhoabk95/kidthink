@@ -1,0 +1,24 @@
+{
+  "approaches": ["playfulness"],
+  "age": {
+    "min": 2,
+    "max": 4
+  },
+  "channels": ["touch"],
+  "alternative_channels": [],
+  "sensory_friendly": false,
+  "players": {
+    "min": 1,
+    "max": 2
+  },
+  "suggested_minutes": 8,
+  "entitlement_key": null,
+  "tags": [],
+  "key": "physical.gross-motor.jump-with-both-feet.hop-over-rope",
+  "title_vi": "Nhảy qua sợi dây",
+  "kind": "offscreen",
+  "skill_keys": ["physical.gross-motor.jump-with-both-feet"],
+  "parent_steps": ["a", "b", "c", "d", "e", "f"],
+  "dialogic_prompts": ["Con thấy chân mình làm gì khi nhảy?"],
+  "child_read_aloud": "Nào, mình cùng nhảy qua con sông nhỏ nhé!"
+}

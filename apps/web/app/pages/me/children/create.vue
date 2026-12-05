@@ -221,8 +221,9 @@
     avatar_id: string;
   }
 
-  const MIN_AGE = 3;
+  const MIN_AGE = 2;
   const MAX_AGE = 6;
+  const DEFAULT_AGE = 3;
 
   const api = useApi();
   const route = useRoute();
@@ -239,7 +240,7 @@
   });
 
   const displayName = ref("");
-  const birthYear = ref<number>(currentYear - MIN_AGE);
+  const birthYear = ref<number>(currentYear - DEFAULT_AGE);
   const avatarId = ref<string>(AVATAR_PRESETS[0]?.id ?? "avatar-preset-01");
   const relationship = ref<RelationshipKind>("child");
   const isSaving = ref(false);

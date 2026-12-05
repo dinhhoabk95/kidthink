@@ -1,0 +1,3131 @@
+{
+  "version": 1,
+  "note": "Bảng truy vết một lần từ mã legacy sang khóa slug mới (task 4.1, pedagogy-taxonomy). Không dùng ở runtime. Sinh bằng script; sửa tay phải giữ gate legacy-map xanh.",
+  "competencies": [
+    {
+      "legacy": "C1",
+      "key": "mathematics"
+    },
+    {
+      "legacy": "C2",
+      "key": "mathematics"
+    },
+    {
+      "legacy": "C3",
+      "key": "cognition"
+    },
+    {
+      "legacy": "C4",
+      "key": "discovery"
+    },
+    {
+      "legacy": "C5",
+      "key": "language"
+    },
+    {
+      "legacy": "C6",
+      "key": "cognition.executive-function"
+    }
+  ],
+  "strands": [
+    {
+      "legacy": "C1.NREC",
+      "legacy_name": "Nhận biết số",
+      "key": "mathematics.counting"
+    },
+    {
+      "legacy": "C1.CNT",
+      "legacy_name": "Đếm",
+      "key": "mathematics.counting"
+    },
+    {
+      "legacy": "C1.OTO",
+      "legacy_name": "Tương ứng 1-1",
+      "key": "mathematics.counting"
+    },
+    {
+      "legacy": "C1.CMP",
+      "legacy_name": "So sánh",
+      "key": "mathematics.measurement"
+    },
+    {
+      "legacy": "C1.NCOMP",
+      "legacy_name": "Tách gộp số",
+      "key": "mathematics.operations"
+    },
+    {
+      "legacy": "C1.ADD",
+      "legacy_name": "Phép cộng",
+      "key": "mathematics.operations"
+    },
+    {
+      "legacy": "C1.SUB",
+      "legacy_name": "Phép trừ",
+      "key": "mathematics.operations"
+    },
+    {
+      "legacy": "C1.MEAS",
+      "legacy_name": "Đo lường",
+      "key": "mathematics.measurement"
+    },
+    {
+      "legacy": "C1.PAT",
+      "legacy_name": "Quy luật",
+      "key": "mathematics.patterns"
+    },
+    {
+      "legacy": "C1.PROB",
+      "legacy_name": "Giải quyết vấn đề",
+      "key": "mathematics.operations"
+    },
+    {
+      "legacy": "C1.ORD",
+      "legacy_name": "Số thứ tự",
+      "key": "mathematics.counting"
+    },
+    {
+      "legacy": "C1.DAT",
+      "legacy_name": "Dữ liệu",
+      "key": "mathematics.data-sorting"
+    },
+    {
+      "legacy": "C2.ORI",
+      "legacy_name": "Định hướng",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.DIR",
+      "legacy_name": "Hướng",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.GEO",
+      "legacy_name": "Hình học",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.CON",
+      "legacy_name": "Xây dựng",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.ROT",
+      "legacy_name": "Xoay",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.MIR",
+      "legacy_name": "Đối xứng",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.PER",
+      "legacy_name": "Phối cảnh",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.MAZ",
+      "legacy_name": "Mê cung",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.SOL",
+      "legacy_name": "Hình khối 3D",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C2.GRD",
+      "legacy_name": "Toạ độ lưới",
+      "key": "mathematics.shapes-space"
+    },
+    {
+      "legacy": "C3.CLS",
+      "legacy_name": "Phân loại",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.SRT",
+      "legacy_name": "Sắp xếp",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.ANA",
+      "legacy_name": "Loại suy",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.SEQ",
+      "legacy_name": "Trình tự",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.RULE",
+      "legacy_name": "Tìm quy tắc",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.MTX",
+      "legacy_name": "Ma trận",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.DED",
+      "legacy_name": "Suy diễn",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.INF",
+      "legacy_name": "Suy luận",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.SET",
+      "legacy_name": "Tập hợp",
+      "key": "cognition.reasoning"
+    },
+    {
+      "legacy": "C3.ALG",
+      "legacy_name": "Tư duy thuật toán",
+      "key": "cognition.problem-solving"
+    },
+    {
+      "legacy": "C4.VIS",
+      "legacy_name": "Chú ý thị giác",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.DET",
+      "legacy_name": "Nhận biết chi tiết",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.MEM",
+      "legacy_name": "Trí nhớ",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.SEN",
+      "legacy_name": "Phân biệt giác quan",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.AUD",
+      "legacy_name": "Phân biệt thính giác",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.TAC",
+      "legacy_name": "Xúc giác và trọng giác",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.OBS",
+      "legacy_name": "Quan sát khoa học",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.EXP",
+      "legacy_name": "Thử nghiệm và dự đoán",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.CAU",
+      "legacy_name": "Nhân quả",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.LIV",
+      "legacy_name": "Thế giới sống",
+      "key": "discovery.nature"
+    },
+    {
+      "legacy": "C4.MAT",
+      "legacy_name": "Vật chất và hiện tượng",
+      "key": "discovery.science"
+    },
+    {
+      "legacy": "C4.TOO",
+      "legacy_name": "Công cụ và công nghệ",
+      "key": "discovery.technology"
+    },
+    {
+      "legacy": "C4.SOC",
+      "legacy_name": "Khám phá xã hội",
+      "key": "discovery.community-culture"
+    },
+    {
+      "legacy": "C4.HOM",
+      "legacy_name": "Quê hương và lễ hội",
+      "key": "discovery.community-culture"
+    },
+    {
+      "legacy": "C4.SAF",
+      "legacy_name": "An toàn và giao thông",
+      "key": "social-emotional.safety-boundaries"
+    },
+    {
+      "legacy": "C4.ECO",
+      "legacy_name": "Môi trường và bảo vệ",
+      "key": "discovery.nature"
+    },
+    {
+      "legacy": "C5.LIS",
+      "legacy_name": "Nghe",
+      "key": "language.listening"
+    },
+    {
+      "legacy": "C5.VOC",
+      "legacy_name": "Từ vựng",
+      "key": "language.speaking"
+    },
+    {
+      "legacy": "C5.STO",
+      "legacy_name": "Truyện",
+      "key": "language.storytelling"
+    },
+    {
+      "legacy": "C5.DES",
+      "legacy_name": "Mô tả",
+      "key": "language.speaking"
+    },
+    {
+      "legacy": "C5.QUE",
+      "legacy_name": "Câu hỏi",
+      "key": "language.speaking"
+    },
+    {
+      "legacy": "C5.PRA",
+      "legacy_name": "Giao tiếp và hội thoại",
+      "key": "language.speaking"
+    },
+    {
+      "legacy": "C5.GRM",
+      "legacy_name": "Câu và ngữ pháp",
+      "key": "language.speaking"
+    },
+    {
+      "legacy": "C5.PHO",
+      "legacy_name": "Nhận thức âm vị",
+      "key": "language.phonological-awareness"
+    },
+    {
+      "legacy": "C5.RHY",
+      "legacy_name": "Vần",
+      "key": "language.phonological-awareness"
+    },
+    {
+      "legacy": "C5.TON",
+      "legacy_name": "Thanh điệu",
+      "key": "language.phonological-awareness"
+    },
+    {
+      "legacy": "C5.ALP",
+      "legacy_name": "Chữ cái",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.PRN",
+      "legacy_name": "Khái niệm chữ viết",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.BOK",
+      "legacy_name": "Sách và truyện",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.WRT",
+      "legacy_name": "Tiền tập viết",
+      "key": "language.pre-writing"
+    },
+    {
+      "legacy": "C5.WRD",
+      "legacy_name": "Đọc tiếng và từ",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.LET",
+      "legacy_name": "Nhận biết mặt chữ",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.DGR",
+      "legacy_name": "Nhận biết chữ ghép",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.TMK",
+      "legacy_name": "Nhận biết dấu thanh",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.RIM",
+      "legacy_name": "Nhận biết vần",
+      "key": "language.pre-reading"
+    },
+    {
+      "legacy": "C5.ONS",
+      "legacy_name": "Nhận biết âm đầu",
+      "key": "language.phonological-awareness"
+    },
+    {
+      "legacy": "C6.ATT",
+      "legacy_name": "Chú ý",
+      "key": "cognition.executive-function"
+    },
+    {
+      "legacy": "C6.WM",
+      "legacy_name": "Trí nhớ làm việc",
+      "key": "cognition.executive-function"
+    },
+    {
+      "legacy": "C6.INH",
+      "legacy_name": "Ức chế",
+      "key": "cognition.executive-function"
+    },
+    {
+      "legacy": "C6.FLX",
+      "legacy_name": "Linh hoạt nhận thức",
+      "key": "cognition.executive-function"
+    },
+    {
+      "legacy": "C6.PLN",
+      "legacy_name": "Lập kế hoạch",
+      "key": "cognition.executive-function"
+    },
+    {
+      "legacy": "C6.MON",
+      "legacy_name": "Tự giám sát",
+      "key": "cognition.executive-function"
+    },
+    {
+      "legacy": "C6.PER",
+      "legacy_name": "Kiên trì",
+      "key": "cognition.executive-function"
+    },
+    {
+      "legacy": "C6.INI",
+      "legacy_name": "Khởi xướng",
+      "key": "cognition.executive-function"
+    }
+  ],
+  "skills": [
+    {
+      "legacy": "C1.NREC.01",
+      "legacy_name": "Nhận biết số 0–3",
+      "key": "mathematics.counting.numeral-recognize-zero-to-three"
+    },
+    {
+      "legacy": "C1.NREC.02",
+      "legacy_name": "Nhận biết số 0–5",
+      "key": "mathematics.counting.numeral-recognize-zero-to-five"
+    },
+    {
+      "legacy": "C1.NREC.03",
+      "legacy_name": "Nhận biết số 0–10",
+      "key": "mathematics.counting.numeral-recognize-zero-to-ten"
+    },
+    {
+      "legacy": "C1.NREC.04",
+      "legacy_name": "Nhận biết số 11–20",
+      "key": "mathematics.counting.numeral-recognize-eleven-to-twenty"
+    },
+    {
+      "legacy": "C1.NREC.05",
+      "legacy_name": "Ghép số với lượng",
+      "key": "mathematics.counting.numeral-match-numeral-to-quantity"
+    },
+    {
+      "legacy": "C1.NREC.06",
+      "legacy_name": "Chọn đúng ký hiệu số",
+      "key": "mathematics.counting.numeral-pick-numeral-symbol"
+    },
+    {
+      "legacy": "C1.NREC.07",
+      "legacy_name": "Đọc số",
+      "key": "mathematics.counting.numeral-read-numeral"
+    },
+    {
+      "legacy": "C1.NREC.08",
+      "legacy_name": "Viết số theo nét",
+      "key": "mathematics.counting.numeral-trace-numeral"
+    },
+    {
+      "legacy": "C1.NREC.09",
+      "legacy_name": "Thứ tự số",
+      "key": "mathematics.counting.numeral-number-order"
+    },
+    {
+      "legacy": "C1.NREC.10",
+      "legacy_name": "Số trước",
+      "key": "mathematics.counting.numeral-number-before"
+    },
+    {
+      "legacy": "C1.NREC.11",
+      "legacy_name": "Số sau",
+      "key": "mathematics.counting.numeral-number-after"
+    },
+    {
+      "legacy": "C1.NREC.12",
+      "legacy_name": "Số ở giữa",
+      "key": "mathematics.counting.numeral-number-between"
+    },
+    {
+      "legacy": "C1.CNT.01",
+      "legacy_name": "Đếm đồ vật",
+      "key": "mathematics.counting.count-objects"
+    },
+    {
+      "legacy": "C1.CNT.02",
+      "legacy_name": "Đếm một-một",
+      "key": "mathematics.counting.count-one-by-one"
+    },
+    {
+      "legacy": "C1.CNT.03",
+      "legacy_name": "Đếm đủ từng vật",
+      "key": "mathematics.counting.count-every-item"
+    },
+    {
+      "legacy": "C1.CNT.04",
+      "legacy_name": "Đếm ngược",
+      "key": "mathematics.counting.count-backward"
+    },
+    {
+      "legacy": "C1.CNT.05",
+      "legacy_name": "Số cuối là tổng",
+      "key": "mathematics.counting.count-last-number-is-total"
+    },
+    {
+      "legacy": "C1.CNT.06",
+      "legacy_name": "Đếm đến 5",
+      "key": "mathematics.counting.count-to-five"
+    },
+    {
+      "legacy": "C1.CNT.07",
+      "legacy_name": "Đếm đến 10",
+      "key": "mathematics.counting.count-to-ten"
+    },
+    {
+      "legacy": "C1.CNT.08",
+      "legacy_name": "Đếm đến 20",
+      "key": "mathematics.counting.count-to-twenty"
+    },
+    {
+      "legacy": "C1.CNT.09",
+      "legacy_name": "Số thứ tự: thứ nhất – thứ năm",
+      "key": "mathematics.counting.count-ordinal-first-to-fifth"
+    },
+    {
+      "legacy": "C1.CNT.10",
+      "legacy_name": "Đếm cách 2",
+      "key": "mathematics.counting.count-by-twos"
+    },
+    {
+      "legacy": "C1.CNT.11",
+      "legacy_name": "Nhận biết nhanh số lượng (1–5)",
+      "key": "mathematics.counting.count-subitize-one-to-five"
+    },
+    {
+      "legacy": "C1.OTO.01",
+      "legacy_name": "Ghép 1-1",
+      "key": "mathematics.counting.one-to-one-pair"
+    },
+    {
+      "legacy": "C1.OTO.02",
+      "legacy_name": "Ghép nhiều với một",
+      "key": "mathematics.counting.one-to-one-many-to-one"
+    },
+    {
+      "legacy": "C1.OTO.03",
+      "legacy_name": "Ghép đồ vật với bóng",
+      "key": "mathematics.counting.one-to-one-object-to-shadow"
+    },
+    {
+      "legacy": "C1.OTO.04",
+      "legacy_name": "Ghép đồ vật với số",
+      "key": "mathematics.counting.one-to-one-object-to-numeral"
+    },
+    {
+      "legacy": "C1.OTO.05",
+      "legacy_name": "Ghép theo vị trí",
+      "key": "mathematics.counting.one-to-one-by-position"
+    },
+    {
+      "legacy": "C1.OTO.06",
+      "legacy_name": "Ghép theo thứ tự",
+      "key": "mathematics.counting.one-to-one-by-order"
+    },
+    {
+      "legacy": "C1.OTO.07",
+      "legacy_name": "Ghép theo quy luật",
+      "key": "mathematics.counting.one-to-one-by-rule"
+    },
+    {
+      "legacy": "C1.CMP.01",
+      "legacy_name": "Lớn hơn",
+      "key": "mathematics.measurement.compare-greater"
+    },
+    {
+      "legacy": "C1.CMP.02",
+      "legacy_name": "Nhỏ hơn",
+      "key": "mathematics.measurement.compare-less"
+    },
+    {
+      "legacy": "C1.CMP.03",
+      "legacy_name": "Bằng nhau",
+      "key": "mathematics.measurement.compare-equal"
+    },
+    {
+      "legacy": "C1.CMP.04",
+      "legacy_name": "Nhiều hơn",
+      "key": "mathematics.measurement.compare-more"
+    },
+    {
+      "legacy": "C1.CMP.05",
+      "legacy_name": "Ít hơn",
+      "key": "mathematics.measurement.compare-fewer"
+    },
+    {
+      "legacy": "C1.CMP.06",
+      "legacy_name": "Dài hơn",
+      "key": "mathematics.measurement.compare-longer"
+    },
+    {
+      "legacy": "C1.CMP.07",
+      "legacy_name": "Ngắn hơn",
+      "key": "mathematics.measurement.compare-shorter"
+    },
+    {
+      "legacy": "C1.CMP.08",
+      "legacy_name": "Cao hơn",
+      "key": "mathematics.measurement.compare-taller"
+    },
+    {
+      "legacy": "C1.CMP.09",
+      "legacy_name": "Thấp hơn",
+      "key": "mathematics.measurement.compare-lower"
+    },
+    {
+      "legacy": "C1.CMP.10",
+      "legacy_name": "Nặng hơn",
+      "key": "mathematics.measurement.compare-heavier"
+    },
+    {
+      "legacy": "C1.CMP.11",
+      "legacy_name": "Nhẹ hơn",
+      "key": "mathematics.measurement.compare-lighter"
+    },
+    {
+      "legacy": "C1.CMP.12",
+      "legacy_name": "Xa hơn",
+      "key": "mathematics.measurement.compare-farther"
+    },
+    {
+      "legacy": "C1.CMP.13",
+      "legacy_name": "Gần hơn",
+      "key": "mathematics.measurement.compare-nearer"
+    },
+    {
+      "legacy": "C1.CMP.14",
+      "legacy_name": "Nhanh hơn",
+      "key": "mathematics.measurement.compare-faster"
+    },
+    {
+      "legacy": "C1.CMP.15",
+      "legacy_name": "Chậm hơn",
+      "key": "mathematics.measurement.compare-slower"
+    },
+    {
+      "legacy": "C1.NCOMP.01",
+      "legacy_name": "Tách số 2",
+      "key": "mathematics.operations.number-composition-split-two"
+    },
+    {
+      "legacy": "C1.NCOMP.02",
+      "legacy_name": "Tách số 3",
+      "key": "mathematics.operations.number-composition-split-three"
+    },
+    {
+      "legacy": "C1.NCOMP.03",
+      "legacy_name": "Tách số 4",
+      "key": "mathematics.operations.number-composition-split-four"
+    },
+    {
+      "legacy": "C1.NCOMP.04",
+      "legacy_name": "Tách số 5",
+      "key": "mathematics.operations.number-composition-split-five"
+    },
+    {
+      "legacy": "C1.NCOMP.05",
+      "legacy_name": "Tách số 6",
+      "key": "mathematics.operations.number-composition-split-six"
+    },
+    {
+      "legacy": "C1.NCOMP.06",
+      "legacy_name": "Tách số 7",
+      "key": "mathematics.operations.number-composition-split-seven"
+    },
+    {
+      "legacy": "C1.NCOMP.07",
+      "legacy_name": "Tách số 8",
+      "key": "mathematics.operations.number-composition-split-eight"
+    },
+    {
+      "legacy": "C1.NCOMP.08",
+      "legacy_name": "Tách số 9",
+      "key": "mathematics.operations.number-composition-split-nine"
+    },
+    {
+      "legacy": "C1.NCOMP.09",
+      "legacy_name": "Tách số 10",
+      "key": "mathematics.operations.number-composition-split-ten"
+    },
+    {
+      "legacy": "C1.NCOMP.10",
+      "legacy_name": "Gộp số",
+      "key": "mathematics.operations.number-composition-combine"
+    },
+    {
+      "legacy": "C1.NCOMP.11",
+      "legacy_name": "Thành phần số",
+      "key": "mathematics.operations.number-composition-parts"
+    },
+    {
+      "legacy": "C1.NCOMP.12",
+      "legacy_name": "Tách gộp số",
+      "key": "mathematics.operations.number-composition-split-and-combine"
+    },
+    {
+      "legacy": "C1.ADD.01",
+      "legacy_name": "Cộng bằng đồ vật",
+      "key": "mathematics.operations.add-with-objects"
+    },
+    {
+      "legacy": "C1.ADD.02",
+      "legacy_name": "Cộng bằng hình",
+      "key": "mathematics.operations.add-with-pictures"
+    },
+    {
+      "legacy": "C1.ADD.03",
+      "legacy_name": "Cộng trên trục số",
+      "key": "mathematics.operations.add-on-number-line"
+    },
+    {
+      "legacy": "C1.ADD.04",
+      "legacy_name": "Cộng trong phạm vi 5",
+      "key": "mathematics.operations.add-within-five"
+    },
+    {
+      "legacy": "C1.ADD.05",
+      "legacy_name": "Cộng trong phạm vi 10",
+      "key": "mathematics.operations.add-within-ten"
+    },
+    {
+      "legacy": "C1.ADD.06",
+      "legacy_name": "Cộng nhẩm đơn giản",
+      "key": "mathematics.operations.add-mental-simple"
+    },
+    {
+      "legacy": "C1.SUB.01",
+      "legacy_name": "Bớt đồ vật",
+      "key": "mathematics.operations.subtract-remove-objects"
+    },
+    {
+      "legacy": "C1.SUB.02",
+      "legacy_name": "Bớt hình",
+      "key": "mathematics.operations.subtract-remove-pictures"
+    },
+    {
+      "legacy": "C1.SUB.03",
+      "legacy_name": "Trừ trong phạm vi 5",
+      "key": "mathematics.operations.subtract-within-five"
+    },
+    {
+      "legacy": "C1.SUB.04",
+      "legacy_name": "Trừ trong phạm vi 10",
+      "key": "mathematics.operations.subtract-within-ten"
+    },
+    {
+      "legacy": "C1.SUB.05",
+      "legacy_name": "Tìm số còn lại",
+      "key": "mathematics.operations.subtract-find-remainder"
+    },
+    {
+      "legacy": "C1.MEAS.01",
+      "legacy_name": "Dài ngắn",
+      "key": "mathematics.measurement.measure-long-short"
+    },
+    {
+      "legacy": "C1.MEAS.02",
+      "legacy_name": "Cao thấp",
+      "key": "mathematics.measurement.measure-tall-short"
+    },
+    {
+      "legacy": "C1.MEAS.03",
+      "legacy_name": "Nặng nhẹ",
+      "key": "mathematics.measurement.measure-heavy-light"
+    },
+    {
+      "legacy": "C1.MEAS.04",
+      "legacy_name": "Nhiều ít",
+      "key": "mathematics.measurement.measure-more-less"
+    },
+    {
+      "legacy": "C1.MEAS.05",
+      "legacy_name": "Dung tích",
+      "key": "mathematics.measurement.measure-capacity"
+    },
+    {
+      "legacy": "C1.MEAS.06",
+      "legacy_name": "Thể tích trực quan",
+      "key": "mathematics.measurement.measure-volume-visual"
+    },
+    {
+      "legacy": "C1.MEAS.07",
+      "legacy_name": "Cân bằng",
+      "key": "mathematics.measurement.measure-balance"
+    },
+    {
+      "legacy": "C1.MEAS.08",
+      "legacy_name": "Đo bằng đơn vị phi chuẩn",
+      "key": "mathematics.measurement.measure-non-standard-units"
+    },
+    {
+      "legacy": "C1.MEAS.09",
+      "legacy_name": "Đo bằng thước",
+      "key": "mathematics.measurement.measure-ruler"
+    },
+    {
+      "legacy": "C1.MEAS.10",
+      "legacy_name": "Thời gian: trước/sau",
+      "key": "mathematics.measurement.measure-time-before-after"
+    },
+    {
+      "legacy": "C1.MEAS.11",
+      "legacy_name": "Hôm qua · hôm nay · ngày mai",
+      "key": "mathematics.measurement.measure-yesterday-today-tomorrow"
+    },
+    {
+      "legacy": "C1.MEAS.12",
+      "legacy_name": "Buổi trong ngày: sáng · trưa · chiều · tối",
+      "key": "mathematics.measurement.measure-parts-of-day"
+    },
+    {
+      "legacy": "C1.MEAS.13",
+      "legacy_name": "Đồng hồ: giờ đúng",
+      "key": "mathematics.measurement.measure-clock-hour"
+    },
+    {
+      "legacy": "C1.MEAS.14",
+      "legacy_name": "Tiền xu đơn giản",
+      "key": "mathematics.measurement.measure-simple-coins"
+    },
+    {
+      "legacy": "C1.MEAS.15",
+      "legacy_name": "Sắp xếp trật tự kích thước",
+      "key": "mathematics.measurement.measure-order-by-size"
+    },
+    {
+      "legacy": "C1.PAT.01",
+      "legacy_name": "Quy luật AB",
+      "key": "mathematics.patterns.pattern-ab"
+    },
+    {
+      "legacy": "C1.PAT.02",
+      "legacy_name": "Quy luật ABB",
+      "key": "mathematics.patterns.pattern-abb"
+    },
+    {
+      "legacy": "C1.PAT.03",
+      "legacy_name": "Quy luật AAB",
+      "key": "mathematics.patterns.pattern-aab"
+    },
+    {
+      "legacy": "C1.PAT.04",
+      "legacy_name": "Quy luật ABC",
+      "key": "mathematics.patterns.pattern-abc"
+    },
+    {
+      "legacy": "C1.PAT.05",
+      "legacy_name": "Quy luật AABB",
+      "key": "mathematics.patterns.pattern-aabb"
+    },
+    {
+      "legacy": "C1.PAT.06",
+      "legacy_name": "Quy luật tăng dần",
+      "key": "mathematics.patterns.pattern-increasing"
+    },
+    {
+      "legacy": "C1.PAT.07",
+      "legacy_name": "Quy luật giảm dần",
+      "key": "mathematics.patterns.pattern-decreasing"
+    },
+    {
+      "legacy": "C1.PAT.08",
+      "legacy_name": "Quy luật số",
+      "key": "mathematics.patterns.pattern-number"
+    },
+    {
+      "legacy": "C1.PAT.09",
+      "legacy_name": "Quy luật hình dạng",
+      "key": "mathematics.patterns.pattern-shape"
+    },
+    {
+      "legacy": "C1.PAT.10",
+      "legacy_name": "Quy luật màu sắc",
+      "key": "mathematics.patterns.pattern-color"
+    },
+    {
+      "legacy": "C1.PROB.01",
+      "legacy_name": "Chọn cách giải",
+      "key": "mathematics.operations.problem-choose-method"
+    },
+    {
+      "legacy": "C1.PROB.02",
+      "legacy_name": "Thử sai có hệ thống",
+      "key": "mathematics.operations.problem-systematic-trial"
+    },
+    {
+      "legacy": "C1.PROB.03",
+      "legacy_name": "Chia đều",
+      "key": "mathematics.operations.problem-share-equally"
+    },
+    {
+      "legacy": "C1.PROB.04",
+      "legacy_name": "Chia nhóm",
+      "key": "mathematics.operations.problem-divide-groups"
+    },
+    {
+      "legacy": "C1.PROB.05",
+      "legacy_name": "Ghép nhóm",
+      "key": "mathematics.operations.problem-group-items"
+    },
+    {
+      "legacy": "C1.PROB.06",
+      "legacy_name": "Suy luận số",
+      "key": "mathematics.operations.problem-number-reasoning"
+    },
+    {
+      "legacy": "C1.ORD.01",
+      "legacy_name": "Thứ nhất · thứ hai · thứ ba",
+      "key": "mathematics.counting.ordinal-first-second-third"
+    },
+    {
+      "legacy": "C1.ORD.02",
+      "legacy_name": "Đầu · giữa · cuối hàng",
+      "key": "mathematics.counting.ordinal-front-middle-end"
+    },
+    {
+      "legacy": "C1.ORD.03",
+      "legacy_name": "Thứ tự đến thứ năm",
+      "key": "mathematics.counting.ordinal-up-to-fifth"
+    },
+    {
+      "legacy": "C1.ORD.04",
+      "legacy_name": "Thứ tự đến thứ mười",
+      "key": "mathematics.counting.ordinal-up-to-tenth"
+    },
+    {
+      "legacy": "C1.ORD.05",
+      "legacy_name": "Đếm tiếp từ vị trí bất kỳ",
+      "key": "mathematics.counting.ordinal-count-on-from-any"
+    },
+    {
+      "legacy": "C1.ORD.06",
+      "legacy_name": "Thứ tự ngược từ cuối lên",
+      "key": "mathematics.counting.ordinal-reverse-from-end"
+    },
+    {
+      "legacy": "C1.DAT.01",
+      "legacy_name": "Đếm rồi ghi lại bằng dấu",
+      "key": "mathematics.data-sorting.data-tally"
+    },
+    {
+      "legacy": "C1.DAT.02",
+      "legacy_name": "Biểu đồ cột bằng đồ vật",
+      "key": "mathematics.data-sorting.data-bar-chart-objects"
+    },
+    {
+      "legacy": "C1.DAT.03",
+      "legacy_name": "So cột cao – thấp",
+      "key": "mathematics.data-sorting.data-compare-bar-heights"
+    },
+    {
+      "legacy": "C1.DAT.04",
+      "legacy_name": "Đọc bảng hai cột",
+      "key": "mathematics.data-sorting.data-read-two-column-table"
+    },
+    {
+      "legacy": "C1.DAT.05",
+      "legacy_name": "Trả lời câu hỏi từ biểu đồ",
+      "key": "mathematics.data-sorting.data-answer-chart-questions"
+    },
+    {
+      "legacy": "C2.ORI.01",
+      "legacy_name": "Trái",
+      "key": "mathematics.shapes-space.orientation-left"
+    },
+    {
+      "legacy": "C2.ORI.02",
+      "legacy_name": "Phải",
+      "key": "mathematics.shapes-space.orientation-right"
+    },
+    {
+      "legacy": "C2.ORI.03",
+      "legacy_name": "Trên",
+      "key": "mathematics.shapes-space.orientation-above"
+    },
+    {
+      "legacy": "C2.ORI.04",
+      "legacy_name": "Dưới",
+      "key": "mathematics.shapes-space.orientation-below"
+    },
+    {
+      "legacy": "C2.ORI.05",
+      "legacy_name": "Trước",
+      "key": "mathematics.shapes-space.orientation-front"
+    },
+    {
+      "legacy": "C2.ORI.06",
+      "legacy_name": "Sau",
+      "key": "mathematics.shapes-space.orientation-behind"
+    },
+    {
+      "legacy": "C2.ORI.07",
+      "legacy_name": "Trong",
+      "key": "mathematics.shapes-space.orientation-inside"
+    },
+    {
+      "legacy": "C2.ORI.08",
+      "legacy_name": "Ngoài",
+      "key": "mathematics.shapes-space.orientation-outside"
+    },
+    {
+      "legacy": "C2.ORI.09",
+      "legacy_name": "Giữa",
+      "key": "mathematics.shapes-space.orientation-between"
+    },
+    {
+      "legacy": "C2.ORI.10",
+      "legacy_name": "Góc",
+      "key": "mathematics.shapes-space.orientation-corner"
+    },
+    {
+      "legacy": "C2.DIR.01",
+      "legacy_name": "Đi lên",
+      "key": "mathematics.shapes-space.direction-go-up"
+    },
+    {
+      "legacy": "C2.DIR.02",
+      "legacy_name": "Đi xuống",
+      "key": "mathematics.shapes-space.direction-go-down"
+    },
+    {
+      "legacy": "C2.DIR.03",
+      "legacy_name": "Rẽ trái",
+      "key": "mathematics.shapes-space.direction-turn-left"
+    },
+    {
+      "legacy": "C2.DIR.04",
+      "legacy_name": "Rẽ phải",
+      "key": "mathematics.shapes-space.direction-turn-right"
+    },
+    {
+      "legacy": "C2.DIR.05",
+      "legacy_name": "Theo mũi tên",
+      "key": "mathematics.shapes-space.direction-follow-arrow"
+    },
+    {
+      "legacy": "C2.DIR.06",
+      "legacy_name": "Theo bản đồ",
+      "key": "mathematics.shapes-space.direction-follow-map"
+    },
+    {
+      "legacy": "C2.DIR.07",
+      "legacy_name": "Theo lộ trình nhiều bước",
+      "key": "mathematics.shapes-space.direction-follow-multi-step-route"
+    },
+    {
+      "legacy": "C2.GEO.01",
+      "legacy_name": "Hình tròn",
+      "key": "mathematics.shapes-space.shape-circle"
+    },
+    {
+      "legacy": "C2.GEO.02",
+      "legacy_name": "Hình vuông",
+      "key": "mathematics.shapes-space.shape-square"
+    },
+    {
+      "legacy": "C2.GEO.03",
+      "legacy_name": "Hình tam giác",
+      "key": "mathematics.shapes-space.shape-triangle"
+    },
+    {
+      "legacy": "C2.GEO.04",
+      "legacy_name": "Hình chữ nhật",
+      "key": "mathematics.shapes-space.shape-rectangle"
+    },
+    {
+      "legacy": "C2.GEO.05",
+      "legacy_name": "Hình bầu dục",
+      "key": "mathematics.shapes-space.shape-oval"
+    },
+    {
+      "legacy": "C2.GEO.06",
+      "legacy_name": "Hình ngũ giác",
+      "key": "mathematics.shapes-space.shape-pentagon"
+    },
+    {
+      "legacy": "C2.GEO.07",
+      "legacy_name": "Hình lục giác",
+      "key": "mathematics.shapes-space.shape-hexagon"
+    },
+    {
+      "legacy": "C2.GEO.08",
+      "legacy_name": "Đếm cạnh của hình",
+      "key": "mathematics.shapes-space.shape-count-sides"
+    },
+    {
+      "legacy": "C2.CON.01",
+      "legacy_name": "Xếp hình theo mẫu",
+      "key": "mathematics.shapes-space.construct-assemble-from-pattern"
+    },
+    {
+      "legacy": "C2.CON.02",
+      "legacy_name": "Ghép hình nghệ thuật",
+      "key": "mathematics.shapes-space.construct-art-puzzle"
+    },
+    {
+      "legacy": "C2.CON.03",
+      "legacy_name": "Ghép khối xây dựng",
+      "key": "mathematics.shapes-space.construct-building-blocks"
+    },
+    {
+      "legacy": "C2.CON.04",
+      "legacy_name": "Ghép khối 3D",
+      "key": "mathematics.shapes-space.construct-join-solid-blocks"
+    },
+    {
+      "legacy": "C2.CON.05",
+      "legacy_name": "Xếp khối theo mẫu",
+      "key": "mathematics.shapes-space.construct-stack-from-pattern"
+    },
+    {
+      "legacy": "C2.ROT.01",
+      "legacy_name": "Xoay hình một góc",
+      "key": "mathematics.shapes-space.rotate-rotate-angle"
+    },
+    {
+      "legacy": "C2.ROT.02",
+      "legacy_name": "Xoay ngược hình lại",
+      "key": "mathematics.shapes-space.rotate-rotate-back"
+    },
+    {
+      "legacy": "C2.ROT.03",
+      "legacy_name": "Xoay hình nhiều bước",
+      "key": "mathematics.shapes-space.rotate-rotate-multi-step"
+    },
+    {
+      "legacy": "C2.ROT.04",
+      "legacy_name": "Nhận ra hình đã xoay",
+      "key": "mathematics.shapes-space.rotate-recognize-rotated"
+    },
+    {
+      "legacy": "C2.MIR.01",
+      "legacy_name": "Hình hai bên cân đối",
+      "key": "mathematics.shapes-space.symmetry-balanced-sides"
+    },
+    {
+      "legacy": "C2.MIR.02",
+      "legacy_name": "Ảnh gương",
+      "key": "mathematics.shapes-space.symmetry-mirror-image"
+    },
+    {
+      "legacy": "C2.MIR.03",
+      "legacy_name": "Hoàn thành nửa hình còn lại",
+      "key": "mathematics.shapes-space.symmetry-complete-other-half"
+    },
+    {
+      "legacy": "C2.PER.01",
+      "legacy_name": "Nhìn từ phía trước",
+      "key": "mathematics.shapes-space.perspective-view-from-front"
+    },
+    {
+      "legacy": "C2.PER.02",
+      "legacy_name": "Nhìn từ phía sau",
+      "key": "mathematics.shapes-space.perspective-view-from-behind"
+    },
+    {
+      "legacy": "C2.PER.03",
+      "legacy_name": "Nhìn từ trên xuống",
+      "key": "mathematics.shapes-space.perspective-view-from-above"
+    },
+    {
+      "legacy": "C2.PER.04",
+      "legacy_name": "Nhìn từ bên cạnh",
+      "key": "mathematics.shapes-space.perspective-view-from-side"
+    },
+    {
+      "legacy": "C2.MAZ.01",
+      "legacy_name": "Mê cung một đường",
+      "key": "mathematics.shapes-space.maze-single-path"
+    },
+    {
+      "legacy": "C2.MAZ.02",
+      "legacy_name": "Mê cung nhiều nhánh",
+      "key": "mathematics.shapes-space.maze-branching"
+    },
+    {
+      "legacy": "C2.MAZ.03",
+      "legacy_name": "Tìm đường ngắn nhất",
+      "key": "mathematics.shapes-space.maze-shortest-path"
+    },
+    {
+      "legacy": "C2.SOL.01",
+      "legacy_name": "Khối cầu",
+      "key": "mathematics.shapes-space.solid-sphere"
+    },
+    {
+      "legacy": "C2.SOL.02",
+      "legacy_name": "Lăn được – đứng yên",
+      "key": "mathematics.shapes-space.solid-rolls-or-stays"
+    },
+    {
+      "legacy": "C2.SOL.03",
+      "legacy_name": "Khối trụ",
+      "key": "mathematics.shapes-space.solid-cylinder"
+    },
+    {
+      "legacy": "C2.SOL.04",
+      "legacy_name": "Khối lập phương",
+      "key": "mathematics.shapes-space.solid-cube"
+    },
+    {
+      "legacy": "C2.SOL.05",
+      "legacy_name": "Khối chữ nhật",
+      "key": "mathematics.shapes-space.solid-cuboid"
+    },
+    {
+      "legacy": "C2.SOL.06",
+      "legacy_name": "Khối nón",
+      "key": "mathematics.shapes-space.solid-cone"
+    },
+    {
+      "legacy": "C2.SOL.07",
+      "legacy_name": "Mặt · cạnh · đỉnh của khối",
+      "key": "mathematics.shapes-space.solid-faces-edges-vertices"
+    },
+    {
+      "legacy": "C2.GRD.01",
+      "legacy_name": "Hàng và cột",
+      "key": "mathematics.shapes-space.grid-rows-and-columns"
+    },
+    {
+      "legacy": "C2.GRD.02",
+      "legacy_name": "Đi theo ô",
+      "key": "mathematics.shapes-space.grid-move-by-cell"
+    },
+    {
+      "legacy": "C2.GRD.03",
+      "legacy_name": "Tìm ô theo hàng – cột",
+      "key": "mathematics.shapes-space.grid-find-cell-by-row-column"
+    },
+    {
+      "legacy": "C2.GRD.04",
+      "legacy_name": "Sơ đồ lưới của lớp học",
+      "key": "mathematics.shapes-space.grid-classroom-grid-map"
+    },
+    {
+      "legacy": "C2.GRD.05",
+      "legacy_name": "Ghi lại đường đi bằng ô",
+      "key": "mathematics.shapes-space.grid-record-path-by-cell"
+    },
+    {
+      "legacy": "C3.CLS.01",
+      "legacy_name": "Phân loại theo màu",
+      "key": "cognition.reasoning.classify-by-color"
+    },
+    {
+      "legacy": "C3.CLS.02",
+      "legacy_name": "Phân loại theo hình",
+      "key": "cognition.reasoning.classify-by-shape"
+    },
+    {
+      "legacy": "C3.CLS.03",
+      "legacy_name": "Phân loại theo kích thước",
+      "key": "cognition.reasoning.classify-by-size"
+    },
+    {
+      "legacy": "C3.CLS.04",
+      "legacy_name": "Phân loại theo chức năng",
+      "key": "cognition.reasoning.classify-by-function"
+    },
+    {
+      "legacy": "C3.CLS.05",
+      "legacy_name": "Phân loại theo số lượng",
+      "key": "cognition.reasoning.classify-by-quantity"
+    },
+    {
+      "legacy": "C3.CLS.06",
+      "legacy_name": "Phân loại theo hai dấu hiệu",
+      "key": "cognition.reasoning.classify-by-two-attributes"
+    },
+    {
+      "legacy": "C3.SRT.01",
+      "legacy_name": "Sắp xếp tăng dần",
+      "key": "cognition.reasoning.sort-ascending"
+    },
+    {
+      "legacy": "C3.SRT.02",
+      "legacy_name": "Sắp xếp giảm dần",
+      "key": "cognition.reasoning.sort-descending"
+    },
+    {
+      "legacy": "C3.SRT.03",
+      "legacy_name": "Sắp xếp màu từ đậm đến nhạt",
+      "key": "cognition.reasoning.sort-color-dark-to-light"
+    },
+    {
+      "legacy": "C3.SRT.04",
+      "legacy_name": "Sắp xếp theo chiều dài",
+      "key": "cognition.reasoning.sort-by-length"
+    },
+    {
+      "legacy": "C3.SRT.05",
+      "legacy_name": "Sắp xếp theo trọng lượng",
+      "key": "cognition.reasoning.sort-by-weight"
+    },
+    {
+      "legacy": "C3.ANA.01",
+      "legacy_name": "Tìm cặp giống nhau",
+      "key": "cognition.reasoning.analogy-find-identical-pair"
+    },
+    {
+      "legacy": "C3.ANA.02",
+      "legacy_name": "Ghép đôi có liên quan",
+      "key": "cognition.reasoning.analogy-pair-related"
+    },
+    {
+      "legacy": "C3.ANA.03",
+      "legacy_name": "Tìm cặp tương ứng theo mẫu",
+      "key": "cognition.reasoning.analogy-pair-by-example"
+    },
+    {
+      "legacy": "C3.SEQ.01",
+      "legacy_name": "Chuỗi hình",
+      "key": "cognition.reasoning.sequence-picture"
+    },
+    {
+      "legacy": "C3.SEQ.02",
+      "legacy_name": "Chuỗi số",
+      "key": "cognition.reasoning.sequence-number"
+    },
+    {
+      "legacy": "C3.SEQ.03",
+      "legacy_name": "Chuỗi hành động",
+      "key": "cognition.reasoning.sequence-action"
+    },
+    {
+      "legacy": "C3.SEQ.04",
+      "legacy_name": "Chuỗi câu chuyện",
+      "key": "cognition.reasoning.sequence-story"
+    },
+    {
+      "legacy": "C3.RULE.01",
+      "legacy_name": "Tìm quy luật",
+      "key": "cognition.reasoning.rule-find-rule"
+    },
+    {
+      "legacy": "C3.RULE.02",
+      "legacy_name": "Hoàn thành quy luật",
+      "key": "cognition.reasoning.rule-complete-rule"
+    },
+    {
+      "legacy": "C3.RULE.03",
+      "legacy_name": "Tìm hình đặt nhầm quy luật",
+      "key": "cognition.reasoning.rule-find-rule-breaker"
+    },
+    {
+      "legacy": "C3.MTX.01",
+      "legacy_name": "Tìm hình còn thiếu trong ô",
+      "key": "cognition.reasoning.matrix-find-missing-cell"
+    },
+    {
+      "legacy": "C3.MTX.02",
+      "legacy_name": "Ghép hình đúng quy luật ô vuông",
+      "key": "cognition.reasoning.matrix-fit-grid-rule"
+    },
+    {
+      "legacy": "C3.MTX.03",
+      "legacy_name": "Tinh mắt tìm mảnh ghép thiếu",
+      "key": "cognition.reasoning.matrix-spot-missing-piece"
+    },
+    {
+      "legacy": "C3.DED.01",
+      "legacy_name": "Loại trừ để tìm đáp án",
+      "key": "cognition.reasoning.deduce-eliminate"
+    },
+    {
+      "legacy": "C3.DED.02",
+      "legacy_name": "Đoán điều xảy ra tiếp",
+      "key": "cognition.reasoning.deduce-predict-next"
+    },
+    {
+      "legacy": "C3.DED.03",
+      "legacy_name": "Tìm đáp án đúng theo gợi ý",
+      "key": "cognition.reasoning.deduce-answer-from-clues"
+    },
+    {
+      "legacy": "C3.INF.01",
+      "legacy_name": "Đoán vật còn thiếu",
+      "key": "cognition.reasoning.infer-missing-object"
+    },
+    {
+      "legacy": "C3.INF.02",
+      "legacy_name": "Đoán kết quả",
+      "key": "cognition.reasoning.infer-outcome"
+    },
+    {
+      "legacy": "C3.INF.03",
+      "legacy_name": "Đoán nguyên nhân",
+      "key": "cognition.reasoning.infer-cause"
+    },
+    {
+      "legacy": "C3.SET.01",
+      "legacy_name": "Thuộc nhóm và khác nhóm",
+      "key": "cognition.reasoning.set-member-or-not"
+    },
+    {
+      "legacy": "C3.SET.02",
+      "legacy_name": "Vật lạ trong nhóm",
+      "key": "cognition.reasoning.set-odd-one-out"
+    },
+    {
+      "legacy": "C3.SET.03",
+      "legacy_name": "Nhóm con trong nhóm lớn",
+      "key": "cognition.reasoning.set-subgroup"
+    },
+    {
+      "legacy": "C3.SET.04",
+      "legacy_name": "Hai vòng giao nhau",
+      "key": "cognition.reasoning.set-overlapping-circles"
+    },
+    {
+      "legacy": "C3.SET.05",
+      "legacy_name": "Vật có cả hai đặc điểm",
+      "key": "cognition.reasoning.set-both-attributes"
+    },
+    {
+      "legacy": "C3.SET.06",
+      "legacy_name": "Tìm vật có đặc điểm riêng",
+      "key": "cognition.reasoning.set-unique-attribute"
+    },
+    {
+      "legacy": "C3.ALG.01",
+      "legacy_name": "Làm theo hai bước",
+      "key": "cognition.problem-solving.algorithm-two-steps"
+    },
+    {
+      "legacy": "C3.ALG.02",
+      "legacy_name": "Làm theo các bước",
+      "key": "cognition.problem-solving.algorithm-multi-steps"
+    },
+    {
+      "legacy": "C3.ALG.03",
+      "legacy_name": "Làm lặp lại theo mẫu",
+      "key": "cognition.problem-solving.algorithm-repeat-pattern"
+    },
+    {
+      "legacy": "C3.ALG.04",
+      "legacy_name": "Nhìn dấu hiệu chọn cách làm",
+      "key": "cognition.problem-solving.algorithm-choose-by-signal"
+    },
+    {
+      "legacy": "C3.ALG.05",
+      "legacy_name": "Tìm bước nhầm trong chuỗi",
+      "key": "cognition.problem-solving.algorithm-find-wrong-step"
+    },
+    {
+      "legacy": "C3.ALG.06",
+      "legacy_name": "Tìm đường đi tới đích",
+      "key": "cognition.problem-solving.algorithm-find-path-to-goal"
+    },
+    {
+      "legacy": "C4.VIS.01",
+      "legacy_name": "Tìm điểm khác giữa hai tranh",
+      "key": "discovery.science.visual-attention-spot-differences"
+    },
+    {
+      "legacy": "C4.VIS.02",
+      "legacy_name": "Tìm vật giống nhau trong nhóm",
+      "key": "discovery.science.visual-attention-find-matching-in-group"
+    },
+    {
+      "legacy": "C4.VIS.03",
+      "legacy_name": "Tìm vật ẩn trong tranh",
+      "key": "discovery.science.visual-attention-find-hidden-object"
+    },
+    {
+      "legacy": "C4.VIS.04",
+      "legacy_name": "Tìm hình bị che một phần",
+      "key": "discovery.science.visual-attention-find-partly-covered"
+    },
+    {
+      "legacy": "C4.DET.01",
+      "legacy_name": "Quan sát màu",
+      "key": "discovery.science.detail-color"
+    },
+    {
+      "legacy": "C4.DET.02",
+      "legacy_name": "Quan sát hình",
+      "key": "discovery.science.detail-shape"
+    },
+    {
+      "legacy": "C4.DET.03",
+      "legacy_name": "Quan sát kích thước",
+      "key": "discovery.science.detail-size"
+    },
+    {
+      "legacy": "C4.DET.04",
+      "legacy_name": "Quan sát vị trí",
+      "key": "discovery.science.detail-position"
+    },
+    {
+      "legacy": "C4.MEM.01",
+      "legacy_name": "Lật thẻ tìm cặp",
+      "key": "discovery.science.memory-flip-card-pairs"
+    },
+    {
+      "legacy": "C4.MEM.02",
+      "legacy_name": "Nhớ chuỗi hình",
+      "key": "discovery.science.memory-remember-picture-sequence"
+    },
+    {
+      "legacy": "C4.MEM.03",
+      "legacy_name": "Nhớ chuỗi màu",
+      "key": "discovery.science.memory-remember-color-sequence"
+    },
+    {
+      "legacy": "C4.MEM.04",
+      "legacy_name": "Nhớ chuỗi âm thanh",
+      "key": "discovery.science.memory-remember-sound-sequence"
+    },
+    {
+      "legacy": "C4.SEN.01",
+      "legacy_name": "Phân biệt sắc độ màu",
+      "key": "discovery.science.sensory-color-shade"
+    },
+    {
+      "legacy": "C4.SEN.02",
+      "legacy_name": "Phân biệt hình gần giống",
+      "key": "discovery.science.sensory-near-identical-shape"
+    },
+    {
+      "legacy": "C4.SEN.03",
+      "legacy_name": "Phân biệt kết cấu",
+      "key": "discovery.science.sensory-texture"
+    },
+    {
+      "legacy": "C4.SEN.04",
+      "legacy_name": "Phân biệt cao độ / âm sắc",
+      "key": "discovery.science.sensory-pitch-timbre"
+    },
+    {
+      "legacy": "C4.AUD.01",
+      "legacy_name": "To – nhỏ",
+      "key": "discovery.science.auditory-loud-soft"
+    },
+    {
+      "legacy": "C4.AUD.02",
+      "legacy_name": "Tiếng con vật",
+      "key": "discovery.science.auditory-animal-sounds"
+    },
+    {
+      "legacy": "C4.AUD.03",
+      "legacy_name": "Nhanh – chậm",
+      "key": "discovery.science.auditory-fast-slow"
+    },
+    {
+      "legacy": "C4.AUD.04",
+      "legacy_name": "Tiếng đồ vật quen thuộc",
+      "key": "discovery.science.auditory-familiar-object-sounds"
+    },
+    {
+      "legacy": "C4.AUD.05",
+      "legacy_name": "Cao – thấp",
+      "key": "discovery.science.auditory-high-low"
+    },
+    {
+      "legacy": "C4.AUD.06",
+      "legacy_name": "Âm sắc nhạc cụ",
+      "key": "discovery.science.auditory-instrument-timbre"
+    },
+    {
+      "legacy": "C4.TAC.01",
+      "legacy_name": "Nhám – mịn",
+      "key": "discovery.science.tactile-rough-smooth"
+    },
+    {
+      "legacy": "C4.TAC.02",
+      "legacy_name": "Cứng – mềm",
+      "key": "discovery.science.tactile-hard-soft"
+    },
+    {
+      "legacy": "C4.TAC.03",
+      "legacy_name": "Nóng – lạnh",
+      "key": "discovery.science.tactile-hot-cold"
+    },
+    {
+      "legacy": "C4.TAC.04",
+      "legacy_name": "Nặng – nhẹ bằng tay",
+      "key": "discovery.science.tactile-heavy-light-by-hand"
+    },
+    {
+      "legacy": "C4.TAC.05",
+      "legacy_name": "Đoán vật trong túi bí mật",
+      "key": "discovery.science.tactile-mystery-bag"
+    },
+    {
+      "legacy": "C4.OBS.01",
+      "legacy_name": "Quan sát có mục đích",
+      "key": "discovery.science.observe-with-purpose"
+    },
+    {
+      "legacy": "C4.OBS.02",
+      "legacy_name": "So hai vật cùng loại",
+      "key": "discovery.science.observe-compare-two-similar"
+    },
+    {
+      "legacy": "C4.OBS.03",
+      "legacy_name": "Quan sát nhiều lần, thấy đổi thay",
+      "key": "discovery.science.observe-repeated-notice-change"
+    },
+    {
+      "legacy": "C4.OBS.04",
+      "legacy_name": "Ghi lại bằng hình vẽ",
+      "key": "discovery.science.observe-record-by-drawing"
+    },
+    {
+      "legacy": "C4.OBS.05",
+      "legacy_name": "Dùng kính lúp quan sát",
+      "key": "discovery.science.observe-with-magnifier"
+    },
+    {
+      "legacy": "C4.EXP.01",
+      "legacy_name": "Đoán trước khi làm",
+      "key": "discovery.science.experiment-predict-before-doing"
+    },
+    {
+      "legacy": "C4.EXP.02",
+      "legacy_name": "Chìm – nổi",
+      "key": "discovery.science.experiment-sink-float"
+    },
+    {
+      "legacy": "C4.EXP.03",
+      "legacy_name": "Chất tan và chất giữ nguyên",
+      "key": "discovery.science.experiment-dissolve-or-not"
+    },
+    {
+      "legacy": "C4.EXP.04",
+      "legacy_name": "Nam châm hút gì",
+      "key": "discovery.science.experiment-what-magnet-attracts"
+    },
+    {
+      "legacy": "C4.EXP.05",
+      "legacy_name": "So kết quả với dự đoán",
+      "key": "discovery.science.experiment-compare-with-prediction"
+    },
+    {
+      "legacy": "C4.EXP.06",
+      "legacy_name": "Đổi một điều kiện rồi thử lại",
+      "key": "discovery.science.experiment-change-one-variable"
+    },
+    {
+      "legacy": "C4.CAU.01",
+      "legacy_name": "Điều gì xảy ra tiếp theo",
+      "key": "discovery.science.cause-effect-what-happens-next"
+    },
+    {
+      "legacy": "C4.CAU.02",
+      "legacy_name": "Vì sao … thì …",
+      "key": "discovery.science.cause-effect-why-then"
+    },
+    {
+      "legacy": "C4.CAU.03",
+      "legacy_name": "Chọn nguyên nhân đúng",
+      "key": "discovery.science.cause-effect-choose-correct-cause"
+    },
+    {
+      "legacy": "C4.CAU.04",
+      "legacy_name": "Suy nguyên nhân bị che",
+      "key": "discovery.science.cause-effect-infer-hidden-cause"
+    },
+    {
+      "legacy": "C4.CAU.05",
+      "legacy_name": "Chuỗi nhân quả hai bước",
+      "key": "discovery.science.cause-effect-two-step-chain"
+    },
+    {
+      "legacy": "C4.LIV.01",
+      "legacy_name": "Bộ phận của cây",
+      "key": "discovery.nature.living-plant-parts"
+    },
+    {
+      "legacy": "C4.LIV.02",
+      "legacy_name": "Bộ phận của con vật",
+      "key": "discovery.nature.living-animal-parts"
+    },
+    {
+      "legacy": "C4.LIV.03",
+      "legacy_name": "Sinh vật sống và đồ vật tĩnh",
+      "key": "discovery.nature.living-living-or-still"
+    },
+    {
+      "legacy": "C4.LIV.04",
+      "legacy_name": "Con vật ăn gì",
+      "key": "discovery.nature.living-animal-diet"
+    },
+    {
+      "legacy": "C4.LIV.05",
+      "legacy_name": "Nơi sống của con vật",
+      "key": "discovery.nature.living-animal-habitat"
+    },
+    {
+      "legacy": "C4.LIV.06",
+      "legacy_name": "Cây cần gì để lớn",
+      "key": "discovery.nature.living-plant-needs"
+    },
+    {
+      "legacy": "C4.LIV.07",
+      "legacy_name": "Vòng đời bướm · gà · cây",
+      "key": "discovery.nature.living-life-cycles"
+    },
+    {
+      "legacy": "C4.MAT.01",
+      "legacy_name": "Thời tiết trong ngày",
+      "key": "discovery.science.matter-daily-weather"
+    },
+    {
+      "legacy": "C4.MAT.02",
+      "legacy_name": "Nóng – lạnh",
+      "key": "discovery.science.matter-hot-cold"
+    },
+    {
+      "legacy": "C4.MAT.03",
+      "legacy_name": "Ngày và đêm",
+      "key": "discovery.science.matter-day-night"
+    },
+    {
+      "legacy": "C4.MAT.04",
+      "legacy_name": "Bốn mùa",
+      "key": "discovery.science.matter-four-seasons"
+    },
+    {
+      "legacy": "C4.MAT.05",
+      "legacy_name": "Nước: lỏng · đá · hơi",
+      "key": "discovery.science.matter-water-states"
+    },
+    {
+      "legacy": "C4.MAT.06",
+      "legacy_name": "Ánh sáng và bóng",
+      "key": "discovery.science.matter-light-and-shadow"
+    },
+    {
+      "legacy": "C4.MAT.07",
+      "legacy_name": "Làn khí và gió",
+      "key": "discovery.science.matter-air-and-wind"
+    },
+    {
+      "legacy": "C4.TOO.01",
+      "legacy_name": "Ngồi đúng, nghỉ mắt",
+      "key": "discovery.technology.tools-sit-right-rest-eyes"
+    },
+    {
+      "legacy": "C4.TOO.02",
+      "legacy_name": "Chọn công cụ đúng việc",
+      "key": "discovery.technology.tools-choose-right-tool"
+    },
+    {
+      "legacy": "C4.TOO.03",
+      "legacy_name": "Kính lúp",
+      "key": "discovery.technology.tools-magnifier"
+    },
+    {
+      "legacy": "C4.TOO.04",
+      "legacy_name": "Cân và thước",
+      "key": "discovery.technology.tools-scale-and-ruler"
+    },
+    {
+      "legacy": "C4.TOO.05",
+      "legacy_name": "Dùng thiết bị số an toàn",
+      "key": "discovery.technology.tools-safe-digital-devices"
+    },
+    {
+      "legacy": "C4.SOC.01",
+      "legacy_name": "Tên · tuổi · sở thích của mình",
+      "key": "social-emotional.identity-belonging.society-my-name-age-likes"
+    },
+    {
+      "legacy": "C4.SOC.02",
+      "legacy_name": "Thành viên trong gia đình",
+      "key": "discovery.community-culture.society-family-members"
+    },
+    {
+      "legacy": "C4.SOC.03",
+      "legacy_name": "Công việc trong nhà",
+      "key": "discovery.community-culture.society-chores-at-home"
+    },
+    {
+      "legacy": "C4.SOC.04",
+      "legacy_name": "Nghề nghiệp – dụng cụ",
+      "key": "discovery.community-culture.society-jobs-tools"
+    },
+    {
+      "legacy": "C4.SOC.05",
+      "legacy_name": "Nghề nghiệp – sản phẩm",
+      "key": "discovery.community-culture.society-jobs-products"
+    },
+    {
+      "legacy": "C4.SOC.06",
+      "legacy_name": "Ai giúp ta trong cộng đồng",
+      "key": "discovery.community-culture.society-community-helpers"
+    },
+    {
+      "legacy": "C4.SOC.07",
+      "legacy_name": "Bạn khác mình ở điểm nào",
+      "key": "social-emotional.identity-belonging.society-friends-are-different"
+    },
+    {
+      "legacy": "C4.HOM.01",
+      "legacy_name": "Cờ Tổ quốc",
+      "key": "discovery.community-culture.homeland-national-flag"
+    },
+    {
+      "legacy": "C4.HOM.02",
+      "legacy_name": "Tết cổ truyền",
+      "key": "discovery.community-culture.homeland-tet"
+    },
+    {
+      "legacy": "C4.HOM.03",
+      "legacy_name": "Trung thu",
+      "key": "discovery.community-culture.homeland-mid-autumn"
+    },
+    {
+      "legacy": "C4.HOM.04",
+      "legacy_name": "Danh lam thắng cảnh",
+      "key": "discovery.community-culture.homeland-landmarks"
+    },
+    {
+      "legacy": "C4.HOM.05",
+      "legacy_name": "Món ăn vùng miền",
+      "key": "discovery.community-culture.homeland-regional-food"
+    },
+    {
+      "legacy": "C4.HOM.06",
+      "legacy_name": "Lễ hội địa phương",
+      "key": "discovery.community-culture.homeland-local-festival"
+    },
+    {
+      "legacy": "C4.SAF.01",
+      "legacy_name": "Phương tiện theo đường đi",
+      "key": "social-emotional.safety-boundaries.safety-vehicle-by-road"
+    },
+    {
+      "legacy": "C4.SAF.02",
+      "legacy_name": "Đèn giao thông",
+      "key": "social-emotional.safety-boundaries.safety-traffic-light"
+    },
+    {
+      "legacy": "C4.SAF.03",
+      "legacy_name": "Vật nguy hiểm trong nhà",
+      "key": "social-emotional.safety-boundaries.safety-dangerous-things-at-home"
+    },
+    {
+      "legacy": "C4.SAF.04",
+      "legacy_name": "Biển báo quen thuộc",
+      "key": "social-emotional.safety-boundaries.safety-familiar-signs"
+    },
+    {
+      "legacy": "C4.SAF.05",
+      "legacy_name": "Sang đường an toàn",
+      "key": "social-emotional.safety-boundaries.safety-cross-road-safely"
+    },
+    {
+      "legacy": "C4.SAF.06",
+      "legacy_name": "Ai được phép chạm vào con",
+      "key": "social-emotional.safety-boundaries.safety-who-may-touch-me"
+    },
+    {
+      "legacy": "C4.ECO.01",
+      "legacy_name": "Rác vào đúng thùng",
+      "key": "discovery.nature.eco-trash-in-bin"
+    },
+    {
+      "legacy": "C4.ECO.02",
+      "legacy_name": "Chăm cây, chăm con vật",
+      "key": "discovery.nature.eco-care-plants-animals"
+    },
+    {
+      "legacy": "C4.ECO.03",
+      "legacy_name": "Phân loại rác",
+      "key": "discovery.nature.eco-sort-trash"
+    },
+    {
+      "legacy": "C4.ECO.04",
+      "legacy_name": "Tiết kiệm nước và điện",
+      "key": "discovery.nature.eco-save-water-electricity"
+    },
+    {
+      "legacy": "C4.ECO.05",
+      "legacy_name": "Vật dùng lại được",
+      "key": "discovery.nature.eco-reusable-things"
+    },
+    {
+      "legacy": "C5.LIS.01",
+      "legacy_name": "Nghe và chọn",
+      "key": "language.listening.listen-and-choose"
+    },
+    {
+      "legacy": "C5.LIS.02",
+      "legacy_name": "Nghe và làm theo",
+      "key": "language.listening.listen-and-follow"
+    },
+    {
+      "legacy": "C5.LIS.03",
+      "legacy_name": "Nghe theo trình tự nhiều bước",
+      "key": "language.listening.listen-multi-step-in-order"
+    },
+    {
+      "legacy": "C5.VOC.01",
+      "legacy_name": "Từ vựng động vật",
+      "key": "language.speaking.vocab-animals"
+    },
+    {
+      "legacy": "C5.VOC.02",
+      "legacy_name": "Từ vựng trái cây",
+      "key": "language.speaking.vocab-fruits"
+    },
+    {
+      "legacy": "C5.VOC.03",
+      "legacy_name": "Từ vựng nghề nghiệp",
+      "key": "language.speaking.vocab-jobs"
+    },
+    {
+      "legacy": "C5.VOC.04",
+      "legacy_name": "Từ vựng gia đình",
+      "key": "language.speaking.vocab-family"
+    },
+    {
+      "legacy": "C5.VOC.05",
+      "legacy_name": "Từ vựng phương tiện",
+      "key": "language.speaking.vocab-vehicles"
+    },
+    {
+      "legacy": "C5.VOC.06",
+      "legacy_name": "Từ vựng đồ dùng học tập",
+      "key": "language.speaking.vocab-school-supplies"
+    },
+    {
+      "legacy": "C5.VOC.07",
+      "legacy_name": "Từ vựng đồ dùng nhà bếp",
+      "key": "language.speaking.vocab-kitchenware"
+    },
+    {
+      "legacy": "C5.VOC.08",
+      "legacy_name": "Từ vựng trang phục quần áo",
+      "key": "language.speaking.vocab-clothes"
+    },
+    {
+      "legacy": "C5.VOC.09",
+      "legacy_name": "Từ vựng bộ phận cơ thể",
+      "key": "language.speaking.vocab-body-parts"
+    },
+    {
+      "legacy": "C5.VOC.10",
+      "legacy_name": "Từ vựng hiện tượng thời tiết",
+      "key": "language.speaking.vocab-weather"
+    },
+    {
+      "legacy": "C5.VOC.11",
+      "legacy_name": "Từ vựng cây cối hoa lá",
+      "key": "language.speaking.vocab-plants"
+    },
+    {
+      "legacy": "C5.VOC.12",
+      "legacy_name": "Từ vựng các loài côn trùng",
+      "key": "language.speaking.vocab-insects"
+    },
+    {
+      "legacy": "C5.VOC.13",
+      "legacy_name": "Từ vựng động vật biển",
+      "key": "language.speaking.vocab-sea-animals"
+    },
+    {
+      "legacy": "C5.VOC.14",
+      "legacy_name": "Từ vựng nhạc cụ quen thuộc",
+      "key": "language.speaking.vocab-instruments"
+    },
+    {
+      "legacy": "C5.VOC.15",
+      "legacy_name": "Từ vựng môn thể thao",
+      "key": "language.speaking.vocab-sports"
+    },
+    {
+      "legacy": "C5.VOC.16",
+      "legacy_name": "Từ vựng lễ hội Việt Nam",
+      "key": "language.speaking.vocab-vietnamese-festivals"
+    },
+    {
+      "legacy": "C5.VOC.17",
+      "legacy_name": "Từ vựng màu sắc mở rộng",
+      "key": "language.speaking.vocab-extended-colors"
+    },
+    {
+      "legacy": "C5.VOC.18",
+      "legacy_name": "Từ vựng hình dạng bằng lời",
+      "key": "language.speaking.vocab-shapes-in-words"
+    },
+    {
+      "legacy": "C5.VOC.19",
+      "legacy_name": "Từ vựng cảm xúc biểu cảm",
+      "key": "language.speaking.vocab-emotions"
+    },
+    {
+      "legacy": "C5.VOC.20",
+      "legacy_name": "Từ vựng vị trí không gian bằng lời",
+      "key": "language.speaking.vocab-spatial-words"
+    },
+    {
+      "legacy": "C5.STO.01",
+      "legacy_name": "Kể lại chuyện vừa nghe",
+      "key": "language.storytelling.story-retell"
+    },
+    {
+      "legacy": "C5.STO.02",
+      "legacy_name": "Sắp xếp tranh theo trình tự truyện",
+      "key": "language.storytelling.story-order-pictures"
+    },
+    {
+      "legacy": "C5.STO.03",
+      "legacy_name": "Chọn kết thúc hợp lý",
+      "key": "language.storytelling.story-choose-ending"
+    },
+    {
+      "legacy": "C5.STO.04",
+      "legacy_name": "Nguyên nhân – kết quả trong truyện",
+      "key": "language.storytelling.story-cause-effect"
+    },
+    {
+      "legacy": "C5.DES.01",
+      "legacy_name": "Miêu tả một vật",
+      "key": "language.speaking.describe-an-object"
+    },
+    {
+      "legacy": "C5.DES.02",
+      "legacy_name": "Miêu tả một bức tranh",
+      "key": "language.speaking.describe-a-picture"
+    },
+    {
+      "legacy": "C5.DES.03",
+      "legacy_name": "So sánh bằng lời",
+      "key": "language.speaking.describe-compare-in-words"
+    },
+    {
+      "legacy": "C5.DES.04",
+      "legacy_name": "Giải thích lý do chọn",
+      "key": "language.speaking.describe-explain-choice"
+    },
+    {
+      "legacy": "C5.QUE.01",
+      "legacy_name": "Trả lời \"Ai?\"",
+      "key": "language.speaking.question-answer-who"
+    },
+    {
+      "legacy": "C5.QUE.02",
+      "legacy_name": "Trả lời \"Cái gì?\"",
+      "key": "language.speaking.question-answer-what"
+    },
+    {
+      "legacy": "C5.QUE.03",
+      "legacy_name": "Trả lời \"Ở đâu?\"",
+      "key": "language.speaking.question-answer-where"
+    },
+    {
+      "legacy": "C5.QUE.04",
+      "legacy_name": "Trả lời \"Khi nào?\"",
+      "key": "language.speaking.question-answer-when"
+    },
+    {
+      "legacy": "C5.QUE.05",
+      "legacy_name": "Trả lời \"Tại sao?\"",
+      "key": "language.speaking.question-answer-why"
+    },
+    {
+      "legacy": "C5.PRA.01",
+      "legacy_name": "Chào hỏi · cảm ơn · xin lỗi",
+      "key": "language.speaking.conversation-greet-thank-sorry"
+    },
+    {
+      "legacy": "C5.PRA.02",
+      "legacy_name": "Chờ đến lượt nói",
+      "key": "language.speaking.conversation-wait-for-turn"
+    },
+    {
+      "legacy": "C5.PRA.03",
+      "legacy_name": "Nói đủ để người khác hiểu",
+      "key": "language.speaking.conversation-speak-clearly"
+    },
+    {
+      "legacy": "C5.PRA.04",
+      "legacy_name": "Hỏi lại khi chưa hiểu",
+      "key": "language.speaking.conversation-ask-again"
+    },
+    {
+      "legacy": "C5.PRA.05",
+      "legacy_name": "Kể lại cho người vắng mặt",
+      "key": "language.speaking.conversation-retell-to-absent-person"
+    },
+    {
+      "legacy": "C5.PRA.06",
+      "legacy_name": "Nói ý kiến kèm lý do",
+      "key": "language.speaking.conversation-give-opinion-with-reason"
+    },
+    {
+      "legacy": "C5.GRM.01",
+      "legacy_name": "Câu đủ ý",
+      "key": "language.speaking.grammar-complete-sentence"
+    },
+    {
+      "legacy": "C5.GRM.02",
+      "legacy_name": "Trật tự từ trong câu",
+      "key": "language.speaking.grammar-word-order"
+    },
+    {
+      "legacy": "C5.GRM.03",
+      "legacy_name": "Từ nối: và · rồi · nhưng · vì",
+      "key": "language.speaking.grammar-connectors"
+    },
+    {
+      "legacy": "C5.GRM.04",
+      "legacy_name": "Câu hỏi và câu kể",
+      "key": "language.speaking.grammar-question-and-statement"
+    },
+    {
+      "legacy": "C5.GRM.05",
+      "legacy_name": "Từ chỉ vị trí, từ chỉ số nhiều",
+      "key": "language.speaking.grammar-position-and-plural-words"
+    },
+    {
+      "legacy": "C5.PHO.01",
+      "legacy_name": "Nghe ra từng tiếng trong câu",
+      "key": "language.phonological-awareness.phoneme-hear-each-syllable-in-sentence"
+    },
+    {
+      "legacy": "C5.PHO.02",
+      "legacy_name": "Đếm tiếng trong từ",
+      "key": "language.phonological-awareness.phoneme-count-syllables"
+    },
+    {
+      "legacy": "C5.PHO.03",
+      "legacy_name": "Tiếng dài – tiếng ngắn",
+      "key": "language.phonological-awareness.phoneme-long-short-syllable"
+    },
+    {
+      "legacy": "C5.PHO.04",
+      "legacy_name": "Nghe ra âm đầu của tiếng",
+      "key": "language.phonological-awareness.phoneme-hear-onset"
+    },
+    {
+      "legacy": "C5.PHO.05",
+      "legacy_name": "Tìm tiếng cùng âm đầu",
+      "key": "language.phonological-awareness.phoneme-find-same-onset"
+    },
+    {
+      "legacy": "C5.PHO.06",
+      "legacy_name": "Tách tiếng thành âm đầu và vần",
+      "key": "language.phonological-awareness.phoneme-split-onset-rime"
+    },
+    {
+      "legacy": "C5.PHO.07",
+      "legacy_name": "Ghép âm đầu với vần thành tiếng",
+      "key": "language.phonological-awareness.phoneme-blend-onset-rime"
+    },
+    {
+      "legacy": "C5.RHY.01",
+      "legacy_name": "Nghe ra hai tiếng cùng vần",
+      "key": "language.phonological-awareness.rhyme-hear-same-rime"
+    },
+    {
+      "legacy": "C5.RHY.02",
+      "legacy_name": "Tìm tiếng cùng vần trong nhóm",
+      "key": "language.phonological-awareness.rhyme-find-same-rime-in-group"
+    },
+    {
+      "legacy": "C5.RHY.03",
+      "legacy_name": "Đọc đồng dao có vần",
+      "key": "arts.music.rhyme-recite-nursery-rhyme"
+    },
+    {
+      "legacy": "C5.RHY.04",
+      "legacy_name": "Vần một âm: a · o · e · i · u",
+      "key": "language.phonological-awareness.rhyme-single-vowel-rime"
+    },
+    {
+      "legacy": "C5.RHY.05",
+      "legacy_name": "Vần có âm cuối: an · am · ang · ac",
+      "key": "language.phonological-awareness.rhyme-final-consonant-rime"
+    },
+    {
+      "legacy": "C5.RHY.06",
+      "legacy_name": "Vần có âm đệm: oa · oe · uy",
+      "key": "language.phonological-awareness.rhyme-medial-glide-rime"
+    },
+    {
+      "legacy": "C5.RHY.07",
+      "legacy_name": "Vần có nguyên âm đôi: ia · ua · ưa",
+      "key": "language.phonological-awareness.rhyme-diphthong-rime"
+    },
+    {
+      "legacy": "C5.RHY.08",
+      "legacy_name": "Tự nghĩ tiếng cùng vần",
+      "key": "language.phonological-awareness.rhyme-invent-rhyming-word"
+    },
+    {
+      "legacy": "C5.TON.01",
+      "legacy_name": "Nghe ra hai tiếng khác thanh",
+      "key": "language.phonological-awareness.tone-hear-different-tones"
+    },
+    {
+      "legacy": "C5.TON.02",
+      "legacy_name": "Thanh ngang và thanh huyền",
+      "key": "language.phonological-awareness.tone-level-and-falling"
+    },
+    {
+      "legacy": "C5.TON.03",
+      "legacy_name": "Thanh sắc và thanh nặng",
+      "key": "language.phonological-awareness.tone-rising-and-heavy"
+    },
+    {
+      "legacy": "C5.TON.04",
+      "legacy_name": "Thanh hỏi và thanh ngã",
+      "key": "language.phonological-awareness.tone-question-and-tilde"
+    },
+    {
+      "legacy": "C5.TON.05",
+      "legacy_name": "Nhận dấu thanh trên chữ",
+      "key": "language.phonological-awareness.tone-spot-tone-mark"
+    },
+    {
+      "legacy": "C5.TON.06",
+      "legacy_name": "Đổi thanh, đổi nghĩa",
+      "key": "language.phonological-awareness.tone-change-tone-change-meaning"
+    },
+    {
+      "legacy": "C5.ALP.01",
+      "legacy_name": "Chữ khác hình, khác số",
+      "key": "language.pre-reading.alphabet-letters-vs-pictures-vs-numbers"
+    },
+    {
+      "legacy": "C5.ALP.02",
+      "legacy_name": "Nhận mặt chữ trong tên mình",
+      "key": "language.pre-reading.alphabet-letters-in-own-name"
+    },
+    {
+      "legacy": "C5.ALP.03",
+      "legacy_name": "Nhận nhóm nguyên âm: a ă â e ê i o ô ơ u ư y",
+      "key": "language.pre-reading.alphabet-vowel-group"
+    },
+    {
+      "legacy": "C5.ALP.04",
+      "legacy_name": "Nhận đủ 29 chữ cái",
+      "key": "language.pre-reading.alphabet-all-twenty-nine-letters"
+    },
+    {
+      "legacy": "C5.ALP.05",
+      "legacy_name": "Chữ hoa – chữ thường",
+      "key": "language.pre-reading.alphabet-uppercase-lowercase"
+    },
+    {
+      "legacy": "C5.ALP.06",
+      "legacy_name": "Âm của chữ",
+      "key": "language.pre-reading.alphabet-letter-sounds"
+    },
+    {
+      "legacy": "C5.ALP.07",
+      "legacy_name": "Chữ ghép: ch · kh · nh · th · tr · ph",
+      "key": "language.pre-reading.alphabet-digraphs-two"
+    },
+    {
+      "legacy": "C5.ALP.08",
+      "legacy_name": "Chữ ghép: ngh · gh · gi · qu",
+      "key": "language.pre-reading.alphabet-digraphs-with-g"
+    },
+    {
+      "legacy": "C5.PRN.01",
+      "legacy_name": "Chữ mang nghĩa",
+      "key": "language.pre-reading.print-print-carries-meaning"
+    },
+    {
+      "legacy": "C5.PRN.02",
+      "legacy_name": "Chữ ở quanh ta: biển hiệu · nhãn",
+      "key": "language.pre-reading.print-environmental-print"
+    },
+    {
+      "legacy": "C5.PRN.03",
+      "legacy_name": "Đọc trái → phải, trên → dưới",
+      "key": "language.pre-reading.print-left-right-top-bottom"
+    },
+    {
+      "legacy": "C5.PRN.04",
+      "legacy_name": "Khoảng cách giữa các từ",
+      "key": "language.pre-reading.print-word-spacing"
+    },
+    {
+      "legacy": "C5.PRN.05",
+      "legacy_name": "Dấu chấm, dấu hỏi",
+      "key": "language.pre-reading.print-period-and-question-mark"
+    },
+    {
+      "legacy": "C5.BOK.01",
+      "legacy_name": "Bìa · trang · tên truyện",
+      "key": "language.pre-reading.book-cover-page-title"
+    },
+    {
+      "legacy": "C5.BOK.02",
+      "legacy_name": "Lật sách, giữ sách",
+      "key": "language.pre-reading.book-turn-pages-hold-book"
+    },
+    {
+      "legacy": "C5.BOK.03",
+      "legacy_name": "Đoán truyện qua tranh bìa",
+      "key": "language.pre-reading.book-guess-story-from-cover"
+    },
+    {
+      "legacy": "C5.BOK.04",
+      "legacy_name": "Chọn sách mình thích và nói vì sao",
+      "key": "language.pre-reading.book-choose-favorite-book"
+    },
+    {
+      "legacy": "C5.BOK.05",
+      "legacy_name": "Tìm thông tin trong sách tranh",
+      "key": "language.pre-reading.book-find-info-in-picture-book"
+    },
+    {
+      "legacy": "C5.WRT.01",
+      "legacy_name": "Cầm bút đúng",
+      "key": "language.pre-writing.write-hold-pen-correctly"
+    },
+    {
+      "legacy": "C5.WRT.02",
+      "legacy_name": "Nét thẳng, nét ngang",
+      "key": "language.pre-writing.write-straight-horizontal-strokes"
+    },
+    {
+      "legacy": "C5.WRT.03",
+      "legacy_name": "Nét xiên, nét cong",
+      "key": "language.pre-writing.write-diagonal-curved-strokes"
+    },
+    {
+      "legacy": "C5.WRT.04",
+      "legacy_name": "Nét móc, nét khuyết",
+      "key": "language.pre-writing.write-hook-ascender-strokes"
+    },
+    {
+      "legacy": "C5.WRT.05",
+      "legacy_name": "Tô theo nét chấm",
+      "key": "language.pre-writing.write-trace-dotted-strokes"
+    },
+    {
+      "legacy": "C5.WRT.06",
+      "legacy_name": "Viết tên mình",
+      "key": "language.pre-writing.write-write-own-name"
+    },
+    {
+      "legacy": "C5.WRT.07",
+      "legacy_name": "Viết chữ cái trong ô li",
+      "key": "language.pre-writing.write-letters-in-ruled-box"
+    },
+    {
+      "legacy": "C5.WRD.01",
+      "legacy_name": "Nối từ với hình",
+      "key": "language.pre-reading.word-match-word-to-picture"
+    },
+    {
+      "legacy": "C5.WRD.02",
+      "legacy_name": "Đọc tiếng quen thuộc",
+      "key": "language.pre-reading.word-read-familiar-syllable"
+    },
+    {
+      "legacy": "C5.WRD.03",
+      "legacy_name": "Đánh vần tiếng đơn giản",
+      "key": "language.pre-reading.word-spell-simple-syllable"
+    },
+    {
+      "legacy": "C5.WRD.04",
+      "legacy_name": "Đọc tiếng có dấu thanh",
+      "key": "language.pre-reading.word-read-toned-syllable"
+    },
+    {
+      "legacy": "C5.WRD.05",
+      "legacy_name": "Đọc từ hai tiếng",
+      "key": "language.pre-reading.word-read-two-syllable-word"
+    },
+    {
+      "legacy": "C5.WRD.06",
+      "legacy_name": "Đọc câu ngắn ba tiếng",
+      "key": "language.pre-reading.word-read-short-sentence"
+    },
+    {
+      "legacy": "C5.LET.01",
+      "legacy_name": "Nhận biết a · e · i · o · u · y",
+      "key": "language.pre-reading.letter-vowels-group-one"
+    },
+    {
+      "legacy": "C5.LET.02",
+      "legacy_name": "Nhận biết ă · â · ê · ô · ơ · ư",
+      "key": "language.pre-reading.letter-vowels-group-two"
+    },
+    {
+      "legacy": "C5.LET.03",
+      "legacy_name": "Nhận biết b · c · d · đ · g · h",
+      "key": "language.pre-reading.letter-consonants-group-one"
+    },
+    {
+      "legacy": "C5.LET.04",
+      "legacy_name": "Nhận biết k · l · m · n · p · q",
+      "key": "language.pre-reading.letter-consonants-group-two"
+    },
+    {
+      "legacy": "C5.LET.05",
+      "legacy_name": "Nhận biết r · s · t · v · x",
+      "key": "language.pre-reading.letter-consonants-group-three"
+    },
+    {
+      "legacy": "C5.DGR.01",
+      "legacy_name": "Chữ ghép hai: ch · gh · gi · kh · nh · ph · th · tr · qu",
+      "key": "language.pre-reading.digraph-two-letter"
+    },
+    {
+      "legacy": "C5.DGR.02",
+      "legacy_name": "Chữ ghép có ng: ng · ngh",
+      "key": "language.pre-reading.digraph-ng-ngh"
+    },
+    {
+      "legacy": "C5.TMK.01",
+      "legacy_name": "Dấu ngang và dấu huyền",
+      "key": "language.pre-reading.tone-mark-level-and-grave"
+    },
+    {
+      "legacy": "C5.TMK.02",
+      "legacy_name": "Dấu sắc và dấu nặng",
+      "key": "language.pre-reading.tone-mark-acute-and-dot"
+    },
+    {
+      "legacy": "C5.TMK.03",
+      "legacy_name": "Dấu hỏi và dấu ngã",
+      "key": "language.pre-reading.tone-mark-hook-and-tilde"
+    },
+    {
+      "legacy": "C5.RIM.01",
+      "legacy_name": "Vần một âm: 12 nguyên âm",
+      "key": "language.pre-reading.rime-single-vowel"
+    },
+    {
+      "legacy": "C5.RIM.02",
+      "legacy_name": "Vần đóng bằng n: an ăn ân en ên in on ôn ơn un ưn",
+      "key": "language.pre-reading.rime-closed-by-n"
+    },
+    {
+      "legacy": "C5.RIM.03",
+      "legacy_name": "Vần đóng bằng m · ng: am ăm âm ang ăng âng ong ông ung ưng",
+      "key": "language.pre-reading.rime-closed-by-m-ng"
+    },
+    {
+      "legacy": "C5.RIM.04",
+      "legacy_name": "Vần đóng bằng c · t · p: ac ăc âc at ăt ât ap ăp âp",
+      "key": "language.pre-reading.rime-closed-by-c-t-p"
+    },
+    {
+      "legacy": "C5.RIM.05",
+      "legacy_name": "Vần có âm đệm: oa oe uy uê uơ",
+      "key": "language.pre-reading.rime-medial-glide"
+    },
+    {
+      "legacy": "C5.RIM.06",
+      "legacy_name": "Vần nguyên âm đôi: ia iê ua uô ưa ươ",
+      "key": "language.pre-reading.rime-diphthong"
+    },
+    {
+      "legacy": "C5.ONS.01",
+      "legacy_name": "Tách tiếng ra âm đầu và vần",
+      "key": "language.phonological-awareness.onset-split-syllable-onset-rime"
+    },
+    {
+      "legacy": "C5.ONS.02",
+      "legacy_name": "Âm đầu nhóm 1: b · c/k/q · d/gi · đ · g/gh · h",
+      "key": "language.phonological-awareness.onset-onset-group-one"
+    },
+    {
+      "legacy": "C5.ONS.03",
+      "legacy_name": "Âm đầu nhóm 2: l · m · n · ng/ngh · nh · p",
+      "key": "language.phonological-awareness.onset-onset-group-two"
+    },
+    {
+      "legacy": "C5.ONS.04",
+      "legacy_name": "Âm đầu nhóm 3: ph · r · s · t · th · tr · v · x · ch · kh",
+      "key": "language.phonological-awareness.onset-onset-group-three"
+    },
+    {
+      "legacy": "C6.ATT.01",
+      "legacy_name": "Duy trì chú ý tới hết nhiệm vụ",
+      "key": "cognition.executive-function.attention-sustain-to-task"
+    },
+    {
+      "legacy": "C6.ATT.02",
+      "legacy_name": "Tìm mục tiêu giữa nhiều vật",
+      "key": "cognition.executive-function.attention-find-target-among-many"
+    },
+    {
+      "legacy": "C6.ATT.03",
+      "legacy_name": "Bỏ qua vật gây nhiễu",
+      "key": "cognition.executive-function.attention-ignore-distractors"
+    },
+    {
+      "legacy": "C6.WM.01",
+      "legacy_name": "Nhớ và thực hiện 2 bước",
+      "key": "cognition.executive-function.working-memory-two-steps"
+    },
+    {
+      "legacy": "C6.WM.02",
+      "legacy_name": "Nhớ và thực hiện 3 bước",
+      "key": "cognition.executive-function.working-memory-three-steps"
+    },
+    {
+      "legacy": "C6.WM.03",
+      "legacy_name": "Nhớ vị trí sau khi bị che",
+      "key": "cognition.executive-function.working-memory-position-after-hidden"
+    },
+    {
+      "legacy": "C6.WM.04",
+      "legacy_name": "Nhớ hình sau khi biến mất",
+      "key": "cognition.executive-function.working-memory-shape-after-vanish"
+    },
+    {
+      "legacy": "C6.INH.01",
+      "legacy_name": "Chọn đúng màu được phép",
+      "key": "cognition.executive-function.inhibition-only-allowed-color"
+    },
+    {
+      "legacy": "C6.INH.02",
+      "legacy_name": "Chỉ chọn một hình nhất định",
+      "key": "cognition.executive-function.inhibition-only-one-shape"
+    },
+    {
+      "legacy": "C6.INH.03",
+      "legacy_name": "Làm theo hiệu lệnh",
+      "key": "cognition.executive-function.inhibition-follow-signal"
+    },
+    {
+      "legacy": "C6.INH.04",
+      "legacy_name": "Đi tiếp hay dừng lại",
+      "key": "cognition.executive-function.inhibition-go-or-stop"
+    },
+    {
+      "legacy": "C6.FLX.01",
+      "legacy_name": "Đổi luật giữa vòng chơi",
+      "key": "cognition.executive-function.flexibility-switch-rule-mid-round"
+    },
+    {
+      "legacy": "C6.FLX.02",
+      "legacy_name": "Đổi tiêu chí phân loại",
+      "key": "cognition.executive-function.flexibility-switch-sorting-criterion"
+    },
+    {
+      "legacy": "C6.FLX.03",
+      "legacy_name": "Chuyển giữa hai nhiệm vụ",
+      "key": "cognition.executive-function.flexibility-switch-between-tasks"
+    },
+    {
+      "legacy": "C6.PLN.01",
+      "legacy_name": "Lập kế hoạch trước khi làm",
+      "key": "cognition.executive-function.planning-plan-before-doing"
+    },
+    {
+      "legacy": "C6.PLN.02",
+      "legacy_name": "Chọn đường đi tối ưu",
+      "key": "cognition.executive-function.planning-optimal-path"
+    },
+    {
+      "legacy": "C6.PLN.03",
+      "legacy_name": "Thử trong đầu trước khi thao tác",
+      "key": "cognition.executive-function.planning-mental-trial"
+    },
+    {
+      "legacy": "C6.MON.01",
+      "legacy_name": "Tự phát hiện lỗi",
+      "key": "cognition.executive-function.self-monitoring-notice-own-error"
+    },
+    {
+      "legacy": "C6.MON.02",
+      "legacy_name": "Tự sửa lỗi",
+      "key": "cognition.executive-function.self-monitoring-fix-own-error"
+    },
+    {
+      "legacy": "C6.MON.03",
+      "legacy_name": "Tự đánh giá kết quả",
+      "key": "cognition.executive-function.self-monitoring-rate-own-result"
+    },
+    {
+      "legacy": "C6.PER.01",
+      "legacy_name": "Làm hết nhiệm vụ",
+      "key": "cognition.executive-function.persistence-finish-task"
+    },
+    {
+      "legacy": "C6.PER.02",
+      "legacy_name": "Thử lại sau khi sai",
+      "key": "cognition.executive-function.persistence-retry-after-mistake"
+    },
+    {
+      "legacy": "C6.PER.03",
+      "legacy_name": "Làm xong rồi mới chơi tiếp",
+      "key": "cognition.executive-function.persistence-finish-before-play"
+    },
+    {
+      "legacy": "C6.PER.04",
+      "legacy_name": "Chọn việc khó hơn",
+      "key": "cognition.executive-function.persistence-choose-harder"
+    },
+    {
+      "legacy": "C6.PER.05",
+      "legacy_name": "Chịu chờ kết quả",
+      "key": "cognition.executive-function.persistence-wait-for-result"
+    },
+    {
+      "legacy": "C6.INI.01",
+      "legacy_name": "Tự chọn hoạt động",
+      "key": "cognition.executive-function.initiative-choose-own-activity"
+    },
+    {
+      "legacy": "C6.INI.02",
+      "legacy_name": "Nói ý định trước khi làm",
+      "key": "cognition.executive-function.initiative-state-intent-first"
+    },
+    {
+      "legacy": "C6.INI.03",
+      "legacy_name": "Nhận ra khi cần giúp",
+      "key": "cognition.executive-function.initiative-notice-need-for-help"
+    },
+    {
+      "legacy": "C6.INI.04",
+      "legacy_name": "Tự đặt mục tiêu nhỏ",
+      "key": "cognition.executive-function.initiative-set-small-goal"
+    },
+    {
+      "legacy": "C6.INI.05",
+      "legacy_name": "Chọn công cụ phù hợp trước khi làm",
+      "key": "cognition.executive-function.initiative-choose-tool-first"
+    }
+  ],
+  "koguma_units": [
+    {
+      "legacy": "KGM-001",
+      "primary_skill_legacy": "C1.CMP.01",
+      "key": "mathematics.measurement.compare-greater"
+    },
+    {
+      "legacy": "KGM-002",
+      "primary_skill_legacy": "C1.MEAS.01",
+      "key": "mathematics.measurement.measure-long-short"
+    },
+    {
+      "legacy": "KGM-003",
+      "primary_skill_legacy": "C2.ORI.03",
+      "key": "mathematics.shapes-space.orientation-above"
+    },
+    {
+      "legacy": "KGM-004",
+      "primary_skill_legacy": "C2.ORI.07",
+      "key": "mathematics.shapes-space.orientation-inside"
+    },
+    {
+      "legacy": "KGM-005",
+      "primary_skill_legacy": "C2.ORI.05",
+      "key": "mathematics.shapes-space.orientation-front"
+    },
+    {
+      "legacy": "KGM-006",
+      "primary_skill_legacy": "C2.ORI.01",
+      "key": "mathematics.shapes-space.orientation-left"
+    },
+    {
+      "legacy": "KGM-007",
+      "primary_skill_legacy": "C1.OTO.01",
+      "key": "mathematics.counting.one-to-one-pair"
+    },
+    {
+      "legacy": "KGM-008",
+      "primary_skill_legacy": "C1.OTO.03",
+      "key": "mathematics.counting.one-to-one-object-to-shadow"
+    },
+    {
+      "legacy": "KGM-009",
+      "primary_skill_legacy": "C1.CMP.04",
+      "key": "mathematics.measurement.compare-more"
+    },
+    {
+      "legacy": "KGM-010",
+      "primary_skill_legacy": "C1.CNT.01",
+      "key": "mathematics.counting.count-objects"
+    },
+    {
+      "legacy": "KGM-011",
+      "primary_skill_legacy": "C1.CNT.03",
+      "key": "mathematics.counting.count-every-item"
+    },
+    {
+      "legacy": "KGM-012",
+      "primary_skill_legacy": "C1.NREC.05",
+      "key": "mathematics.counting.numeral-match-numeral-to-quantity"
+    },
+    {
+      "legacy": "KGM-013",
+      "primary_skill_legacy": "C2.GEO.01",
+      "key": "mathematics.shapes-space.shape-circle"
+    },
+    {
+      "legacy": "KGM-014",
+      "primary_skill_legacy": "C2.GEO.02",
+      "key": "mathematics.shapes-space.shape-square"
+    },
+    {
+      "legacy": "KGM-015",
+      "primary_skill_legacy": "C2.GEO.03",
+      "key": "mathematics.shapes-space.shape-triangle"
+    },
+    {
+      "legacy": "KGM-016",
+      "primary_skill_legacy": "C2.CON.01",
+      "key": "mathematics.shapes-space.construct-assemble-from-pattern"
+    },
+    {
+      "legacy": "KGM-017",
+      "primary_skill_legacy": "C5.VOC.01",
+      "key": "language.speaking.vocab-animals"
+    },
+    {
+      "legacy": "KGM-018",
+      "primary_skill_legacy": "C5.VOC.04",
+      "key": "language.speaking.vocab-family"
+    },
+    {
+      "legacy": "KGM-019",
+      "primary_skill_legacy": "C5.LIS.01",
+      "key": "language.listening.listen-and-choose"
+    },
+    {
+      "legacy": "KGM-020",
+      "primary_skill_legacy": "C5.QUE.01",
+      "key": "language.speaking.question-answer-who"
+    },
+    {
+      "legacy": "KGM-021",
+      "primary_skill_legacy": "C5.DES.01",
+      "key": "language.speaking.describe-an-object"
+    },
+    {
+      "legacy": "KGM-022",
+      "primary_skill_legacy": "C3.ANA.01",
+      "key": "cognition.reasoning.analogy-find-identical-pair"
+    },
+    {
+      "legacy": "KGM-023",
+      "primary_skill_legacy": "C3.CLS.01",
+      "key": "cognition.reasoning.classify-by-color"
+    },
+    {
+      "legacy": "KGM-024",
+      "primary_skill_legacy": "C3.SET.01",
+      "key": "cognition.reasoning.set-member-or-not"
+    },
+    {
+      "legacy": "KGM-025",
+      "primary_skill_legacy": "C3.SRT.01",
+      "key": "cognition.reasoning.sort-ascending"
+    },
+    {
+      "legacy": "KGM-026",
+      "primary_skill_legacy": "C4.DET.01",
+      "key": "discovery.science.detail-color"
+    },
+    {
+      "legacy": "KGM-027",
+      "primary_skill_legacy": "C4.LIV.01",
+      "key": "discovery.nature.living-plant-parts"
+    },
+    {
+      "legacy": "KGM-028",
+      "primary_skill_legacy": "C6.ATT.01",
+      "key": "cognition.executive-function.attention-sustain-to-task"
+    },
+    {
+      "legacy": "KGM-029",
+      "primary_skill_legacy": "C1.MEAS.03",
+      "key": "mathematics.measurement.measure-heavy-light"
+    },
+    {
+      "legacy": "KGM-030",
+      "primary_skill_legacy": "C1.MEAS.15",
+      "key": "mathematics.measurement.measure-order-by-size"
+    },
+    {
+      "legacy": "KGM-031",
+      "primary_skill_legacy": "C1.MEAS.12",
+      "key": "mathematics.measurement.measure-parts-of-day"
+    },
+    {
+      "legacy": "KGM-032",
+      "primary_skill_legacy": "C2.ORI.09",
+      "key": "mathematics.shapes-space.orientation-between"
+    },
+    {
+      "legacy": "KGM-033",
+      "primary_skill_legacy": "C2.DIR.03",
+      "key": "mathematics.shapes-space.direction-turn-left"
+    },
+    {
+      "legacy": "KGM-034",
+      "primary_skill_legacy": "C2.GRD.01",
+      "key": "mathematics.shapes-space.grid-rows-and-columns"
+    },
+    {
+      "legacy": "KGM-035",
+      "primary_skill_legacy": "C2.PER.01",
+      "key": "mathematics.shapes-space.perspective-view-from-front"
+    },
+    {
+      "legacy": "KGM-036",
+      "primary_skill_legacy": "C1.CNT.02",
+      "key": "mathematics.counting.count-one-by-one"
+    },
+    {
+      "legacy": "KGM-037",
+      "primary_skill_legacy": "C1.NREC.03",
+      "key": "mathematics.counting.numeral-recognize-zero-to-ten"
+    },
+    {
+      "legacy": "KGM-038",
+      "primary_skill_legacy": "C1.NREC.09",
+      "key": "mathematics.counting.numeral-number-order"
+    },
+    {
+      "legacy": "KGM-039",
+      "primary_skill_legacy": "C1.ORD.01",
+      "key": "mathematics.counting.ordinal-first-second-third"
+    },
+    {
+      "legacy": "KGM-040",
+      "primary_skill_legacy": "C1.OTO.02",
+      "key": "mathematics.counting.one-to-one-many-to-one"
+    },
+    {
+      "legacy": "KGM-041",
+      "primary_skill_legacy": "C1.NCOMP.04",
+      "key": "mathematics.operations.number-composition-split-five"
+    },
+    {
+      "legacy": "KGM-042",
+      "primary_skill_legacy": "C1.ADD.01",
+      "key": "mathematics.operations.add-with-objects"
+    },
+    {
+      "legacy": "KGM-043",
+      "primary_skill_legacy": "C1.DAT.01",
+      "key": "mathematics.data-sorting.data-tally"
+    },
+    {
+      "legacy": "KGM-044",
+      "primary_skill_legacy": "C2.GEO.04",
+      "key": "mathematics.shapes-space.shape-rectangle"
+    },
+    {
+      "legacy": "KGM-045",
+      "primary_skill_legacy": "C2.SOL.01",
+      "key": "mathematics.shapes-space.solid-sphere"
+    },
+    {
+      "legacy": "KGM-046",
+      "primary_skill_legacy": "C2.SOL.04",
+      "key": "mathematics.shapes-space.solid-cube"
+    },
+    {
+      "legacy": "KGM-047",
+      "primary_skill_legacy": "C2.CON.03",
+      "key": "mathematics.shapes-space.construct-building-blocks"
+    },
+    {
+      "legacy": "KGM-048",
+      "primary_skill_legacy": "C2.MIR.01",
+      "key": "mathematics.shapes-space.symmetry-balanced-sides"
+    },
+    {
+      "legacy": "KGM-049",
+      "primary_skill_legacy": "C5.VOC.03",
+      "key": "language.speaking.vocab-jobs"
+    },
+    {
+      "legacy": "KGM-050",
+      "primary_skill_legacy": "C5.QUE.03",
+      "key": "language.speaking.question-answer-where"
+    },
+    {
+      "legacy": "KGM-051",
+      "primary_skill_legacy": "C5.STO.01",
+      "key": "language.storytelling.story-retell"
+    },
+    {
+      "legacy": "KGM-052",
+      "primary_skill_legacy": "C5.PHO.02",
+      "key": "language.phonological-awareness.phoneme-count-syllables"
+    },
+    {
+      "legacy": "KGM-053",
+      "primary_skill_legacy": "C5.RHY.03",
+      "key": "arts.music.rhyme-recite-nursery-rhyme"
+    },
+    {
+      "legacy": "KGM-054",
+      "primary_skill_legacy": "C5.LET.02",
+      "key": "language.pre-reading.letter-vowels-group-two"
+    },
+    {
+      "legacy": "KGM-055",
+      "primary_skill_legacy": "C3.CLS.04",
+      "key": "cognition.reasoning.classify-by-function"
+    },
+    {
+      "legacy": "KGM-056",
+      "primary_skill_legacy": "C3.RULE.02",
+      "key": "cognition.reasoning.rule-complete-rule"
+    },
+    {
+      "legacy": "KGM-057",
+      "primary_skill_legacy": "C3.INF.01",
+      "key": "cognition.reasoning.infer-missing-object"
+    },
+    {
+      "legacy": "KGM-058",
+      "primary_skill_legacy": "C4.VIS.01",
+      "key": "discovery.science.visual-attention-spot-differences"
+    },
+    {
+      "legacy": "KGM-059",
+      "primary_skill_legacy": "C4.EXP.02",
+      "key": "discovery.science.experiment-sink-float"
+    },
+    {
+      "legacy": "KGM-060",
+      "primary_skill_legacy": "C4.HOM.02",
+      "key": "discovery.community-culture.homeland-tet"
+    },
+    {
+      "legacy": "KGM-061",
+      "primary_skill_legacy": "C6.WM.03",
+      "key": "cognition.executive-function.working-memory-position-after-hidden"
+    },
+    {
+      "legacy": "KGM-062",
+      "primary_skill_legacy": "C6.INH.03",
+      "key": "cognition.executive-function.inhibition-follow-signal"
+    },
+    {
+      "legacy": "KGM-063",
+      "primary_skill_legacy": "C1.MEAS.07",
+      "key": "mathematics.measurement.measure-balance"
+    },
+    {
+      "legacy": "KGM-064",
+      "primary_skill_legacy": "C1.MEAS.05",
+      "key": "mathematics.measurement.measure-capacity"
+    },
+    {
+      "legacy": "KGM-065",
+      "primary_skill_legacy": "C1.MEAS.08",
+      "key": "mathematics.measurement.measure-non-standard-units"
+    },
+    {
+      "legacy": "KGM-066",
+      "primary_skill_legacy": "C1.MEAS.13",
+      "key": "mathematics.measurement.measure-clock-hour"
+    },
+    {
+      "legacy": "KGM-067",
+      "primary_skill_legacy": "C2.GRD.03",
+      "key": "mathematics.shapes-space.grid-find-cell-by-row-column"
+    },
+    {
+      "legacy": "KGM-068",
+      "primary_skill_legacy": "C2.MAZ.02",
+      "key": "mathematics.shapes-space.maze-branching"
+    },
+    {
+      "legacy": "KGM-069",
+      "primary_skill_legacy": "C2.PER.03",
+      "key": "mathematics.shapes-space.perspective-view-from-above"
+    },
+    {
+      "legacy": "KGM-070",
+      "primary_skill_legacy": "C1.CNT.07",
+      "key": "mathematics.counting.count-to-ten"
+    },
+    {
+      "legacy": "KGM-071",
+      "primary_skill_legacy": "C1.ORD.04",
+      "key": "mathematics.counting.ordinal-up-to-tenth"
+    },
+    {
+      "legacy": "KGM-072",
+      "primary_skill_legacy": "C1.NCOMP.07",
+      "key": "mathematics.operations.number-composition-split-eight"
+    },
+    {
+      "legacy": "KGM-073",
+      "primary_skill_legacy": "C1.NCOMP.09",
+      "key": "mathematics.operations.number-composition-split-ten"
+    },
+    {
+      "legacy": "KGM-074",
+      "primary_skill_legacy": "C1.ADD.05",
+      "key": "mathematics.operations.add-within-ten"
+    },
+    {
+      "legacy": "KGM-075",
+      "primary_skill_legacy": "C1.SUB.05",
+      "key": "mathematics.operations.subtract-find-remainder"
+    },
+    {
+      "legacy": "KGM-076",
+      "primary_skill_legacy": "C1.PROB.03",
+      "key": "mathematics.operations.problem-share-equally"
+    },
+    {
+      "legacy": "KGM-077",
+      "primary_skill_legacy": "C1.MEAS.14",
+      "key": "mathematics.measurement.measure-simple-coins"
+    },
+    {
+      "legacy": "KGM-078",
+      "primary_skill_legacy": "C2.GEO.08",
+      "key": "mathematics.shapes-space.shape-count-sides"
+    },
+    {
+      "legacy": "KGM-079",
+      "primary_skill_legacy": "C2.CON.02",
+      "key": "mathematics.shapes-space.construct-art-puzzle"
+    },
+    {
+      "legacy": "KGM-080",
+      "primary_skill_legacy": "C2.CON.04",
+      "key": "mathematics.shapes-space.construct-join-solid-blocks"
+    },
+    {
+      "legacy": "KGM-081",
+      "primary_skill_legacy": "C2.SOL.07",
+      "key": "mathematics.shapes-space.solid-faces-edges-vertices"
+    },
+    {
+      "legacy": "KGM-082",
+      "primary_skill_legacy": "C2.ROT.01",
+      "key": "mathematics.shapes-space.rotate-rotate-angle"
+    },
+    {
+      "legacy": "KGM-083",
+      "primary_skill_legacy": "C2.ROT.04",
+      "key": "mathematics.shapes-space.rotate-recognize-rotated"
+    },
+    {
+      "legacy": "KGM-084",
+      "primary_skill_legacy": "C2.MIR.02",
+      "key": "mathematics.shapes-space.symmetry-mirror-image"
+    },
+    {
+      "legacy": "KGM-085",
+      "primary_skill_legacy": "C5.LIS.03",
+      "key": "language.listening.listen-multi-step-in-order"
+    },
+    {
+      "legacy": "KGM-086",
+      "primary_skill_legacy": "C5.STO.02",
+      "key": "language.storytelling.story-order-pictures"
+    },
+    {
+      "legacy": "KGM-087",
+      "primary_skill_legacy": "C5.QUE.05",
+      "key": "language.speaking.question-answer-why"
+    },
+    {
+      "legacy": "KGM-088",
+      "primary_skill_legacy": "C5.GRM.03",
+      "key": "language.speaking.grammar-connectors"
+    },
+    {
+      "legacy": "KGM-089",
+      "primary_skill_legacy": "C5.PHO.05",
+      "key": "language.phonological-awareness.phoneme-find-same-onset"
+    },
+    {
+      "legacy": "KGM-090",
+      "primary_skill_legacy": "C5.RHY.02",
+      "key": "language.phonological-awareness.rhyme-find-same-rime-in-group"
+    },
+    {
+      "legacy": "KGM-091",
+      "primary_skill_legacy": "C5.WRT.05",
+      "key": "language.pre-writing.write-trace-dotted-strokes"
+    },
+    {
+      "legacy": "KGM-092",
+      "primary_skill_legacy": "C3.SET.05",
+      "key": "cognition.reasoning.set-both-attributes"
+    },
+    {
+      "legacy": "KGM-093",
+      "primary_skill_legacy": "C3.RULE.03",
+      "key": "cognition.reasoning.rule-find-rule-breaker"
+    },
+    {
+      "legacy": "KGM-094",
+      "primary_skill_legacy": "C3.ANA.02",
+      "key": "cognition.reasoning.analogy-pair-related"
+    },
+    {
+      "legacy": "KGM-095",
+      "primary_skill_legacy": "C3.MTX.01",
+      "key": "cognition.reasoning.matrix-find-missing-cell"
+    },
+    {
+      "legacy": "KGM-096",
+      "primary_skill_legacy": "C3.DED.01",
+      "key": "cognition.reasoning.deduce-eliminate"
+    },
+    {
+      "legacy": "KGM-097",
+      "primary_skill_legacy": "C4.CAU.03",
+      "key": "discovery.science.cause-effect-choose-correct-cause"
+    },
+    {
+      "legacy": "KGM-098",
+      "primary_skill_legacy": "C4.LIV.07",
+      "key": "discovery.nature.living-life-cycles"
+    },
+    {
+      "legacy": "KGM-099",
+      "primary_skill_legacy": "C3.ALG.02",
+      "key": "cognition.problem-solving.algorithm-multi-steps"
+    },
+    {
+      "legacy": "KGM-100",
+      "primary_skill_legacy": "C6.FLX.01",
+      "key": "cognition.executive-function.flexibility-switch-rule-mid-round"
+    }
+  ]
+}

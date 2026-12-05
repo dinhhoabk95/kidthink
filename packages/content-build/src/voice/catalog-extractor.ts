@@ -9,23 +9,11 @@ import {
 import {
   COMPLIMENTS,
   DONG_DAO_CELEBRATION_CHANTS,
-  GT001_STORY_LINE,
-  GT001_THEME_STORIES,
-  GT002_ALL_STORY_LINES,
-  GT002_DEFAULT_STORY_LINE,
-  GT002_THEME_STORIES,
   PRESCHOOL_ENCOURAGEMENT_BY_BAND,
   RETRY_ENCOURAGEMENTS,
   spokenKeywordForAsset,
 } from "@mindkid/game-engine";
-import { ENGINE_STORY_LINES } from "@mindkid/game-engine/story-lines";
-import {
-  COMPETENCY_CATALOG,
-  CONTENT_THEMES,
-  MASCOT_GEAR_CATALOG,
-  type SkillDataset,
-  TOYBOX_TOOLS,
-} from "@mindkid/shared";
+import type { SkillDataset } from "@mindkid/shared";
 import {
   formatPromptLabel,
   formatSpokenLabel,
@@ -41,7 +29,7 @@ import {
 import { KOGUMA_100_UNITS } from "@mindkid/taxonomy";
 import { z } from "zod";
 import { SHIPPABLE_SEED_LEVELS } from "#src/catalog";
-import { collectSeedSpokenLabels } from "#src/voice/seed-spoken-labels";
+import { extractKidUiFromWebFiles } from "#src/voice/catalog-web-scanner";
 import {
   VOICE_CATEGORIES,
   type VoiceCatalogDocument,
@@ -114,18 +102,6 @@ type Gt000StepExtract = z.infer<typeof Gt000StepExtractSchema>;
 type Gt000PackExtract = z.infer<typeof Gt000PackExtractSchema>;
 
 const LEADING_SLASH_RE = /^\//;
-const HAS_LETTER_RE = /[a-zA-Zà-ỹÀ-Ỹ]/;
-const DIRECT_SPEAK_CALL_RE =
-  /(?:speakVi|speakPrompt|\.speak)\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
-const LABEL_VI_PROP_RE =
-  /\b(?:labelVi|spoken_intro_vi|spoken_vi)\s*:\s*(["'])((?:\\.|(?!\1)[^\\])*)\1/g;
-const ARRAY_BLOCK_RE =
-  /\b(?:GREETINGS|COUNT_WORDS_VI)\b[^=]*=\s*\[([\s\S]*?)\]/g;
-const QUOTED_LITERAL_RE = /(["'])((?:\\.|(?!\1)[^\\])+)\1/g;
-const FALLBACK_GREETING_RE =
-  /greeting_vi\s*\?\?\s*(["'])((?:\\.|(?!\1)[^\\])+)\1/g;
-const BUBBLE_ASSIGN_RE =
-  /customBubble\.value\s*=\s*(["'])((?:\\.|(?!\1)[^\\])+)\1/g;
 
 const MAX_SOURCE_REFS = 3;
 
@@ -542,127 +518,6 @@ function collectEncouragementAndKoguma(collector: CatalogCollector): void {
       const taiwa = unit.offscreen_parent_activity[band];
       const bandLine = `Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: ${jibutsu}. Câu hỏi gợi mở: ${taiwa}`;
       collector.add(bandLine, "koguma_guide", `${unit.code}:${band}`);
-    }
-  }
-}
-
-function listSourceFilesRecursively(dirPath: string): string[] {
-  if (!fs.existsSync(dirPath)) {
-    return [];
-  }
-  const results: string[] = [];
-  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
-    const full = path.join(dirPath, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...listSourceFilesRecursively(full));
-    } else if (entry.name.endsWith(".vue") || entry.name.endsWith(".ts")) {
-      results.push(full);
-    }
-  }
-  return results.sort();
-}
-
-function isPlausibleSpokenVietnameseLiteral(value: string): boolean {
-  const trimmed = value.trim();
-  if (trimmed.length < 2 || trimmed.length > 260) {
-    return false;
-  }
-  if (
-    trimmed.includes("${") ||
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("i-lucide-")
-  ) {
-    return false;
-  }
-  return HAS_LETTER_RE.test(trimmed);
-}
-
-function collectSharedKidUiConstants(collector: CatalogCollector): void {
-  for (const gear of MASCOT_GEAR_CATALOG) {
-    collector.add(gear.spoken_vi, "kid_ui", `mascot_gear:${gear.code}`);
-  }
-  for (const tool of TOYBOX_TOOLS) {
-    collector.add(tool.spoken_intro_vi, "kid_ui", `toybox:${tool.slug}`);
-  }
-  for (const comp of COMPETENCY_CATALOG) {
-    collector.add(
-      `${comp.name}. ${comp.short}`,
-      "kid_ui",
-      `island:${comp.code}`
-    );
-  }
-  for (const theme of CONTENT_THEMES) {
-    collector.add(`Chủ đề ${theme.label_vi}`, "kid_ui", `theme:${theme.code}`);
-  }
-  for (const seed of collectSeedSpokenLabels()) {
-    collector.add(seed.label, "kid_ui", `spoken_label:${seed.source}`);
-  }
-  collector.add(GT001_STORY_LINE, "kid_ui", "gt001:story:default");
-  for (const [themeCode, storyText] of Object.entries(GT001_THEME_STORIES)) {
-    collector.add(storyText, "kid_ui", `gt001:story:${themeCode}`);
-  }
-  collector.add(GT002_DEFAULT_STORY_LINE, "kid_ui", "gt002:story:default");
-  for (const [themeCode, storyText] of Object.entries(GT002_THEME_STORIES)) {
-    collector.add(storyText, "kid_ui", `gt002:story:${themeCode}`);
-  }
-  for (const [idx, storyText] of GT002_ALL_STORY_LINES.entries()) {
-    collector.add(storyText, "kid_ui", `gt002:story_line:${idx + 1}`);
-  }
-  for (const [idx, storyText] of ENGINE_STORY_LINES.entries()) {
-    collector.add(storyText, "kid_ui", `engine:story_line:${idx + 1}`);
-  }
-}
-
-function scanSingleWebSourceFile(
-  collector: CatalogCollector,
-  filePath: string,
-  relRef: string
-): void {
-  const source = fs.readFileSync(filePath, "utf8");
-  const patterns = [
-    DIRECT_SPEAK_CALL_RE,
-    LABEL_VI_PROP_RE,
-    FALLBACK_GREETING_RE,
-    BUBBLE_ASSIGN_RE,
-  ];
-
-  for (const regex of patterns) {
-    for (const match of source.matchAll(regex)) {
-      const text = match[2] ?? "";
-      if (isPlausibleSpokenVietnameseLiteral(text)) {
-        collector.add(text, "kid_ui", `web:${relRef}`);
-      }
-    }
-  }
-
-  for (const blockMatch of source.matchAll(ARRAY_BLOCK_RE)) {
-    const body = blockMatch[1] ?? "";
-    for (const itemMatch of body.matchAll(QUOTED_LITERAL_RE)) {
-      const text = itemMatch[2] ?? "";
-      if (isPlausibleSpokenVietnameseLiteral(text)) {
-        collector.add(text, "kid_ui", `web:${relRef}:array`);
-      }
-    }
-  }
-}
-
-function extractKidUiFromWebFiles(collector: CatalogCollector): void {
-  collectSharedKidUiConstants(collector);
-
-  const webAppRoot = repoPath("apps/web/app");
-  const scanDirs = [
-    repoPath("apps/web/app/components/kid"),
-    repoPath("apps/web/app/pages/play"),
-    repoPath("apps/web/app/composables/play"),
-  ];
-
-  for (const dir of scanDirs) {
-    for (const filePath of listSourceFilesRecursively(dir)) {
-      scanSingleWebSourceFile(
-        collector,
-        filePath,
-        path.relative(webAppRoot, filePath)
-      );
     }
   }
 }

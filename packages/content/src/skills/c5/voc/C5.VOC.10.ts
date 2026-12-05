@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C5_VOC_10_IDENTITY: SkillIdentity = {
   code: "C5.VOC.10",
+  taxonomy_key: "language.speaking.vocab-weather",
   strand_code: "C5.VOC",
   competency_code: "C5",
   name: "Từ vựng hiện tượng thời tiết",

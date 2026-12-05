@@ -3,6 +3,7 @@ import { numeralItem } from "#src/inventories/index";
 
 export const C1_ADD_04_IDENTITY: SkillIdentity = {
   code: "C1.ADD.04",
+  taxonomy_key: "mathematics.operations.add-within-five",
   strand_code: "C1.ADD",
   competency_code: "C1",
   name: "Cộng trong phạm vi 5",

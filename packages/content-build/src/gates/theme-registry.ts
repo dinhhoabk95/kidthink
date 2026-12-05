@@ -143,40 +143,6 @@ function compareLiveCapsToHistory(
   return errors;
 }
 
-export function validateSeedTheme(
-  themeCode: string,
-  ageBand: string
-): { valid: boolean; reasons: string[] } {
-  const trimmed = themeCode.trim();
-  if (!CANONICAL_THEME_CODES.has(trimmed)) {
-    return {
-      valid: false,
-      reasons: [
-        `Chủ đề '${trimmed}' không thuộc 14 chủ đề hợp lệ của từ vựng đóng.`,
-      ],
-    };
-  }
-  const themeDef = getTheme(trimmed);
-  if (!themeDef) {
-    return { valid: true, reasons: [] };
-  }
-  let bandMax = 6;
-  if (ageBand === "3-4") {
-    bandMax = 4;
-  } else if (ageBand === "4-5") {
-    bandMax = 5;
-  }
-  if (bandMax < themeDef.age_floor) {
-    return {
-      valid: false,
-      reasons: [
-        `Chủ đề '${trimmed}' yêu cầu age_floor >= ${themeDef.age_floor}, không hợp lệ cho band '${ageBand}'.`,
-      ],
-    };
-  }
-  return { valid: true, reasons: [] };
-}
-
 function validateAgeFloor(
   header: ContentSeed["header"],
   trimmedTheme: string

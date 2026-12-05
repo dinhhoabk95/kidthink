@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_HOM_03_IDENTITY: SkillIdentity = {
   code: "C4.HOM.03",
+  taxonomy_key: "discovery.community-culture.homeland-mid-autumn",
   strand_code: "C4.HOM",
   competency_code: "C4",
   name: "Trung thu",

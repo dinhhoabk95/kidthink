@@ -41,6 +41,7 @@ import {
 } from "./identity.ts";
 import { childMascotGear, childStickerPlacements } from "./kid-world.ts";
 import { collections, libraryItems } from "./library.ts";
+import { milestoneObservations } from "./milestone.ts";
 import {
   auditLogs,
   notificationDeliveries,
@@ -115,6 +116,7 @@ export const dbTables = {
   childStickerPlacements,
   collections,
   libraryItems,
+  milestoneObservations,
   auditLogs,
   notificationDeliveries,
   notificationEndpoints,

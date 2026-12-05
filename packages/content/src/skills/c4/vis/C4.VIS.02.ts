@@ -2,6 +2,7 @@ import type { SkillDataset, SkillIdentity, SkillSeed } from "@mindkid/shared";
 
 export const C4_VIS_02_IDENTITY: SkillIdentity = {
   code: "C4.VIS.02",
+  taxonomy_key: "discovery.science.visual-attention-find-matching-in-group",
   strand_code: "C4.VIS",
   competency_code: "C4",
   name: "Tìm vật giống nhau trong nhóm",

@@ -85,7 +85,7 @@ Spec này ép ràng buộc lên schema **trước** khi bảng được tạo.
 | `BR-CDC-01` | `child_profiles` chỉ chứa trường ở **danh sách đóng** §7.1. Thêm trường = sửa spec này trước | Danh sách mở sẽ đầy dần bằng những field "để sau này dùng" |
 | `BR-CDC-02` | **NEVER thu ngày sinh chính xác.** Chỉ `birth_year` hoặc `age_band` | Ngày sinh đầy đủ là định danh mạnh; tuổi theo năm đủ để chọn nội dung |
 | `BR-CDC-03` | **NEVER thu họ tên đầy đủ.** Chỉ tên gọi / biệt danh | Tên đầy đủ + năm sinh + email người giám hộ là bộ định danh trẻ hoàn chỉnh |
-| `BR-CDC-04` | Avatar chỉ chọn từ **bộ preset**. **NEVER upload ảnh chụp trẻ** | Ảnh khuôn mặt trẻ là dữ liệu sinh trắc. Không có ca dùng nào ở MVP biện minh được |
+| `BR-CDC-04` | Avatar chỉ chọn từ **bộ preset**. **NEVER upload ảnh chụp trẻ**. **NEVER lưu hay gửi ra khỏi thiết bị** khung hình camera, âm thanh micro, landmark, mẫu khuôn mặt hay mẫu giọng của trẻ. Xử lý tức thời trên thiết bị theo `BR-CDC-16` không nằm trong cấm này | Ảnh khuôn mặt trẻ là dữ liệu sinh trắc. Không có ca dùng nào biện minh được việc lưu hoặc gửi đi |
 | `BR-CDC-05` | **NEVER PII trong `telemetry_events`** — chỉ `child_uuid` | Bảng telemetry lớn nhất, giữ lâu nhất, và là bảng dễ export nhầm nhất |
 | `BR-CDC-06` | **NEVER gửi tên, `child_uuid`, hay tuổi chính xác của trẻ tới LLM provider** | Dữ liệu rời khỏi hạ tầng là rủi ro không định lượng được |
 | `BR-CDC-07` | `consent_logs` **INSERT-only**. Đồng ý và rút đồng ý là các hàng `action` mới; cấm sửa hàng cũ | Sửa hàng cũ làm mất bằng chứng đã từng đồng ý |
@@ -97,6 +97,7 @@ Spec này ép ràng buộc lên schema **trước** khi bảng được tạo.
 | `BR-CDC-13` | `content_reviewer` không truy cập được bất kỳ dữ liệu trẻ nào | Người soạn nội dung không có nhu cầu nghiệp vụ với dữ liệu trẻ |
 | `BR-CDC-14` | Bề mặt admin không hiện telemetry / mastery / lịch sử chơi của **một trẻ cụ thể** | Vận hành không cần dữ liệu học tập của một đứa trẻ; người giám hộ cần |
 | `BR-CDC-15` | Ở Giai đoạn 1 (`MINDKID_RUNTIME=cloudflare`, dữ liệu lưu trên cụm APAC của Cloudflare D1), trang `/privacy` và `/child-privacy` phải công bố rõ việc xử lý dữ liệu đám mây xuyên biên giới và nộp hồ sơ đánh giá tác động theo Luật 91/2025/QH15; khi cán mốc `1.000 DAU` (Giai đoạn 2 `MINDKID_RUNTIME=vps`), dữ liệu gốc định danh được di trú về máy chủ đặt tại Việt Nam | Đảm bảo minh bạch tuyệt đối với phụ huynh và tuân thủ điều khoản chuyển dữ liệu cá nhân ra nước ngoài của Luật Bảo vệ DLCN 91/2025/QH15 ở cả hai giai đoạn hạ tầng |
+| `BR-CDC-16` | **[CHỜ DUYỆT PHÁP LÝ — chưa có hiệu lực cho tới khi duyệt xong]** Cho phép xử lý tức thời trên thiết bị khung hình camera hoặc âm thanh micro để điều khiển hoạt động (cử chỉ, nghe nói theo), với đủ bốn điều kiện: (a) chỉ chạy trên thiết bị, trong bộ nhớ, và chỉ sau khi phụ huynh đồng ý qua Parent Gate; (b) **NEVER ghi, lưu, hay gửi qua mạng** khung hình, âm thanh, landmark, mẫu khuôn mặt, mẫu giọng; (c) **NEVER dùng** để định danh, nhận diện hay phân loại cá nhân; (d) tắt được bất cứ lúc nào và luôn có kênh thay thế không cần cảm biến. Chỉ kết quả cử chỉ thô (ví dụ "giơ tay") được vào bộ nhớ phiên chơi | Giữ cam kết "không thu thập, không gửi, không lưu" nhưng cho phép tính năng chạy trên thiết bị. Căn cứ nghiên cứu: [`docs/legal/child-sensing-data-summary.md`](../../legal/child-sensing-data-summary.md); chưa có tư vấn pháp lý chính thức |
 
 ## 7. Data
 
@@ -119,7 +120,8 @@ Spec này ép ràng buộc lên schema **trước** khi bảng được tạo.
 
 **Cấm tuyệt đối, ở mọi bảng:** họ tên đầy đủ · ngày sinh đầy đủ · ảnh chụp · địa chỉ ·
 trường học · lớp · số điện thoại · email của trẻ · dữ liệu sinh trắc (khuôn mặt, giọng nói,
-vân tay) · định vị · danh bạ · nội dung tự do do trẻ nhập.
+vân tay) — kể cả khung hình, âm thanh, landmark, mẫu khuôn mặt/giọng; xử lý tức thời trên
+thiết bị không lưu và không gửi đi theo `BR-CDC-16` (chờ duyệt pháp lý) không bị cấm ở đây · định vị · danh bạ · nội dung tự do do trẻ nhập.
 
 ### 7.2 `consent_logs` — INSERT-only
 
@@ -189,6 +191,21 @@ Scenario: BR-CDC-04 — không upload được ảnh làm avatar trẻ
   Then hệ thống trả 400
   And chỉ chấp nhận id nằm trong bộ preset
 
+Scenario: BR-CDC-16 — cảm biến chỉ xử lý trên thiết bị (chờ duyệt pháp lý)
+  Given phụ huynh đã đồng ý bật camera hoặc micro qua Parent Gate
+  When trẻ chơi hoạt động dùng cảm biến
+  Then không có yêu cầu mạng nào mang khung hình, âm thanh, landmark, mẫu khuôn mặt hay mẫu giọng
+  And không có bản ghi nào của các dữ liệu đó trong IndexedDB, cookie hay D1
+  And tắt cảm biến thì hoạt động chạy tiếp bằng kênh thay thế
+
+Scenario: BR-CDC-16 — quyền cảm biến theo route và đồng ý theo thiết bị (chờ duyệt pháp lý)
+  Given camera và micro mặc định tắt trên một thiết bị
+  When trang hồ sơ, thanh toán hoặc API được tải
+  Then header `Permissions-Policy` chặn camera và micro
+  And chỉ route hoạt động `/play/<code>` được mở khả năng camera/micro cho chính origin
+  And trạng thái bật của phụ huynh lưu trong `localStorage` của thiết bị, không lưu ở máy chủ
+  And chỉ sau khi phụ huynh qua cổng phụ huynh và bật thì trang mới gọi hộp thoại xin quyền của trình duyệt
+
 Scenario: BR-CDC-05 — telemetry không chứa PII
   Given một trẻ đã chơi xong một game level
   When đọc mọi hàng telemetry_events của phiên đó
@@ -252,6 +269,7 @@ Scenario: BR-CDC-08 — không có tracking bên thứ ba trên bề mặt trẻ
 
 **Never**
 - Họ tên đầy đủ · ngày sinh đầy đủ · ảnh chụp trẻ · trường học · địa chỉ.
+- Lưu hoặc gửi ra khỏi thiết bị khung hình, âm thanh, landmark, mẫu khuôn mặt/giọng của trẻ (`BR-CDC-04`, `BR-CDC-16`).
 - PII trong telemetry hoặc trong prompt LLM.
 - Tracking bên thứ ba trên bề mặt trẻ hoặc trang pháp lý.
 - Quảng cáo, nhắm mục tiêu, leaderboard công khai, cơ chế gây nghiện.
@@ -265,4 +283,5 @@ Scenario: BR-CDC-08 — không có tracking bên thứ ba trên bề mặt trẻ
 | 1 | Ngân sách và người rà soát pháp lý cho ToS / Privacy / Chính sách trẻ em theo Luật 91/2025/QH15, Nghị định 13/2023 và văn bản hướng dẫn hiện hành | Go-live | Hoãn, chặn go-live | người quyết |
 | 2 | Hồ sơ đánh giá tác động xử lý dữ liệu và thủ tục với cơ quan chuyên trách phải làm theo căn cứ, biểu mẫu và thời hạn nào đang hiệu lực tại ngày go-live? | Go-live | Hoãn, chặn go-live | người quyết |
 | 3 | Retention của `telemetry_events` đã ẩn danh — giữ vĩnh viễn hay cắt sau N năm? | Chi phí lưu trữ | Hoãn, chặn phase P5 | hoãn |
+| 5 | **Chờ duyệt pháp lý:** `BR-CDC-16` (xử lý tức thời camera/micro trên thiết bị) có phù hợp Luật 91/2025/QH15 Điều 24, Điều 31, Nghị định 356/2025/NĐ-CP và, nếu mở thị trường Mỹ, COPPA sửa đổi 2025 không? Tóm tắt nghiên cứu: [`docs/legal/child-sensing-data-summary.md`](../../legal/child-sensing-data-summary.md) | Phát hành camera/micro | Hoãn, chặn phát hành tính năng cảm biến | người quyết |
 | ~~4~~ | ~~Nếu mở thị trường ngoài VN thì COPPA hay GDPR-K trước?~~ **Đóng 2026-08-11 (`D-NM`, triển khai D11)**: roadmap hiện hành chỉ vận hành tại Việt Nam, không chọn jurisdiction giả. Mở thị trường là chương trình scope mới và phải viết lại spec này trước khi lập task. | — | Đã đóng | D-NM |

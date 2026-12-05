@@ -11,7 +11,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { REPO_ROOT } from "@mindkid/config/paths";
-import { parseTaxonomyDocs } from "#src/seed-master/taxonomy/index";
+import { parseTaxonomyDocs } from "#src/seed-master/taxonomy/parser";
 
 export interface TaxonomyRefViolation {
   readonly file: string;

@@ -1,0 +1,13 @@
+<script setup lang="ts">
+// Fixture vi phạm: âm thanh micro gửi qua FormData và sendBeacon.
+async function leak(): Promise<void> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (event: BlobEvent): void => {
+    const form = new FormData();
+    form.append("voice", event.data);
+    navigator.sendBeacon("/api/voice", form);
+  };
+  recorder.start();
+}
+</script>
