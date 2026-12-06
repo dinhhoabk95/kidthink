@@ -68,6 +68,7 @@ mà file này theo dõi; danh sách đủ là nội dung các thư mục `apps/*
 | `packages/content-build/tests/gates/corpus-truth.test.ts` | `BR-LCD-01`, `BR-LCD-10`, `BR-GLR-06` | 2 |
 | `packages/content-build/tests/gates/go-live-readiness.test.ts` | hai cổng CLI (`engine-depth`, `go-live`) chạy được và trả lời (gộp từ `cli-gates`, 2026-11-24) | 1 |
 | `packages/ui/tests/tokens.test.ts` | `BR-DSC-03/06/14` | có |
+| `packages/db/tests/gates/d1-ddl-parity.test.ts` | `BR-DEP-18` | 3 |
 | `packages/game-engine/tests/gates/render.test.ts` | `BR-ERC-01..05` | có |
 | `packages/game-engine/tests/gates/render-viewport.test.ts` | `BR-ERC-04` | có |
 | `packages/game-engine/tests/gates/logic-space.test.ts` | `BR-ENG-14` | có |

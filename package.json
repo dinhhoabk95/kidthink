@@ -14,6 +14,8 @@
     "dev:local": "DB_CONNECTION=sqlite pnpm --filter @mindkid/web dev",
     "dev:admin": "pnpm --filter @mindkid/admin dev",
     "dev:worker": "pnpm --filter @mindkid/worker dev",
+    "d1:local": "wrangler d1 execute mindkid-core --local --config apps/web/wrangler.jsonc --file=.d1-ddl/core.sql && wrangler d1 execute mindkid-logs --local --config apps/web/wrangler.jsonc --file=.d1-ddl/logs.sql && wrangler d1 execute mindkid-blobs --local --config apps/web/wrangler.jsonc --file=.d1-ddl/blobs.sql",
+    "dev:cf": "pnpm d1:local && pnpm --filter @mindkid/web build && wrangler dev --config apps/web/wrangler.jsonc --config apps/worker/wrangler.jsonc",
     "dev:all": "pnpm --parallel --filter './apps/*' dev",
     "build": "pnpm --recursive --if-present run build",
     "lint": "biome check .",

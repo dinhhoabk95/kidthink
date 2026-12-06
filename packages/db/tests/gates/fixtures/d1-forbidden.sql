@@ -1,0 +1,4 @@
+BEGIN TRANSACTION;
+CREATE TABLE IF NOT EXISTS `x` (`id` integer PRIMARY KEY);
+PRAGMA foreign_keys = ON;
+COMMIT;
