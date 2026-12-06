@@ -1,7 +1,7 @@
 import {
   generateTotpCode,
-  InMemoryRedisClient,
-  setAuthRedisClient,
+  InMemoryAuthKeyspace,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import {
   getOwnerDb,
@@ -72,7 +72,7 @@ async function createLoggedInManager(tag: string) {
 
 describe("Manager MFA Enrollment Flow via Better Auth twoFactor Plugin (BR-MME-01..07)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

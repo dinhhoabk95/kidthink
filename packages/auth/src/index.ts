@@ -24,6 +24,26 @@ export {
   deriveInstanceSecret,
 } from "./hmac-secret.js";
 export {
+  type AuthCoordinatorRpcPort,
+  createDurableObjectKeyspaceClient,
+  getAuthKeyspaceClient,
+  registerAuthCoordinatorPort,
+  setAuthKeyspaceClient,
+} from "./keyspace-client.js";
+export {
+  type AuthKeyspaceClient,
+  buildAuthSentinelKey,
+  consumeSocialSignupConsentTicket,
+  createKeyspaceSecondaryStorage,
+  createSocialSignupConsentTicket,
+  generateTokenHex,
+  InMemoryAuthKeyspace,
+  SOCIAL_SIGNUP_CONSENT_COOKIE,
+  SOCIAL_SIGNUP_CONSENT_TTL_SECONDS,
+  type SocialSignupConsentPayload,
+  sha256Hex,
+} from "./keyspace-secondary-storage.js";
+export {
   type CreateMindKidManagerAuthDeps,
   createMindKidManagerAuth,
   type ManagerAuditAction,
@@ -58,26 +78,6 @@ export {
 } from "./password.js";
 export type { AuthMethod, ReauthMethod } from "./ports.js";
 export { REAUTH_MAX_AGE_SECONDS, verifyReauthWindow } from "./reauth.js";
-export {
-  type AuthCoordinatorRpcPort,
-  createDurableObjectRedisClient,
-  getAuthRedisClient,
-  registerAuthCoordinatorPort,
-  setAuthRedisClient,
-} from "./redis-client.js";
-export {
-  buildAuthSentinelKey,
-  consumeSocialSignupConsentTicket,
-  createRedisSecondaryStorage,
-  createSocialSignupConsentTicket,
-  generateTokenHex,
-  InMemoryRedisClient,
-  type MinimalRedisClient,
-  SOCIAL_SIGNUP_CONSENT_COOKIE,
-  SOCIAL_SIGNUP_CONSENT_TTL_SECONDS,
-  type SocialSignupConsentPayload,
-  sha256Hex,
-} from "./redis-secondary-storage.js";
 export { AppError, appError } from "./server.js";
 export { generateTotpCode, verifyBetterAuthTotp } from "./totp-verify.js";
 export type {

@@ -10,10 +10,17 @@ import {
   createMindKidManagerAuth,
   createMindKidUserAuth,
   generateTotpCode,
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   REAUTH_FRESH_AGE_SECONDS,
   verifyBetterAuthTotp,
 } from "#src/index";
+
+/** Mock DB: các test này chỉ khởi tạo auth, không bao giờ chạm truy vấn thật. */
+const noopExecutors = {
+  get: () => Promise.resolve([]),
+  all: () => Promise.resolve([]),
+  run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
+};
 
 const userSchema = {
   users: sqliteTable("users", {
@@ -236,13 +243,13 @@ const SIX_DIGIT_PATTERN = /^\d{6}$/;
 
 describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
   it("P0 #1: maps AppError (429 RATE_LIMITED, 409 CONSENT_REQUIREMENT_CHANGED, 503 SERVICE_UNAVAILABLE) to HTTP status + JSON instead of 500", async () => {
-    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
-    const redis = new InMemoryRedisClient();
+    const mockDb = drizzle(noopExecutors);
+    const keyspace = new InMemoryAuthKeyspace();
 
     const rateLimitedAuth = createMindKidUserAuth({
       db: mockDb,
       schema: userSchema,
-      redis,
+      keyspace,
       rootSecret: ROOT_SECRET,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],
@@ -270,7 +277,7 @@ describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
     const consentConflictAuth = createMindKidUserAuth({
       db: mockDb,
       schema: userSchema,
-      redis,
+      keyspace,
       rootSecret: ROOT_SECRET,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],
@@ -309,7 +316,7 @@ describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
     const outageAuth = createMindKidManagerAuth({
       db: mockDb,
       schema: managerSchema,
-      redis,
+      keyspace,
       rootSecret: ROOT_SECRET,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],
@@ -338,13 +345,13 @@ describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
   });
 
   it("P0 #2: blocks suspended/deleted user and inactive manager in session.create.before across all auth flows", async () => {
-    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
-    const redis = new InMemoryRedisClient();
+    const mockDb = drizzle(noopExecutors);
+    const keyspace = new InMemoryAuthKeyspace();
 
     const userAuth = createMindKidUserAuth({
       db: mockDb,
       schema: userSchema,
-      redis,
+      keyspace,
       rootSecret: ROOT_SECRET,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],
@@ -395,7 +402,7 @@ describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
     const managerAuth = createMindKidManagerAuth({
       db: mockDb,
       schema: managerSchema,
-      redis,
+      keyspace,
       rootSecret: ROOT_SECRET,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],
@@ -424,14 +431,14 @@ describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
   });
 
   it("P1 #3 & P2 #8: sets freshAge=0, disables Better Auth changeEmail, strips OAuth tokens to null, and round-trips generateTotpCode", async () => {
-    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
-    const redis = new InMemoryRedisClient();
+    const mockDb = drizzle(noopExecutors);
+    const keyspace = new InMemoryAuthKeyspace();
     let tokenAssertCalls = 0;
 
     const userAuth = createMindKidUserAuth({
       db: mockDb,
       schema: userSchema,
-      redis,
+      keyspace,
       rootSecret: ROOT_SECRET,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],

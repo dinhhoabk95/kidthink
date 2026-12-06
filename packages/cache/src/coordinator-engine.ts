@@ -27,7 +27,7 @@ export const PRUNE_MIN_INTERVAL_MS = 5 * 60 * 1000;
  * Lõi lưu trữ nhất quán mạnh cho `AuthCoordinatorDO` trên Cloudflare Workers Free, và cho
  * port dev/test chạy trong tiến trình trên SQLite (`@mindkid/local-runtime`, D15) — cùng một engine:
  * - Giữ toàn bộ khóa `ba:v1:user:*` và `ba:v1:manager:*` của Better Auth trong SQLite nội bộ của DO
- *   (thay thế Valkey `secondaryStorage` mà không đụng hạn mức 1.000 KV writes/ngày).
+ *   (thay thế kho `secondaryStorage` ngoài mà không đụng hạn mức 1.000 KV writes/ngày).
  * - Quản lý bộ đếm Token Bucket Rate Limit hai trục (IP + Account) trong RAM + SQLite.
  */
 export class AuthCoordinatorEngine implements RateLimitCoordinatorPort {

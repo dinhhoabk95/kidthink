@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import {
   AUTH_METHOD,
   getOwnerDb,
@@ -86,7 +86,7 @@ function postSignIn(
 
 describe("Task 3 — Better Auth Login & Session Management (BR-LGN-01..12)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

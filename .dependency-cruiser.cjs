@@ -95,11 +95,11 @@ module.exports = {
       name: "no-admin-server-auth",
       comment:
         "BR-ARB-04: apps/admin là static SPA, chỉ được import subpath browser-safe " +
-        "@mindkid/auth/client — cấm kéo server/Redis/Argon2 của packages/auth.",
+        "@mindkid/auth/client — cấm kéo server/keyspace/Argon2 của packages/auth.",
       severity: "error",
       from: { path: "^apps/admin/" },
       to: {
-        path: "^packages/auth/src/(index|server|user-better-auth|manager-better-auth|redis-|password|parent-gate)",
+        path: "^packages/auth/src/(index|server|user-better-auth|manager-better-auth|keyspace-|password|parent-gate)",
       },
     },
     {
@@ -197,7 +197,7 @@ module.exports = {
     {
       name: "no-db-package-forbidden-imports",
       comment:
-        "BR-MPA-05: packages/db chỉ là tầng kết nối PostgreSQL. Cấm nhập content, " +
+        "BR-MPA-05: packages/db chỉ là tầng kết nối SQLite/D1. Cấm nhập content, " +
         "content-build, audit, play, export.",
       severity: "error",
       from: { path: "^packages/db/" },

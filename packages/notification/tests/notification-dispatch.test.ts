@@ -141,7 +141,7 @@ describe("dispatchTransactionalEmail (BR-JOB-01, BR-JOB-02, BR-NOT-09, BR-NOT-12
     // Dựng thẳng hàng notification + delivery thay vì đi qua
     // `dispatchTransactionalEmail`: hàm đang đo là `isEmailAlreadyDispatched`,
     // và bản cũ của phép thử này đua với hàng đợi. `mindkid-jobs` dùng chung
-    // với mọi thứ đang nối cùng Valkey — kể cả một `pnpm dev` đang chạy — nên
+    // với mọi thứ đang nối cùng kho queue — kể cả một `pnpm dev` đang chạy — nên
     // một worker thật có thể gửi email và đánh `dispatched` trước khi dòng
     // dưới kịp đọc. Khi đó phép thử đỏ vì môi trường, không vì hành vi.
     const db = getOwnerDb();

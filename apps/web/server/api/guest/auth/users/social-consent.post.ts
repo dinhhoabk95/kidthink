@@ -1,6 +1,6 @@
 import {
   createSocialSignupConsentTicket,
-  getAuthRedisClient,
+  getAuthKeyspaceClient,
   SOCIAL_SIGNUP_CONSENT_COOKIE,
   SOCIAL_SIGNUP_CONSENT_TTL_SECONDS,
 } from "@mindkid/auth";
@@ -29,12 +29,15 @@ export default defineApiRoute({
       privacyRequirementAt: privacyReq,
     });
 
-    const token = await createSocialSignupConsentTicket(getAuthRedisClient(), {
-      termsRequirementAt: termsReq,
-      privacyRequirementAt: privacyReq,
-      ipAddress: getVerifiedRemoteIp(event),
-      userAgent: getHeader(event, "user-agent") ?? "MindKid Browser",
-    });
+    const token = await createSocialSignupConsentTicket(
+      getAuthKeyspaceClient(),
+      {
+        termsRequirementAt: termsReq,
+        privacyRequirementAt: privacyReq,
+        ipAddress: getVerifiedRemoteIp(event),
+        userAgent: getHeader(event, "user-agent") ?? "MindKid Browser",
+      }
+    );
 
     setCookie(event, SOCIAL_SIGNUP_CONSENT_COOKIE, token, {
       httpOnly: true,

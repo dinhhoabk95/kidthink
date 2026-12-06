@@ -1,7 +1,7 @@
 import {
   buildAuthSentinelKey,
   generateTokenHex,
-  getAuthRedisClient,
+  getAuthKeyspaceClient,
 } from "@mindkid/auth";
 import { getDbConnectionName } from "@mindkid/config";
 import { getOwnerDb } from "@mindkid/db";
@@ -38,17 +38,22 @@ function withTimeout<T>(
 }
 
 async function probeAuthKeyspace(): Promise<void> {
-  const redis = getAuthRedisClient();
+  const keyspace = getAuthKeyspaceClient();
   const sentinelValue = generateTokenHex(8);
   const sentinelKey = buildAuthSentinelKey("user", sentinelValue);
-  await redis.set(sentinelKey, sentinelValue, "EX", AUTH_SENTINEL_TTL_SECONDS);
+  await keyspace.set(
+    sentinelKey,
+    sentinelValue,
+    "EX",
+    AUTH_SENTINEL_TTL_SECONDS
+  );
   try {
-    const readBack = await redis.get(sentinelKey);
+    const readBack = await keyspace.get(sentinelKey);
     if (readBack !== sentinelValue) {
-      throw new Error("Auth Redis sentinel read-back mismatch (BR-HLT-02)");
+      throw new Error("Auth keyspace sentinel read-back mismatch (BR-HLT-02)");
     }
   } finally {
-    await redis.del(sentinelKey);
+    await keyspace.del(sentinelKey);
   }
 }
 

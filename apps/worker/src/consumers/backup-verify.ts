@@ -20,7 +20,7 @@ import type { Consumer } from "./types.js";
 const SQLITE_HEADER_MAGIC = "SQLite format 3\0";
 const ENCRYPTION_KEY_BYTES = 32;
 
-/** Same seam as runPostgresBackup: injected for tests, never configurable. */
+/** Same seam as runSqliteBackup: injected for tests, never configurable. */
 export interface VerifyOptions {
   directory?: string;
 }

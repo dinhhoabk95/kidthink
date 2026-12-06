@@ -7,7 +7,7 @@ import { enforceTwoAxisRateLimit } from "#src/rate-limit-middleware";
 
 describe("Two-Axis Rate Limiter Middleware (Task 8 / BR-RTL-01..07)", () => {
   beforeEach(async () => {
-    // Bộ đếm sống trong Valkey, không chỉ trong bộ nhớ tiến trình.
+    // Bộ đếm sống trong auth keyspace, không chỉ trong bộ nhớ tiến trình.
     await clearRateLimitBuckets();
   });
 

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BANNED_TERMS, TERM_REPLACEMENTS } from "#src/index";
@@ -183,11 +183,8 @@ describe("P0 foundation contracts", () => {
     expect(lefthook).not.toContain("pre-push:");
   });
 
-  it("BR-RBS-07: docker-compose.yml uses pgvector/pgvector:pg18 and no longer ships Valkey (D15)", () => {
-    const compose = readFileSync(resolve(ROOT, "docker-compose.yml"), "utf8");
-    expect(compose).toContain("pgvector/pgvector:pg18");
-    expect(compose).not.toContain("postgres:18-alpine");
-    expect(compose.toLowerCase()).not.toContain("valkey/valkey");
+  it("BR-RBS-07: repo không còn docker-compose.yml (dev/test chạy SQLite và engine DO trong tiến trình, D15)", () => {
+    expect(existsSync(resolve(ROOT, "docker-compose.yml"))).toBe(false);
   });
 
   it("BR-RBS-10: apps/web runs on port 3000 and apps/admin runs on port 3001 in dev", () => {

@@ -4,9 +4,9 @@ import { createEvent, type H3Event } from "h3";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@mindkid/queue", () => ({ getWaitingCount: vi.fn(), alert: vi.fn() }));
-vi.mock("@mindkid/auth", () => ({ getAuthRedisClient: vi.fn() }));
+vi.mock("@mindkid/auth", () => ({ getAuthKeyspaceClient: vi.fn() }));
 
-import { getAuthRedisClient } from "@mindkid/auth";
+import { getAuthKeyspaceClient } from "@mindkid/auth";
 import { getWaitingCount } from "@mindkid/queue";
 import getHandler from "#server/api/guest/health.get";
 import headHandler from "#server/api/guest/health.head";
@@ -48,7 +48,7 @@ describe("BR-HLT-07 — health công khai chỉ là liveness nông", () => {
     const body = await getHandler(makeEvent("GET"));
     expect(body).toEqual({ status: "ok" });
     expectNoDbImport();
-    expect(getAuthRedisClient).not.toHaveBeenCalled();
+    expect(getAuthKeyspaceClient).not.toHaveBeenCalled();
     expect(getWaitingCount).not.toHaveBeenCalled();
   });
 
@@ -56,6 +56,6 @@ describe("BR-HLT-07 — health công khai chỉ là liveness nông", () => {
     const result = await headHandler(makeEvent("HEAD"));
     expect(result).toBe("");
     expectNoDbImport();
-    expect(getAuthRedisClient).not.toHaveBeenCalled();
+    expect(getAuthKeyspaceClient).not.toHaveBeenCalled();
   });
 });

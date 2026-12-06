@@ -60,7 +60,9 @@ export function isServiceUnavailableErrorLike(
   return false;
 }
 
-export async function withFailClosedRedis<T>(fn: () => Promise<T>): Promise<T> {
+export async function withFailClosedKeyspace<T>(
+  fn: () => Promise<T>
+): Promise<T> {
   try {
     return await fn();
   } catch (err) {

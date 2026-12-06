@@ -120,7 +120,7 @@ export const MANAGER_NAV_ITEMS: readonly ManagerNavItem[] = [
     roles: ["super_admin"],
     badge: "P2.10",
     shortcut: "G S",
-    description: "Sức khỏe DB, Redis, Worker, Backups",
+    description: "Sức khỏe DB, keyspace, Worker, Backups",
   },
   {
     id: "errors",

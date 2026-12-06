@@ -1,6 +1,6 @@
 import {
   generateSecureToken,
-  getAuthRedisClient,
+  getAuthKeyspaceClient,
   hashPassword,
   hashSecureToken,
   MfaAttemptGuard,
@@ -543,7 +543,7 @@ async function verifyUserTotpReauth(
   userId: number,
   totpCode: string
 ): Promise<void> {
-  const attemptGuard = new MfaAttemptGuard(getAuthRedisClient());
+  const attemptGuard = new MfaAttemptGuard(getAuthKeyspaceClient());
   await attemptGuard.assertNotLocked("user", userId);
 
   const repos = useOwnerRepositories();

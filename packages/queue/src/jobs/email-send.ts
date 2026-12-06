@@ -5,7 +5,7 @@ import { defineJob } from "./define.js";
  * Khoá idempotency là `notificationId`, không phải địa chỉ nhận. Trước Task này
  * bốn producer gửi `{to, template, data}` — không khớp trường nào consumer đọc,
  * và không chứa khoá nào nên cả bốn rơi về jobId `email:send:default`, khiến
- * BullMQ khử trùng tất cả trừ cái đầu tiên.
+ * hàng đợi khử trùng tất cả trừ cái đầu tiên.
  */
 export const emailSend = defineJob({
   name: "email:send",

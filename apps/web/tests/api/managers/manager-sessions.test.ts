@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import { getOwnerDb, MANAGER_ROLE, managers } from "@mindkid/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -75,7 +75,7 @@ async function createAndSignInManager(tag: string) {
 
 describe("Manager Better Auth Multi-Session Isolation (BR-AUT-01..10, BR-AUT-39..45)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

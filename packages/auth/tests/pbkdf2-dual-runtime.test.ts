@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import {
-  createDurableObjectRedisClient,
-  createRedisSecondaryStorage,
+  createDurableObjectKeyspaceClient,
+  createKeyspaceSecondaryStorage,
   hashPassword,
   verifyPassword,
 } from "#src/index";
@@ -34,7 +34,7 @@ describe("Dual-Runtime Password Crypto & Durable Object Auth Store", () => {
       "CREATE TABLE kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, exp INTEGER);"
     );
 
-    const doClient = createDurableObjectRedisClient({
+    const doClient = createDurableObjectKeyspaceClient({
       kvGet(key) {
         const row = sqlite
           .prepare("SELECT v, exp FROM kv WHERE k = ?")
@@ -92,8 +92,11 @@ describe("Dual-Runtime Password Crypto & Durable Object Auth Store", () => {
       },
     });
 
-    const userSecondary = createRedisSecondaryStorage(doClient, "user");
-    const managerSecondary = createRedisSecondaryStorage(doClient, "manager");
+    const userSecondary = createKeyspaceSecondaryStorage(doClient, "user");
+    const managerSecondary = createKeyspaceSecondaryStorage(
+      doClient,
+      "manager"
+    );
 
     await userSecondary.set("sess-1", JSON.stringify({ uid: 42 }), 3600);
     expect(await userSecondary.get("sess-1")).toBe('{"uid":42}');

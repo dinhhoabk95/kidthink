@@ -1,6 +1,6 @@
 import { writeAudit } from "@mindkid/audit";
 import {
-  getAuthRedisClient,
+  getAuthKeyspaceClient,
   MfaAttemptGuard,
   verifyBetterAuthTotp,
   verifyPassword,
@@ -100,7 +100,7 @@ async function verifyManagerTotpReauth(
   managerId: number,
   totpCode: string
 ): Promise<void> {
-  const attemptGuard = new MfaAttemptGuard(getAuthRedisClient());
+  const attemptGuard = new MfaAttemptGuard(getAuthKeyspaceClient());
   await attemptGuard.assertNotLocked("manager", managerId);
 
   const repos = useOwnerRepositories();

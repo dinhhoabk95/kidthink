@@ -31,7 +31,8 @@ SQLite (dev/test). Keyspace auth (`ba:v1:user:*`, `ba:v1:manager:*`) trên Cloud
 (`packages/cache/src/coordinator-engine.ts`), mỗi lời gọi là nguyên tử nên đóng vai trò "transaction" ở các mục bên dưới.
 Ở dev/test cùng engine đó chạy trong tiến trình trên SQLite (`packages/local-runtime`, `D15`), nối vào
 `registerAuthCoordinatorPort`; Valkey/ioredis đã gỡ. Mọi chữ "Redis" trong file này nghĩa là **auth keyspace
-fail-closed** do engine giữ; các chi tiết AOF, `noeviction`, Lua là lịch sử, không còn áp dụng.
+fail-closed** do engine giữ (trong code là `AuthKeyspaceClient`, `getAuthKeyspaceClient`, `InMemoryAuthKeyspace`,
+`createKeyspaceSecondaryStorage`; đổi tên từ `*RedisClient` ngày 2026-12-06); các chi tiết AOF, `noeviction`, Lua là lịch sử, không còn áp dụng.
 
 **Cập nhật 2026-11-21 (Task #319 — Tích hợp Better Auth 2-instance):** xác thực trình duyệt của cả
 User và Manager chuẩn hoá trên **Better Auth** (`better-auth`, `@better-auth/drizzle-adapter`,

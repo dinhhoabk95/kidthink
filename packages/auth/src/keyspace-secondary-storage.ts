@@ -4,7 +4,7 @@ import { ServiceUnavailableError } from "@mindkid/errors/common";
 import type { SecondaryStorage } from "better-auth";
 import type { AuthInstanceNamespace } from "./hmac-secret.js";
 
-export interface MinimalRedisClient {
+export interface AuthKeyspaceClient {
   get(key: string): Promise<string | null>;
   getdel?(key: string): Promise<string | null>;
   set(
@@ -24,7 +24,7 @@ interface StoredEntry {
   expiresAtMs: number | null;
 }
 
-export class InMemoryRedisClient implements MinimalRedisClient {
+export class InMemoryAuthKeyspace implements AuthKeyspaceClient {
   private readonly store = new Map<string, StoredEntry>();
   private shouldFail = false;
 
@@ -34,7 +34,7 @@ export class InMemoryRedisClient implements MinimalRedisClient {
 
   private assertHealthy(): void {
     if (this.shouldFail) {
-      throw new Error("Simulated Redis connection outage");
+      throw new Error("Simulated keyspace connection outage");
     }
   }
 
@@ -151,8 +151,8 @@ function rethrowFailClosed(err: Error | object | string | null): never {
   throw new ServiceUnavailableError();
 }
 
-export function createRedisSecondaryStorage(
-  redis: MinimalRedisClient,
+export function createKeyspaceSecondaryStorage(
+  keyspace: AuthKeyspaceClient,
   namespace: AuthInstanceNamespace
 ): SecondaryStorage {
   const prefix = `ba:v1:${namespace}:`;
@@ -160,7 +160,7 @@ export function createRedisSecondaryStorage(
   return {
     async get(key: string): Promise<string | null> {
       try {
-        return await redis.get(`${prefix}${key}`);
+        return await keyspace.get(`${prefix}${key}`);
       } catch (err) {
         rethrowFailClosed(err as Error);
       }
@@ -169,10 +169,10 @@ export function createRedisSecondaryStorage(
     async set(key: string, value: string, ttl?: number): Promise<void> {
       try {
         if (typeof ttl === "number" && ttl > 0) {
-          await redis.set(`${prefix}${key}`, value, "EX", Math.ceil(ttl));
+          await keyspace.set(`${prefix}${key}`, value, "EX", Math.ceil(ttl));
           return;
         }
-        await redis.set(`${prefix}${key}`, value);
+        await keyspace.set(`${prefix}${key}`, value);
       } catch (err) {
         rethrowFailClosed(err as Error);
       }
@@ -180,7 +180,7 @@ export function createRedisSecondaryStorage(
 
     async delete(key: string): Promise<void> {
       try {
-        await redis.del(`${prefix}${key}`);
+        await keyspace.del(`${prefix}${key}`);
       } catch (err) {
         rethrowFailClosed(err as Error);
       }
@@ -189,14 +189,14 @@ export function createRedisSecondaryStorage(
     async getAndDelete(key: string): Promise<string | null> {
       const fullKey = `${prefix}${key}`;
       try {
-        if (typeof redis.getdel === "function") {
-          return await redis.getdel(fullKey);
+        if (typeof keyspace.getdel === "function") {
+          return await keyspace.getdel(fullKey);
         }
-        const current = await redis.get(fullKey);
+        const current = await keyspace.get(fullKey);
         if (current === null) {
           return null;
         }
-        const removed = await redis.del(fullKey);
+        const removed = await keyspace.del(fullKey);
         return removed > 0 ? current : null;
       } catch (err) {
         return rethrowFailClosed(err as Error);
@@ -206,13 +206,13 @@ export function createRedisSecondaryStorage(
     async increment(key: string, ttl: number): Promise<number> {
       const fullKey = `${prefix}${key}`;
       try {
-        const nextCount = await redis.incr(fullKey);
+        const nextCount = await keyspace.incr(fullKey);
         if (nextCount === 1 && ttl > 0) {
           const seconds = Math.ceil(ttl);
-          if (typeof redis.expire === "function") {
-            await redis.expire(fullKey, seconds);
+          if (typeof keyspace.expire === "function") {
+            await keyspace.expire(fullKey, seconds);
           } else {
-            await redis.set(fullKey, String(nextCount), "EX", seconds);
+            await keyspace.set(fullKey, String(nextCount), "EX", seconds);
           }
         }
         return nextCount;
@@ -242,7 +242,7 @@ function consentTicketKey(rawToken: string): string {
 }
 
 export async function createSocialSignupConsentTicket(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   payload: SocialSignupConsentPayload
 ): Promise<string> {
   const token = randomBytes(32).toString("base64url");
@@ -251,7 +251,7 @@ export async function createSocialSignupConsentTicket(
     createdAt: new Date().toISOString(),
   };
   try {
-    await redis.set(
+    await keyspace.set(
       consentTicketKey(token),
       JSON.stringify(record),
       "EX",
@@ -264,7 +264,7 @@ export async function createSocialSignupConsentTicket(
 }
 
 export async function consumeSocialSignupConsentTicket(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   token: string | null | undefined
 ): Promise<SocialSignupConsentPayload | null> {
   if (!token || typeof token !== "string") {
@@ -272,11 +272,11 @@ export async function consumeSocialSignupConsentTicket(
   }
   const key = consentTicketKey(token);
   try {
-    const raw = await redis.get(key);
+    const raw = await keyspace.get(key);
     if (!raw) {
       return null;
     }
-    await redis.del(key);
+    await keyspace.del(key);
     const parsed = JSON.parse(raw) as StoredSocialSignupConsentRecord;
     return {
       termsRequirementAt: parsed.termsRequirementAt,

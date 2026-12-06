@@ -3,9 +3,9 @@ import {
   getManagerSystemStatus,
   type QueueProbeResult,
   type ServiceProbeResult,
-  probePostgres as serviceProbePostgres,
+  probeDatabase as serviceProbeDatabase,
+  probeKeyspace as serviceProbeKeyspace,
   probeQueue as serviceProbeQueue,
-  probeValkey as serviceProbeValkey,
 } from "#server/services/system-status-service";
 import { requireSuperAdminSession } from "#server/utils/admin-auth-runtime";
 
@@ -18,18 +18,18 @@ export type {
   SystemStatusResponse,
 } from "#server/services/system-status-service";
 
-export function probePostgres(
+export function probeDatabase(
   executeQuery?: () => Promise<void>,
   degradedLatencyMs?: number
 ): Promise<ServiceProbeResult> {
-  return serviceProbePostgres(executeQuery, degradedLatencyMs);
+  return serviceProbeDatabase(executeQuery, degradedLatencyMs);
 }
 
-export function probeValkey(
+export function probeKeyspace(
   pingFn?: () => Promise<boolean>,
   degradedLatencyMs?: number
 ): Promise<ServiceProbeResult> {
-  return serviceProbeValkey(pingFn, degradedLatencyMs);
+  return serviceProbeKeyspace(pingFn, degradedLatencyMs);
 }
 
 export function probeQueue(

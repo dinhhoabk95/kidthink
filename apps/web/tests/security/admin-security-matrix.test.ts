@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import { getOwnerDb, MANAGER_ROLE, managers } from "@mindkid/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -17,7 +17,7 @@ function collectCookie(res: Response): string {
 
 describe("Admin Security Matrix & Surface Isolation (BR-ADA-02..06, D-EY, D-EZ)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

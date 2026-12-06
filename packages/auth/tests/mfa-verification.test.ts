@@ -1,15 +1,15 @@
 import { MfaLockedError } from "@mindkid/errors/auth";
 import { describe, expect, it } from "vitest";
 import {
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   MFA_MAX_FAILURES,
   MfaAttemptGuard,
 } from "#src/index";
 
 describe("MFA Brute-Force Lockout Guard (UC-052, BR-ADA-05)", () => {
   it("locks account for 15 minutes after 5 consecutive failures and resets on success", async () => {
-    const redis = new InMemoryRedisClient();
-    const guard = new MfaAttemptGuard(redis);
+    const keyspace = new InMemoryAuthKeyspace();
+    const guard = new MfaAttemptGuard(keyspace);
     const t0 = new Date("2026-11-21T10:00:00Z");
 
     for (let i = 1; i < MFA_MAX_FAILURES; i++) {
@@ -31,8 +31,8 @@ describe("MFA Brute-Force Lockout Guard (UC-052, BR-ADA-05)", () => {
   });
 
   it("reset clears failure counter before lockout threshold", async () => {
-    const redis = new InMemoryRedisClient();
-    const guard = new MfaAttemptGuard(redis);
+    const keyspace = new InMemoryAuthKeyspace();
+    const guard = new MfaAttemptGuard(keyspace);
 
     await guard.recordFailure("user", 9);
     await guard.recordFailure("user", 9);

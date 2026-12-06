@@ -93,7 +93,7 @@ describe("Task 1 — Alert Adapters & Reliability (BR-MON-01, BR-MON-03, BR-MON-
     const payload: AlertPayload = {
       timestamp: "2026-08-14T10:00:00.000Z",
       severity: "error",
-      message: "Redis memory pressure high",
+      message: "Keyspace memory pressure high",
       context: { used_memory_mb: 950 },
     };
 
@@ -101,7 +101,7 @@ describe("Task 1 — Alert Adapters & Reliability (BR-MON-01, BR-MON-03, BR-MON-
 
     expect(fallbackReceived).not.toBeNull();
     const fallback = fallbackReceived as AlertPayload | null;
-    expect(fallback?.message).toBe("Redis memory pressure high");
+    expect(fallback?.message).toBe("Keyspace memory pressure high");
     expect(fallback?.context?._fallback_from).toBe("telegram");
     expect(String(fallback?.context?._fallback_reason)).toContain("HTTP 502");
   });
@@ -154,7 +154,7 @@ describe("Task 1 — Alert Adapters & Reliability (BR-MON-01, BR-MON-03, BR-MON-
     const basePayload: AlertPayload = {
       timestamp: "2026-08-14T10:00:00.000Z",
       severity: "critical",
-      message: "Valkey cluster unavailable",
+      message: "Keyspace cluster unavailable",
       context: { port: 6379 },
     };
 

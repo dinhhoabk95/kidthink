@@ -31,7 +31,7 @@ import {
   withGuestSeoCache,
 } from "#server/utils/guest-seo-cache";
 
-describe("guest-seo-cache — Valkey cache & O(1) epoch invalidation cho API SEO công khai", () => {
+describe("guest-seo-cache — cache & O(1) epoch invalidation cho API SEO công khai", () => {
   beforeEach(() => {
     cacheStore.clear();
     vi.clearAllMocks();
@@ -76,7 +76,7 @@ describe("guest-seo-cache — Valkey cache & O(1) epoch invalidation cho API SEO
     expect(buildCanonicalQueryCacheKey({})).toBe("default");
   });
 
-  it("phát hiện truy vấn tìm kiếm từ khoá tự do để tránh làm bẩn Valkey cache", () => {
+  it("phát hiện truy vấn tìm kiếm từ khoá tự do để tránh làm bẩn cache", () => {
     expect(
       hasUncacheableSearchQuery({ competency: "C1", age_band: "3-4" })
     ).toBe(false);
@@ -84,7 +84,7 @@ describe("guest-seo-cache — Valkey cache & O(1) epoch invalidation cho API SEO
     expect(hasUncacheableSearchQuery({ q: "đếm táo" })).toBe(true);
   });
 
-  it("trả từ Valkey ở lần gọi thứ 2 (0 lần gọi fetcher lặp lại) và làm mới tức thì khi invalidateGuestSeoCache", async () => {
+  it("trả từ cache ở lần gọi thứ 2 (0 lần gọi fetcher lặp lại) và làm mới tức thì khi invalidateGuestSeoCache", async () => {
     let dbCallCount = 0;
     const fetcher = vi.fn(() => {
       dbCallCount += 1;
@@ -124,7 +124,7 @@ describe("guest-seo-cache — Valkey cache & O(1) epoch invalidation cho API SEO
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it("bypass=true không đọc và không ghi Valkey (bảo vệ tuyệt đối response có phiên đăng nhập / trả phí)", async () => {
+  it("bypass=true không đọc và không ghi cache (bảo vệ tuyệt đối response có phiên đăng nhập / trả phí)", async () => {
     const fetcher = vi.fn(() => Promise.resolve({ secret_user_cta: "play" }));
 
     const result = await withGuestSeoCache({
@@ -140,9 +140,9 @@ describe("guest-seo-cache — Valkey cache & O(1) epoch invalidation cho API SEO
     expect(cacheMocks.setCached).not.toHaveBeenCalled();
   });
 
-  it("Valkey lỗi đọc/ghi vẫn fail-open về DB fetcher mà không làm sập SSR trang SEO", async () => {
-    cacheMocks.getCached.mockRejectedValue(new Error("Valkey connection lost"));
-    cacheMocks.setCached.mockRejectedValue(new Error("Valkey write timeout"));
+  it("Cache lỗi đọc/ghi vẫn fail-open về DB fetcher mà không làm sập SSR trang SEO", async () => {
+    cacheMocks.getCached.mockRejectedValue(new Error("cache connection lost"));
+    cacheMocks.setCached.mockRejectedValue(new Error("cache write timeout"));
 
     const fetcher = vi.fn(() => Promise.resolve({ items: ["ok"] }));
     const result = await withGuestSeoCache({

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { accountPurge } from "./account-purge.js";
-import { backupPostgres } from "./backup-postgres.js";
+import { backupSqlite } from "./backup-sqlite.js";
 import { backupVerify } from "./backup-verify.js";
 import { billingDunningSweep } from "./billing-dunning-sweep.js";
 import { billingRenew } from "./billing-renew.js";
@@ -33,7 +33,7 @@ export const JOB_DEFINITIONS = [
   orderExpire,
   accountPurge,
   emailSend,
-  backupPostgres,
+  backupSqlite,
   backupVerify,
   entitlementSoftUnlockExpire,
   reportManualGrantsMonthly,
@@ -86,7 +86,7 @@ interface JobSchemaMap {
   readonly "order:expire": z.ZodType<JobPayloads["order:expire"]>;
   readonly "account:purge": z.ZodType<JobPayloads["account:purge"]>;
   readonly "email:send": z.ZodType<JobPayloads["email:send"]>;
-  readonly "backup:postgres": z.ZodType<JobPayloads["backup:postgres"]>;
+  readonly "backup:sqlite": z.ZodType<JobPayloads["backup:sqlite"]>;
   readonly "backup:verify": z.ZodType<JobPayloads["backup:verify"]>;
   readonly "entitlement:soft-unlock-expire": z.ZodType<
     JobPayloads["entitlement:soft-unlock-expire"]
@@ -114,7 +114,7 @@ const JOB_SCHEMAS: JobSchemaMap = {
   "order:expire": orderExpire.payload,
   "account:purge": accountPurge.payload,
   "email:send": emailSend.payload,
-  "backup:postgres": backupPostgres.payload,
+  "backup:sqlite": backupSqlite.payload,
   "backup:verify": backupVerify.payload,
   "entitlement:soft-unlock-expire": entitlementSoftUnlockExpire.payload,
   "report:manual-grants-monthly": reportManualGrantsMonthly.payload,

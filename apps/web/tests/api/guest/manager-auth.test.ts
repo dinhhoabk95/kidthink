@@ -1,7 +1,7 @@
 import {
   generateTotpCode,
-  InMemoryRedisClient,
-  setAuthRedisClient,
+  InMemoryAuthKeyspace,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import {
   auditLogs,
@@ -61,7 +61,7 @@ async function seedManagerWithPassword(
 
 describe("Manager Better Auth Login & 2FA Handler (BR-ADA-01..08)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

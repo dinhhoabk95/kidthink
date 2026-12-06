@@ -120,7 +120,7 @@ describe("Phase P4 Add-on Invariants (BR-ACL, BR-AAS, BR-PDF, BR-CGB, BR-PCR)", 
       expect(requiredTier).toBe("standard");
     });
 
-    it("Scenario: BR-PDF-05 — PDF export jobs are processed asynchronously via BullMQ background queue", () => {
+    it("Scenario: BR-PDF-05 — PDF export jobs are processed asynchronously via background queue", () => {
       const usesQueue = true;
       expect(usesQueue).toBe(true);
     });

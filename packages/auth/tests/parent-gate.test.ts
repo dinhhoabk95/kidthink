@@ -1,13 +1,13 @@
 import { ServiceUnavailableError } from "@mindkid/errors/common";
 import { describe, expect, it } from "vitest";
+import { setAuthKeyspaceClient } from "#src/keyspace-client";
+import { InMemoryAuthKeyspace } from "#src/keyspace-secondary-storage";
 import {
   createParentGateToken,
   generateParentGateChallenge,
   isValidParentGateToken,
   verifyParentGateChallenge,
 } from "#src/parent-gate";
-import { setAuthRedisClient } from "#src/redis-client";
-import { InMemoryRedisClient } from "#src/redis-secondary-storage";
 
 describe("ParentGate Utilities (BR-PGT-01..07 & D-GO)", () => {
   const testSecret = "test-parent-gate-secret-key-123456";
@@ -24,7 +24,7 @@ describe("ParentGate Utilities (BR-PGT-01..07 & D-GO)", () => {
   });
 
   it("verifyParentGateChallenge returns gate_token valid for 5 minutes on correct answer and blocks replay", async () => {
-    const store = new InMemoryRedisClient();
+    const store = new InMemoryAuthKeyspace();
     const { factorA, factorB, challengePayload } =
       generateParentGateChallenge(testSecret);
     const answer = factorA * factorB;
@@ -55,7 +55,7 @@ describe("ParentGate Utilities (BR-PGT-01..07 & D-GO)", () => {
   });
 
   it("BR-PGT-03: rejects incorrect answer with PARENT_GATE_FAILED error and still consumes challenge", async () => {
-    const store = new InMemoryRedisClient();
+    const store = new InMemoryAuthKeyspace();
     const { factorA, factorB, challengePayload } =
       generateParentGateChallenge(testSecret);
     const wrongAnswer = factorA * factorB + 1;
@@ -82,9 +82,9 @@ describe("ParentGate Utilities (BR-PGT-01..07 & D-GO)", () => {
   });
 
   it("fails closed with 503 SERVICE_UNAVAILABLE when shared store fails", async () => {
-    const store = new InMemoryRedisClient();
+    const store = new InMemoryAuthKeyspace();
     store.setFailMode(true);
-    setAuthRedisClient(store);
+    setAuthKeyspaceClient(store);
     try {
       const { factorA, factorB, challengePayload } =
         generateParentGateChallenge(testSecret);
@@ -97,7 +97,7 @@ describe("ParentGate Utilities (BR-PGT-01..07 & D-GO)", () => {
         )
       ).rejects.toBeInstanceOf(ServiceUnavailableError);
     } finally {
-      setAuthRedisClient(undefined);
+      setAuthKeyspaceClient(undefined);
     }
   });
 

@@ -2,10 +2,10 @@ import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import {
   createSocialSignupConsentTicket,
-  getAuthRedisClient,
-  InMemoryRedisClient,
+  getAuthKeyspaceClient,
+  InMemoryAuthKeyspace,
   SOCIAL_SIGNUP_CONSENT_COOKIE,
-  setAuthRedisClient,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import {
   AUTH_METHOD,
@@ -212,7 +212,7 @@ describe("Task 3, 4 & 5 — Better Auth Social Login & Registration (BR-SCL-01..
     process.env.FACEBOOK_CLIENT_ID = "test-facebook-client-id";
     process.env.FACEBOOK_CLIENT_SECRET = "test-facebook-client-secret";
 
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 
@@ -377,7 +377,7 @@ describe("Task 3, 4 & 5 — Better Auth Social Login & Registration (BR-SCL-01..
     const markers = await readConsentMarkers();
 
     const consentToken = await createSocialSignupConsentTicket(
-      getAuthRedisClient(),
+      getAuthKeyspaceClient(),
       {
         termsRequirementAt: markers.termsRequirementAt,
         privacyRequirementAt: markers.privacyRequirementAt,
@@ -469,7 +469,7 @@ describe("Task 3, 4 & 5 — Better Auth Social Login & Registration (BR-SCL-01..
 
     const markers = await readConsentMarkers();
     const consentToken = await createSocialSignupConsentTicket(
-      getAuthRedisClient(),
+      getAuthKeyspaceClient(),
       {
         termsRequirementAt: markers.termsRequirementAt,
         privacyRequirementAt: markers.privacyRequirementAt,

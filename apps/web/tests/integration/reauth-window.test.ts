@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import { getOwnerDb, userSessions, users } from "@mindkid/db";
 import { ReauthRequiredError } from "@mindkid/errors/auth";
 import { eq } from "drizzle-orm";
@@ -65,7 +65,7 @@ async function signUp(email: string): Promise<string> {
 
 describe("BR-AUT-13/34 — cửa sổ reauth không được suy ra từ createdAt", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 
@@ -85,7 +85,7 @@ describe("BR-AUT-13/34 — cửa sổ reauth không được suy ra từ created
       .set({ reauthAt: null })
       .where(eq(userSessions.userId, owner?.id ?? -1));
     // Xoá cache session ở secondary storage để buộc đọc lại từ DB.
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
 
     const event = eventWithCookie(cookie);

@@ -14,7 +14,7 @@ const MVP_JOB_NAMES = [
   "order:expire",
   "account:purge",
   "email:send",
-  "backup:postgres",
+  "backup:sqlite",
   "backup:verify",
 ];
 

@@ -17,7 +17,7 @@ import { logJobDone } from "#src/log";
 import type { Consumer } from "./types.js";
 
 /** BR-BAK-05 keeps 30 daily; the weekly and monthly tiers live in retention.ts. */
-export const RETENTION_DAYS_POSTGRES = 30;
+export const RETENTION_DAYS_DATABASE = 30;
 
 const ENCRYPTION_KEY_BYTES = 32;
 
@@ -97,7 +97,7 @@ export interface BackupOptions {
   createSnapshot?: SqliteSnapshotCreator;
 }
 
-export async function runPostgresBackup(
+export async function runSqliteBackup(
   _jobId: string,
   options: BackupOptions = {}
 ) {
@@ -177,10 +177,10 @@ export async function runPostgresBackup(
   }
 }
 
-export const backupPostgres: Consumer<"backup:postgres"> = async (
+export const backupSqlite: Consumer<"backup:sqlite"> = async (
   _payload,
   ctx
 ) => {
-  await runPostgresBackup(ctx.jobId);
-  logJobDone("backup:postgres", ctx);
+  await runSqliteBackup(ctx.jobId);
+  logJobDone("backup:sqlite", ctx);
 };

@@ -1,31 +1,31 @@
 import {
   consumeSocialSignupConsentTicket,
   createSocialSignupConsentTicket,
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   SOCIAL_SIGNUP_CONSENT_COOKIE,
-  setAuthRedisClient,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import { createEvent, getResponseHeader } from "h3";
 import { beforeEach, describe, expect, it } from "vitest";
 import socialConsentHandler from "#server/api/guest/auth/users/social-consent.post";
 
 describe("UC-028 vé đồng ý đăng ký MXH qua Better Auth (BR-SCL-01, BR-SCL-12)", () => {
-  let redis: InMemoryRedisClient;
+  let keyspace: InMemoryAuthKeyspace;
 
   beforeEach(() => {
-    redis = new InMemoryRedisClient();
-    setAuthRedisClient(redis);
+    keyspace = new InMemoryAuthKeyspace();
+    setAuthKeyspaceClient(keyspace);
   });
 
   it("chấp nhận vé hợp lệ đúng một lần duy nhất (one-time consume)", async () => {
-    const token = await createSocialSignupConsentTicket(redis, {
+    const token = await createSocialSignupConsentTicket(keyspace, {
       termsRequirementAt: null,
       privacyRequirementAt: null,
       ipAddress: "127.0.0.1",
       userAgent: "VitestBrowser/1.0",
     });
 
-    const first = await consumeSocialSignupConsentTicket(redis, token);
+    const first = await consumeSocialSignupConsentTicket(keyspace, token);
     expect(first).toEqual({
       termsRequirementAt: null,
       privacyRequirementAt: null,
@@ -33,14 +33,14 @@ describe("UC-028 vé đồng ý đăng ký MXH qua Better Auth (BR-SCL-01, BR-SC
       userAgent: "VitestBrowser/1.0",
     });
 
-    const second = await consumeSocialSignupConsentTicket(redis, token);
+    const second = await consumeSocialSignupConsentTicket(keyspace, token);
     expect(second).toBeNull();
   });
 
   it("từ chối vé giả mạo hoặc rỗng", async () => {
-    expect(await consumeSocialSignupConsentTicket(redis, null)).toBeNull();
+    expect(await consumeSocialSignupConsentTicket(keyspace, null)).toBeNull();
     expect(
-      await consumeSocialSignupConsentTicket(redis, "forged-token-value")
+      await consumeSocialSignupConsentTicket(keyspace, "forged-token-value")
     ).toBeNull();
   });
 

@@ -2,7 +2,7 @@ import { MfaLockedError } from "@mindkid/errors/auth";
 import { ServiceUnavailableError } from "@mindkid/errors/common";
 import { describe, expect, it } from "vitest";
 import {
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   MFA_LOCK_SECONDS,
   MFA_MAX_FAILURES,
   MfaAttemptGuard,
@@ -15,7 +15,7 @@ describe("UC-052 BR-013 khoá 5 lần sai / 15 phút", () => {
   });
 
   it("4 lần sai chưa khoá, lần thứ 5 khoá và assertNotLocked ném MfaLockedError", async () => {
-    const guard = new MfaAttemptGuard(new InMemoryRedisClient());
+    const guard = new MfaAttemptGuard(new InMemoryAuthKeyspace());
     for (let i = 1; i <= 4; i++) {
       expect(await guard.recordFailure("user", 7)).toEqual({ locked: false });
       await guard.assertNotLocked("user", 7);
@@ -27,7 +27,7 @@ describe("UC-052 BR-013 khoá 5 lần sai / 15 phút", () => {
   });
 
   it("khoá tính theo tài khoản và namespace", async () => {
-    const guard = new MfaAttemptGuard(new InMemoryRedisClient());
+    const guard = new MfaAttemptGuard(new InMemoryAuthKeyspace());
     for (let i = 0; i < 5; i++) {
       await guard.recordFailure("user", 1);
     }
@@ -36,7 +36,7 @@ describe("UC-052 BR-013 khoá 5 lần sai / 15 phút", () => {
   });
 
   it("thành công xoá bộ đếm: 4 sai + reset + 4 sai vẫn chưa khoá", async () => {
-    const guard = new MfaAttemptGuard(new InMemoryRedisClient());
+    const guard = new MfaAttemptGuard(new InMemoryAuthKeyspace());
     for (let i = 0; i < 4; i++) {
       await guard.recordFailure("user", 1);
     }
@@ -47,7 +47,7 @@ describe("UC-052 BR-013 khoá 5 lần sai / 15 phút", () => {
   });
 
   it("khoá hết sau 15 phút", async () => {
-    const guard = new MfaAttemptGuard(new InMemoryRedisClient());
+    const guard = new MfaAttemptGuard(new InMemoryAuthKeyspace());
     const t0 = new Date("2026-10-14T08:00:00Z");
     for (let i = 0; i < 5; i++) {
       await guard.recordFailure("user", 1, t0);
@@ -60,10 +60,10 @@ describe("UC-052 BR-013 khoá 5 lần sai / 15 phút", () => {
     ).resolves.toBeUndefined();
   });
 
-  it("BR-AUT-31: Redis outage ném ServiceUnavailableError (fail-closed)", async () => {
-    const redis = new InMemoryRedisClient();
-    redis.setFailMode(true);
-    const guard = new MfaAttemptGuard(redis);
+  it("BR-AUT-31: keyspace outage ném ServiceUnavailableError (fail-closed)", async () => {
+    const keyspace = new InMemoryAuthKeyspace();
+    keyspace.setFailMode(true);
+    const guard = new MfaAttemptGuard(keyspace);
     await expect(guard.assertNotLocked("user", 1)).rejects.toBeInstanceOf(
       ServiceUnavailableError
     );

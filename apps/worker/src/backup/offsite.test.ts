@@ -5,7 +5,7 @@ const TARGET: OffsiteTarget = {
   endpoint: "https://s3.example.com",
   bucket: "mindkid-backups",
   region: "ap-southeast-1",
-  prefix: "postgres",
+  prefix: "sqlite",
   accessKeyId: "AKIAEXAMPLE",
   secretAccessKey: "secret-example-key",
 };
@@ -15,8 +15,8 @@ const SHA = "a".repeat(64);
 
 describe("Offsite backup object layout", () => {
   it("uses the prefix/YYYY/MM/DD path from the spec", () => {
-    expect(objectKey("postgres", NOW, "db-backup-x.sql.gz.enc")).toBe(
-      "postgres/2026/08/28/db-backup-x.sql.gz.enc"
+    expect(objectKey("sqlite", NOW, "db-backup-x.sql.gz.enc")).toBe(
+      "sqlite/2026/08/28/db-backup-x.sql.gz.enc"
     );
   });
 
@@ -30,7 +30,7 @@ describe("Offsite backup object layout", () => {
 describe("SigV4 signing for the backup upload", () => {
   const signed = signPutRequest({
     target: TARGET,
-    key: "postgres/2026/08/28/db-backup-x.sql.gz.enc",
+    key: "sqlite/2026/08/28/db-backup-x.sql.gz.enc",
     payloadSha256: SHA,
     contentLength: 1234,
     now: NOW,
@@ -38,7 +38,7 @@ describe("SigV4 signing for the backup upload", () => {
 
   it("addresses the object inside the bucket", () => {
     expect(signed.url).toBe(
-      "https://s3.example.com/mindkid-backups/postgres/2026/08/28/db-backup-x.sql.gz.enc"
+      "https://s3.example.com/mindkid-backups/sqlite/2026/08/28/db-backup-x.sql.gz.enc"
     );
   });
 
@@ -63,7 +63,7 @@ describe("SigV4 signing for the backup upload", () => {
   it("produces a different signature for a different body", () => {
     const other = signPutRequest({
       target: TARGET,
-      key: "postgres/2026/08/28/db-backup-x.sql.gz.enc",
+      key: "sqlite/2026/08/28/db-backup-x.sql.gz.enc",
       payloadSha256: "b".repeat(64),
       contentLength: 1234,
       now: NOW,

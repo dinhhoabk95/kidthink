@@ -486,7 +486,7 @@ export const ENV_REGISTRY: readonly EnvVarDef[] = [
     required: "production",
     kind: "text",
     secret: false,
-    note: "Tiền tố khoá đối tượng, ví dụ 'postgres'. Không có mặc định (BR-ENV-03): nó quyết định chỗ dump nằm trong bucket",
+    note: "Tiền tố khoá đối tượng, ví dụ 'sqlite'. Không có mặc định (BR-ENV-03): nó quyết định chỗ dump nằm trong bucket",
   },
   {
     name: "BACKUP_S3_ACCESS_KEY_ID",
@@ -584,7 +584,7 @@ function isMandatoryVariable(
  * BR-ENV-13 — kiểm cả **dạng** lẫn **giao thức**.
  *
  * Chỉ kiểm `new URL()` là kiểm nửa vời: mọi scheme đều phân tích được, nên một
- * địa chỉ `https` lọt vào biến chuỗi kết nối Postgres vẫn cho cổng màu xanh.
+ * địa chỉ `https` lọt vào biến chuỗi kết nối cơ sở dữ liệu vẫn cho cổng màu xanh.
  */
 function checkUrlValidation(
   def: EnvVarDef,

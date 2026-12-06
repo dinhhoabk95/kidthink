@@ -50,7 +50,7 @@ export interface JobDefinitionInput<
   readonly payload: Schema;
   /**
    * `BR-JOB-02` — jobId xác định từ khoá nghiệp vụ. Bắt buộc với job sự kiện.
-   * Job theo lịch không khai: BullMQ Job Scheduler tự sinh id duy nhất cho mỗi
+   * Job theo lịch không khai: bộ lập lịch tự sinh id duy nhất cho mỗi
    * lần chạy, và dùng chung một id cho mọi lần chạy sẽ khử luôn lần thứ hai.
    */
   readonly idempotencyKey?: (payload: z.infer<Schema>) => string | number;

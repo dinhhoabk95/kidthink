@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { getAuthRedisClient } from "@mindkid/auth";
+import { getAuthKeyspaceClient } from "@mindkid/auth";
 import type { QueuedJobEnvelope } from "@mindkid/queue";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -36,7 +36,7 @@ describe("local runtime — auth keyspace, cache, rate limit trên engine DO (D1
   it("nối port auth vào engine SQLite; reset xoá keyspace", async () => {
     runtime = startLocalAuthRuntime(":memory:");
 
-    const auth = getAuthRedisClient();
+    const auth = getAuthKeyspaceClient();
     await auth.set("ba:v1:user:k", "v", "EX", 60);
     expect(await auth.get("ba:v1:user:k")).toBe("v");
     const first = await runtime.engine.consumeRateLimit({

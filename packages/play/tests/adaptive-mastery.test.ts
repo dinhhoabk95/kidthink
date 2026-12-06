@@ -27,7 +27,7 @@ import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { awardChildBadges, completePlaySession } from "#src/index";
 
-describe("P3.5 Adaptive & Mastery Integration Tests (PostgreSQL)", () => {
+describe("P3.5 Adaptive & Mastery Integration Tests (SQLite)", () => {
   async function createTestFixtures() {
     const db = getOwnerDb();
 

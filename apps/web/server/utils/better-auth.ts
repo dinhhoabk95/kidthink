@@ -1,11 +1,11 @@
 import {
   type AuthInstanceNamespace,
+  createKeyspaceSecondaryStorage,
   createMindKidManagerAuth,
   createMindKidUserAuth,
-  createRedisSecondaryStorage,
   decodeManagerRoleValue,
   decodeUserStatusValue,
-  getAuthRedisClient,
+  getAuthKeyspaceClient,
   type ManagerRole,
   type ManagerTokenPayload,
   type MindKidManagerAuth,
@@ -41,7 +41,7 @@ import {
   buildUserAuthCallbacks,
   isServiceUnavailableErrorLike,
   validateSignupConsentMarkersImpl,
-  withFailClosedRedis,
+  withFailClosedKeyspace,
 } from "#server/utils/better-auth-callbacks";
 import { useOwnerRepositories } from "#server/utils/repositories";
 import { resolveSiteUrl } from "#server/utils/site-url";
@@ -68,7 +68,7 @@ export function validateSignupConsentMarkers(input: {
   return validateSignupConsentMarkersImpl(input);
 }
 
-function buildReauthRedisKey(
+function buildReauthKeyspaceKey(
   namespace: AuthInstanceNamespace,
   sessionId: string
 ): string {
@@ -80,11 +80,11 @@ async function resolveReauthTimestamp(
   sessionId: string,
   dbReauthAt: Date | null | undefined
 ): Promise<Date | undefined> {
-  const redisRaw = await withFailClosedRedis(() =>
-    getAuthRedisClient().get(buildReauthRedisKey(namespace, sessionId))
+  const keyspaceRaw = await withFailClosedKeyspace(() =>
+    getAuthKeyspaceClient().get(buildReauthKeyspaceKey(namespace, sessionId))
   );
-  if (redisRaw) {
-    const parsed = new Date(redisRaw);
+  if (keyspaceRaw) {
+    const parsed = new Date(keyspaceRaw);
     if (!Number.isNaN(parsed.getTime())) {
       return parsed;
     }
@@ -113,7 +113,7 @@ export function getUserAuth(): MindKidUserAuth {
         userTwoFactors,
         userPasskeys,
       },
-      redis: getAuthRedisClient(),
+      keyspace: getAuthKeyspaceClient(),
       rootSecret: getRootAuthSecret(),
       siteUrl: resolveSiteUrl(),
       trustedOrigins: getTrustedOriginsList(),
@@ -160,7 +160,7 @@ export function getManagerAuth(): MindKidManagerAuth {
         managerTwoFactors,
         managerPasskeys,
       },
-      redis: getAuthRedisClient(),
+      keyspace: getAuthKeyspaceClient(),
       rootSecret: getRootAuthSecret(),
       siteUrl: resolveSiteUrl(),
       trustedOrigins: getTrustedOriginsList(),
@@ -192,9 +192,9 @@ export async function recordSessionReauthInStore(
   sessionId: string,
   now: Date
 ): Promise<void> {
-  await withFailClosedRedis(() =>
-    getAuthRedisClient().set(
-      buildReauthRedisKey(namespace, sessionId),
+  await withFailClosedKeyspace(() =>
+    getAuthKeyspaceClient().set(
+      buildReauthKeyspaceKey(namespace, sessionId),
       now.toISOString(),
       "EX",
       REAUTH_FRESH_AGE_SECONDS
@@ -274,8 +274,8 @@ export async function resolveBetterAuthUserSession(
       liveStatus === "deleted";
 
     if (isStaleOrInvalid) {
-      const secondary = createRedisSecondaryStorage(
-        getAuthRedisClient(),
+      const secondary = createKeyspaceSecondaryStorage(
+        getAuthKeyspaceClient(),
         "user"
       );
       await secondary.delete(result.session.token);
@@ -353,8 +353,8 @@ export async function resolveBetterAuthManagerSession(
       !liveManager.isActive;
 
     if (isStaleOrInvalid) {
-      const secondary = createRedisSecondaryStorage(
-        getAuthRedisClient(),
+      const secondary = createKeyspaceSecondaryStorage(
+        getAuthKeyspaceClient(),
         "manager"
       );
       await secondary.delete(result.session.token);
@@ -417,12 +417,12 @@ async function purgeSessionsFromStore(
   if (rows.length === 0) {
     return;
   }
-  const redis = getAuthRedisClient();
-  const secondary = createRedisSecondaryStorage(redis, namespace);
+  const keyspace = getAuthKeyspaceClient();
+  const secondary = createKeyspaceSecondaryStorage(keyspace, namespace);
   for (const row of rows) {
     await secondary.delete(row.token);
-    await withFailClosedRedis(() =>
-      redis.del(buildReauthRedisKey(namespace, String(row.id)))
+    await withFailClosedKeyspace(() =>
+      keyspace.del(buildReauthKeyspaceKey(namespace, String(row.id)))
     );
   }
 }
@@ -457,8 +457,8 @@ export async function revokeAllBetterAuthSessions(
 ): Promise<void> {
   const shouldIncrement = options?.incrementSessionVersion !== false;
   const db = options?.tx ?? getOwnerDb();
-  const secondary = createRedisSecondaryStorage(
-    getAuthRedisClient(),
+  const secondary = createKeyspaceSecondaryStorage(
+    getAuthKeyspaceClient(),
     namespace
   );
   const { sessionTable } = getNamespaceTables(namespace);

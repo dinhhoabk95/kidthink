@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import {
   CONSENT_TYPE,
   consentRequirements,
@@ -133,7 +133,7 @@ function callVerifyEmail(token: string): Promise<Response> {
 
 describe("Task 2 — Better Auth Email Verification (BR-EVF-01..08)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

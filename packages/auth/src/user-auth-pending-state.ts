@@ -4,9 +4,9 @@ import { isAPIError } from "better-auth/api";
 import { appErrorToBetterAuthError } from "./better-auth-error.js";
 import type { AuthInstanceNamespace } from "./hmac-secret.js";
 import {
-  type MinimalRedisClient,
+  type AuthKeyspaceClient,
   sha256Hex,
-} from "./redis-secondary-storage.js";
+} from "./keyspace-secondary-storage.js";
 
 export const PENDING_AUTH_STATE_TTL_SECONDS = 600;
 
@@ -15,7 +15,9 @@ export interface PendingConsentMeta {
   readonly userAgent: string;
 }
 
-export async function withFailClosedRedis<T>(fn: () => Promise<T>): Promise<T> {
+export async function withFailClosedKeyspace<T>(
+  fn: () => Promise<T>
+): Promise<T> {
   try {
     return await fn();
   } catch (err) {
@@ -47,30 +49,30 @@ function pending2faCookieKey(
   return `ba:v1:${namespace}:pending_2fa_cookie:${sha256Hex(rawCookieVal)}`;
 }
 
-async function getAndDeleteRedisKey(
-  redis: MinimalRedisClient,
+async function getAndDeleteKeyspaceKey(
+  keyspace: AuthKeyspaceClient,
   key: string
 ): Promise<string | null> {
-  return await withFailClosedRedis(async () => {
-    if (typeof redis.getdel === "function") {
-      return await redis.getdel(key);
+  return await withFailClosedKeyspace(async () => {
+    if (typeof keyspace.getdel === "function") {
+      return await keyspace.getdel(key);
     }
-    const existing = await redis.get(key);
+    const existing = await keyspace.get(key);
     if (existing !== null) {
-      await redis.del(key);
+      await keyspace.del(key);
     }
     return existing;
   });
 }
 
 export async function setPending2faRemember(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   namespace: AuthInstanceNamespace,
   userId: string,
   rememberMe: boolean
 ): Promise<void> {
-  await withFailClosedRedis(() =>
-    redis.set(
+  await withFailClosedKeyspace(() =>
+    keyspace.set(
       pendingRememberKey(namespace, userId),
       rememberMe ? "1" : "0",
       "EX",
@@ -80,12 +82,12 @@ export async function setPending2faRemember(
 }
 
 export async function consumePending2faRemember(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   namespace: AuthInstanceNamespace,
   userId: string
 ): Promise<boolean | undefined> {
-  const raw = await getAndDeleteRedisKey(
-    redis,
+  const raw = await getAndDeleteKeyspaceKey(
+    keyspace,
     pendingRememberKey(namespace, userId)
   );
   if (raw === null) {
@@ -95,12 +97,12 @@ export async function consumePending2faRemember(
 }
 
 export async function setPendingConsentMeta(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   email: string,
   meta: PendingConsentMeta
 ): Promise<void> {
-  await withFailClosedRedis(() =>
-    redis.set(
+  await withFailClosedKeyspace(() =>
+    keyspace.set(
       pendingConsentMetaKey(email),
       JSON.stringify(meta),
       "EX",
@@ -110,10 +112,13 @@ export async function setPendingConsentMeta(
 }
 
 export async function consumePendingConsentMeta(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   email: string
 ): Promise<PendingConsentMeta | null> {
-  const raw = await getAndDeleteRedisKey(redis, pendingConsentMetaKey(email));
+  const raw = await getAndDeleteKeyspaceKey(
+    keyspace,
+    pendingConsentMetaKey(email)
+  );
   if (!raw) {
     return null;
   }
@@ -135,13 +140,13 @@ export async function consumePendingConsentMeta(
 }
 
 export async function setPending2faAccountByCookie(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   namespace: AuthInstanceNamespace,
   rawCookieVal: string,
   accountId: number
 ): Promise<void> {
-  await withFailClosedRedis(() =>
-    redis.set(
+  await withFailClosedKeyspace(() =>
+    keyspace.set(
       pending2faCookieKey(namespace, rawCookieVal),
       String(accountId),
       "EX",
@@ -151,12 +156,12 @@ export async function setPending2faAccountByCookie(
 }
 
 export async function readPending2faAccountByCookie(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   namespace: AuthInstanceNamespace,
   rawCookieVal: string
 ): Promise<number | undefined> {
-  const raw = await withFailClosedRedis(() =>
-    redis.get(pending2faCookieKey(namespace, rawCookieVal))
+  const raw = await withFailClosedKeyspace(() =>
+    keyspace.get(pending2faCookieKey(namespace, rawCookieVal))
   );
   if (raw === null) {
     return undefined;
@@ -166,12 +171,12 @@ export async function readPending2faAccountByCookie(
 }
 
 export async function clearPending2faAccountByCookie(
-  redis: MinimalRedisClient,
+  keyspace: AuthKeyspaceClient,
   namespace: AuthInstanceNamespace,
   rawCookieVal: string
 ): Promise<void> {
-  await withFailClosedRedis(() =>
-    redis.del(pending2faCookieKey(namespace, rawCookieVal))
+  await withFailClosedKeyspace(() =>
+    keyspace.del(pending2faCookieKey(namespace, rawCookieVal))
   );
 }
 

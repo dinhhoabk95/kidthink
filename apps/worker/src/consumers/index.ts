@@ -1,6 +1,6 @@
 import { type JobName, jobSchema } from "@mindkid/queue";
 import { accountPurge } from "./account-purge.js";
-import { backupPostgres } from "./backup-postgres.js";
+import { backupSqlite } from "./backup-sqlite.js";
 import { backupVerify } from "./backup-verify.js";
 import { billingDunningSweep } from "./billing-dunning-sweep.js";
 import { billingRenew } from "./billing-renew.js";
@@ -54,7 +54,7 @@ function bind<Name extends JobName>(
  */
 export const CONSUMERS: Record<JobName, ErasedConsumer> = {
   "account:purge": bind("account:purge", accountPurge),
-  "backup:postgres": bind("backup:postgres", backupPostgres),
+  "backup:sqlite": bind("backup:sqlite", backupSqlite),
   "backup:verify": bind("backup:verify", backupVerify),
   "billing:dunning-sweep": bind("billing:dunning-sweep", billingDunningSweep),
   "billing:renew": bind("billing:renew", billingRenew),

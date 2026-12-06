@@ -35,7 +35,7 @@ Spec này biến backup thành điều kiện go-live, không phải việc đ�
 
 | Actor | Vai trò |
 |---|---|
-| Job `backup:postgres` | Dump hàng ngày |
+| Job `backup:sqlite` | Dump hàng ngày |
 | Job `backup:verify` | Restore thử hàng tuần |
 | Vận hành | DR drill hàng quý, khôi phục thật khi cần |
 
@@ -43,7 +43,7 @@ Spec này biến backup thành điều kiện go-live, không phải việc đ�
 
 | Nơi | |
 |---|---|
-| `apps/worker` job `backup:postgres` · `backup:verify` | Chế độ `MINDKID_RUNTIME=vps` — **đường cũ, không còn là production** (2026-11-25: production là D1, sao lưu qua workflow ở dòng dưới; job này chỉ còn cho dev local, sẽ gỡ đợt sau) (`pg_dump` + mã hoá `AES-256-GCM` lên Garage S3 / Offsite S3) |
+| `apps/worker` job `backup:sqlite` · `backup:verify` | Chế độ `MINDKID_RUNTIME=vps` — **đường cũ, không còn là production** (2026-11-25: production là D1, sao lưu qua workflow ở dòng dưới; job này chỉ còn cho dev local, sẽ gỡ đợt sau) (`pg_dump` + mã hoá `AES-256-GCM` lên Garage S3 / Offsite S3) |
 | `.github/workflows/backup-d1-nightly.yml` + D1 Time Travel | Chế độ `MINDKID_RUNTIME=cloudflare` (`wrangler d1 export` hàng đêm lúc 02:00 ICT + nén gzip + mã hoá `AES-256-GCM` lưu GitHub Private Backup Release, kết hợp khôi phục tức thì 7 ngày của D1 Time Travel) |
 | `pnpm db:restore` (`apps/worker/src/backup/restore.ts`) | Khôi phục thủ công |
 | `backup_log` | Bản ghi mỗi lần chạy |
@@ -83,7 +83,7 @@ Spec này biến backup thành điều kiện go-live, không phải việc đ�
 | `BR-BAK-06` | Go-live **không được** khi chưa có ít nhất **một** lần verify restore thành công | Đây là chỗ biến `BR-BAK-01` từ ý định thành cổng. Có bảng `backup_log` không có nghĩa là đã có backup được kiểm chứng. Một lần restore thật là bằng chứng rẻ nhất rằng đường khôi phục tồn tại |
 | `BR-BAK-07` | Dump Cấm — **NEVER** để trên máy cá nhân hoặc bucket công khai | Chứa dữ liệu trẻ |
 | `BR-BAK-08` | DR drill hàng quý, ghi RTO đo được | RTO không đo là RTO không biết |
-| `BR-BAK-09` | Trên Cloudflare (`MINDKID_RUNTIME=cloudflare`) `backup:postgres`/`backup:verify` **bị bỏ qua** ở scheduler ([`job-queue.md`](job-queue.md) `BR-JOB-10`); sao lưu do `.github/workflows/backup-d1-nightly.yml` (`wrangler d1 export`) và D1 Time Travel đảm nhiệm | Không có Postgres để `pg_dump`; job chạy sẽ fail im lặng hoặc báo thành công giả |
+| `BR-BAK-09` | Trên Cloudflare (`MINDKID_RUNTIME=cloudflare`) `backup:sqlite`/`backup:verify` **bị bỏ qua** ở scheduler ([`job-queue.md`](job-queue.md) `BR-JOB-10`); sao lưu do `.github/workflows/backup-d1-nightly.yml` (`wrangler d1 export`) và D1 Time Travel đảm nhiệm | Không có Postgres để `pg_dump`; job chạy sẽ fail im lặng hoặc báo thành công giả |
 
 ## 7. Data
 

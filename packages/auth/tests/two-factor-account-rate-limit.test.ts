@@ -1,6 +1,6 @@
 import { RateLimitedError } from "@mindkid/errors/common";
 import { describe, expect, it } from "vitest";
-import { InMemoryRedisClient, MfaAttemptGuard } from "#src/index";
+import { InMemoryAuthKeyspace, MfaAttemptGuard } from "#src/index";
 import { handleTwoFactorVerifyBeforeHook } from "#src/user-auth-mfa-hooks";
 
 const TF_COOKIE = "mindkid-user.two_factor";
@@ -29,13 +29,13 @@ function runHook(
   ctx: HookCtx,
   enforceAccountRateLimit: (accountId: number) => Promise<void>
 ): Promise<void> {
-  const redis = new InMemoryRedisClient();
+  const keyspace = new InMemoryAuthKeyspace();
   return handleTwoFactorVerifyBeforeHook({
     ctx,
     path: "/two-factor/verify-totp",
     namespace: "user",
-    redis,
-    mfaGuard: new MfaAttemptGuard(redis),
+    keyspace,
+    mfaGuard: new MfaAttemptGuard(keyspace),
     pendingAuthAccountByCtx: new WeakMap(),
     pendingMfaActivationByCtx: new WeakMap(),
     enforceAccountRateLimit,

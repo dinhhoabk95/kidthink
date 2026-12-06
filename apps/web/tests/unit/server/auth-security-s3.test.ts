@@ -2,9 +2,9 @@ import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import {
   hashPassword,
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   MfaAttemptGuard,
-  setAuthRedisClient,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import { hashRateLimitIdentifier } from "@mindkid/cache";
 import { getOwnerDb, USER_STATUS, userAccounts, users } from "@mindkid/db";
@@ -26,11 +26,11 @@ function collectCookie(res: Response): string {
 }
 
 describe("Security Remediation Slice S3 — Better Auth Architecture", () => {
-  let redis: InMemoryRedisClient;
+  let keyspace: InMemoryAuthKeyspace;
 
   beforeEach(() => {
-    redis = new InMemoryRedisClient();
-    setAuthRedisClient(redis);
+    keyspace = new InMemoryAuthKeyspace();
+    setAuthKeyspaceClient(keyspace);
     resetBetterAuthInstancesForTests();
   });
 
@@ -87,7 +87,7 @@ describe("Security Remediation Slice S3 — Better Auth Architecture", () => {
   });
 
   it("[H-02] MfaAttemptGuard allows retries up to 4 failures and locks on 5th failure", async () => {
-    const guard = new MfaAttemptGuard(redis);
+    const guard = new MfaAttemptGuard(keyspace);
     await guard.assertNotLocked("manager", 77);
     expect(await guard.recordFailure("manager", 77)).toEqual({ locked: false });
     expect(await guard.recordFailure("manager", 77)).toEqual({ locked: false });

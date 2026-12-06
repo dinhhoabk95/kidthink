@@ -116,8 +116,8 @@ export interface QueueProbeResult {
 export interface SystemStatusResponse {
   as_of: string;
   services: {
-    postgres: ServiceProbeResult;
-    valkey: ServiceProbeResult;
+    database: ServiceProbeResult;
+    keyspace: ServiceProbeResult;
     queue: ServiceProbeResult;
   };
   jobs: QueueProbeResult["jobs"];
@@ -176,7 +176,7 @@ function withProbeTimeout<T>(
   ]);
 }
 
-export async function probePostgres(
+export async function probeDatabase(
   executeQuery: () => Promise<void> = async () => {
     await useOwnerRepositories().system.ping();
   },
@@ -200,22 +200,21 @@ export async function probePostgres(
       state: "down",
       latency_ms: -1,
       runbook_url: runbookUrl,
-      error: "PostgreSQL health check failed",
+      error: "Database health check failed",
     };
   }
 }
 
 /**
- * Probe kho cache/auth keyspace. Tên `probeValkey` và khoá `services.valkey` là hợp đồng
- * response của `/api/managers/system/status` (admin SPA đọc) nên giữ nguyên dù Valkey đã
- * gỡ (D15): "sống" nghĩa là port cache đã nối vào engine (DO hoặc engine local).
+ * Probe kho cache/auth keyspace (khoá `services.keyspace` trong response của
+ * `/api/managers/system/status`, admin SPA đọc): "sống" nghĩa là port cache đã nối vào engine (DO hoặc engine local).
  */
-export async function probeValkey(
+export async function probeKeyspace(
   pingFn: () => Promise<boolean> = () =>
     Promise.resolve(getCachePort() !== undefined),
   degradedLatencyMs: number = SERVICE_DEGRADED_LATENCY_MS
 ): Promise<ServiceProbeResult> {
-  const runbookUrl = "/docs/runbooks/valkey-cache.md";
+  const runbookUrl = "/docs/runbooks/auth-keyspace.md";
   const start = performance.now();
   try {
     const isAlive = await withProbeTimeout(pingFn());
@@ -226,7 +225,7 @@ export async function probeValkey(
         state: "down",
         latency_ms: -1,
         runbook_url: runbookUrl,
-        error: "Valkey ping returned false",
+        error: "Keyspace ping returned false",
       };
     }
     const isDegraded = latencyMs >= degradedLatencyMs;
@@ -242,7 +241,7 @@ export async function probeValkey(
       state: "down",
       latency_ms: -1,
       runbook_url: runbookUrl,
-      error: "Valkey health check failed",
+      error: "Keyspace health check failed",
     };
   }
 }
@@ -277,7 +276,7 @@ export async function probeQueue(
   getPort: () => JobQueueCoordinatorPort | undefined = () => getQueuePort(),
   degradedLatencyMs: number = QUEUE_DEGRADED_LATENCY_MS
 ): Promise<QueueProbeResult> {
-  const runbookUrl = "/docs/runbooks/bullmq-worker.md";
+  const runbookUrl = "/docs/runbooks/job-queue.md";
   const start = performance.now();
   try {
     const { counts, oldestJobAgeSeconds } = await readQueueCounts(getPort);
@@ -357,11 +356,11 @@ export async function getManagerSystemStatus(): Promise<SystemStatusResponse> {
   const asOf = new Date().toISOString();
   const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-  const [postgresProbe, valkeyProbe, queueProbe] = await Promise.all([
-    probePostgres(async () => {
+  const [databaseProbe, keyspaceProbe, queueProbe] = await Promise.all([
+    probeDatabase(async () => {
       await repos.system.ping();
     }),
-    probeValkey(),
+    probeKeyspace(),
     probeQueue(),
   ]);
   const latestBackups = readRecentLocalBackupLogs(5);
@@ -369,8 +368,8 @@ export async function getManagerSystemStatus(): Promise<SystemStatusResponse> {
   const openGrpCount = countOpenErrorGroups();
 
   const services = {
-    postgres: postgresProbe,
-    valkey: valkeyProbe,
+    database: databaseProbe,
+    keyspace: keyspaceProbe,
     queue: queueProbe.service,
   };
 

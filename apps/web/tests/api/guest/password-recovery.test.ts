@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import {
   getOwnerDb,
   NOTIFICATION_STATUS,
@@ -65,7 +65,7 @@ async function seedActiveUserWithPassword(
 
 describe("Task 4 — Better Auth Password Recovery (BR-PWR-01..09)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

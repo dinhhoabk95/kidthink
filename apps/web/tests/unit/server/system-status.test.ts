@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  probePostgres,
+  probeDatabase,
+  probeKeyspace,
   probeQueue,
-  probeValkey,
 } from "#server/api/managers/system/status.get.js";
 
 describe("System Activity Health Probes (BR-SYS-01..06, D-KT)", () => {
-  describe("probePostgres", () => {
+  describe("probeDatabase", () => {
     it("reports status ok and state up with measured latency when SELECT 1 succeeds within threshold", async () => {
-      const result = await probePostgres(async () => {
+      const result = await probeDatabase(async () => {
         await Promise.resolve();
       }, 200);
 
@@ -19,7 +19,7 @@ describe("System Activity Health Probes (BR-SYS-01..06, D-KT)", () => {
     });
 
     it("reports status bad and state degraded when SELECT 1 exceeds threshold", async () => {
-      const result = await probePostgres(async () => {
+      const result = await probeDatabase(async () => {
         await Promise.resolve();
       }, 0);
 
@@ -29,7 +29,7 @@ describe("System Activity Health Probes (BR-SYS-01..06, D-KT)", () => {
     });
 
     it("Scenario: BR-SYS-01 — reports status unknown and state down when query fails (never ok)", async () => {
-      const result = await probePostgres(() =>
+      const result = await probeDatabase(() =>
         Promise.reject(
           new Error("postgres://secret-user:secret-pass@db:5432/mindkid")
         )
@@ -43,18 +43,18 @@ describe("System Activity Health Probes (BR-SYS-01..06, D-KT)", () => {
     });
   });
 
-  describe("probeValkey", () => {
+  describe("probeKeyspace", () => {
     it("reports status ok and state up with measured latency when the cache port is alive", async () => {
-      const result = await probeValkey(() => Promise.resolve(true), 200);
+      const result = await probeKeyspace(() => Promise.resolve(true), 200);
 
       expect(result.status).toBe("ok");
       expect(result.state).toBe("up");
       expect(result.latency_ms).toBeGreaterThanOrEqual(0);
-      expect(result.runbook_url).toBe("/docs/runbooks/valkey-cache.md");
+      expect(result.runbook_url).toBe("/docs/runbooks/auth-keyspace.md");
     });
 
     it("reports status bad and state degraded when PING latency exceeds threshold", async () => {
-      const result = await probeValkey(async () => {
+      const result = await probeKeyspace(async () => {
         await Promise.resolve();
         return true;
       }, 0);
@@ -64,13 +64,13 @@ describe("System Activity Health Probes (BR-SYS-01..06, D-KT)", () => {
     });
 
     it("Scenario: BR-SYS-01 — reports status bad/unknown and state down when PING returns false or throws", async () => {
-      const falseResult = await probeValkey(() => Promise.resolve(false));
+      const falseResult = await probeKeyspace(() => Promise.resolve(false));
       expect(falseResult.status).toBe("bad");
       expect(falseResult.state).toBe("down");
       expect(falseResult.status).not.toBe("ok");
 
-      const throwResult = await probeValkey(() =>
-        Promise.reject(new Error("Redis connection refused"))
+      const throwResult = await probeKeyspace(() =>
+        Promise.reject(new Error("Keyspace connection refused"))
       );
       expect(throwResult.status).toBe("unknown");
       expect(throwResult.state).toBe("down");

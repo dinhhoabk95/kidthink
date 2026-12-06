@@ -16,9 +16,9 @@ import auditLogsGetHandler from "#server/api/managers/audit-logs/index.get";
 import errorLogsPatchHandler from "#server/api/managers/error-logs/[fingerprint].patch";
 import errorLogsGetHandler from "#server/api/managers/error-logs/index.get";
 import systemStatusGetHandler, {
-  probePostgres,
+  probeDatabase,
+  probeKeyspace,
   probeQueue,
-  probeValkey,
 } from "#server/api/managers/system/status.get";
 import { sanitizeClientErrorContext } from "#server/services/error-log-service";
 
@@ -443,12 +443,12 @@ describe("Log Viewers: Audit, Error, System Status (P2.10)", () => {
 
       expect(res.as_of).toBeDefined();
       expect(res.services).toBeDefined();
-      expect(["ok", "unknown", "bad"]).toContain(res.services.postgres.status);
-      expect(["up", "down", "degraded"]).toContain(res.services.postgres.state);
-      expect(res.services.postgres.runbook_url).toBeDefined();
-      expect(["ok", "unknown", "bad"]).toContain(res.services.valkey.status);
-      expect(["up", "down", "degraded"]).toContain(res.services.valkey.state);
-      expect(typeof res.services.valkey.latency_ms).toBe("number");
+      expect(["ok", "unknown", "bad"]).toContain(res.services.database.status);
+      expect(["up", "down", "degraded"]).toContain(res.services.database.state);
+      expect(res.services.database.runbook_url).toBeDefined();
+      expect(["ok", "unknown", "bad"]).toContain(res.services.keyspace.status);
+      expect(["up", "down", "degraded"]).toContain(res.services.keyspace.state);
+      expect(typeof res.services.keyspace.latency_ms).toBe("number");
       expect(["ok", "unknown", "bad"]).toContain(res.services.queue.status);
       expect(["up", "down", "degraded"]).toContain(res.services.queue.state);
       expect(res.jobs).toBeDefined();
@@ -475,19 +475,21 @@ describe("Log Viewers: Audit, Error, System Status (P2.10)", () => {
     });
 
     it("Scenario: BR-SYS-01 — never reports ok when the cache port or queue engine fails, and reflects real queue counts", async () => {
-      const valkeyDownFalse = await probeValkey(() => Promise.resolve(false));
-      expect(valkeyDownFalse.status).toBe("bad");
-      expect(valkeyDownFalse.state).toBe("down");
-      expect(valkeyDownFalse.status).not.toBe("ok");
+      const keyspaceDownFalse = await probeKeyspace(() =>
+        Promise.resolve(false)
+      );
+      expect(keyspaceDownFalse.status).toBe("bad");
+      expect(keyspaceDownFalse.state).toBe("down");
+      expect(keyspaceDownFalse.status).not.toBe("ok");
 
-      const valkeyDownThrow = await probeValkey(() =>
+      const keyspaceDownThrow = await probeKeyspace(() =>
         Promise.reject(new Error("Connection refused"))
       );
-      expect(valkeyDownThrow.status).toBe("unknown");
-      expect(valkeyDownThrow.state).toBe("down");
-      expect(valkeyDownThrow.status).not.toBe("ok");
+      expect(keyspaceDownThrow.status).toBe("unknown");
+      expect(keyspaceDownThrow.state).toBe("down");
+      expect(keyspaceDownThrow.status).not.toBe("ok");
 
-      const pgDegraded = await probePostgres(async () => {
+      const pgDegraded = await probeDatabase(async () => {
         await Promise.resolve();
       }, 0);
       expect(pgDegraded.status).toBe("bad");

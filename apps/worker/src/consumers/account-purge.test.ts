@@ -1,4 +1,4 @@
-import { getAuthRedisClient } from "@mindkid/auth";
+import { getAuthKeyspaceClient } from "@mindkid/auth";
 import { invalidateUserEntitlementsCache } from "@mindkid/cache";
 import {
   CHILD_STATUS,
@@ -14,11 +14,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { accountPurge } from "./account-purge.js";
 import type { JobContext } from "./types.js";
 
-const mockRedisDel = vi.fn(async (..._keys: string[]) => 1);
+const mockKeyspaceDel = vi.fn(async (..._keys: string[]) => 1);
 
 vi.mock("@mindkid/auth", () => ({
-  getAuthRedisClient: () => ({
-    del: mockRedisDel,
+  getAuthKeyspaceClient: () => ({
+    del: mockKeyspaceDel,
   }),
 }));
 
@@ -144,8 +144,8 @@ async function existingChildIds(ids: readonly number[]): Promise<number[]> {
 describe("accountPurge — tôn trọng ctx.signal & thu hồi AuthStore (job-queue.md §5)", () => {
   beforeEach(async () => {
     vi.mocked(alert).mockClear();
-    mockRedisDel.mockReset();
-    mockRedisDel.mockResolvedValue(1);
+    mockKeyspaceDel.mockReset();
+    mockKeyspaceDel.mockResolvedValue(1);
     vi.mocked(invalidateUserEntitlementsCache).mockClear();
     seeded = await seedDueRows();
   });
@@ -165,7 +165,7 @@ describe("accountPurge — tôn trọng ctx.signal & thu hồi AuthStore (job-qu
     const purgedUserIds = seeded.userIds.slice(0, 3);
     expect(await stillDueUserIds(purgedUserIds)).toEqual([]);
     for (const session of seeded.sessions) {
-      expect(getAuthRedisClient().del).toHaveBeenCalledWith(
+      expect(getAuthKeyspaceClient().del).toHaveBeenCalledWith(
         `ba:v1:user:active-sessions-${session.userId}`,
         `ba:v1:user:${session.token}`,
         `ba:v1:user:reauth:${session.id}`
@@ -186,7 +186,7 @@ describe("accountPurge — tôn trọng ctx.signal & thu hồi AuthStore (job-qu
     const result = await accountPurge({}, ctx(abortedSignal()));
 
     expect(await stillDueUserIds(seeded.userIds)).toHaveLength(3);
-    expect(mockRedisDel).not.toHaveBeenCalled();
+    expect(mockKeyspaceDel).not.toHaveBeenCalled();
     expect(invalidateUserEntitlementsCache).not.toHaveBeenCalled();
     expect(result).toEqual({
       purgedCount: 0,
@@ -198,7 +198,7 @@ describe("accountPurge — tôn trọng ctx.signal & thu hồi AuthStore (job-qu
   it("abort giữa chừng thì dừng ngay và báo đúng số đã xoá", async () => {
     const controller = new AbortController();
     // Thu hồi session chạy ngay sau mỗi lần xoá user: abort ở đây = abort giữa chừng.
-    mockRedisDel.mockImplementation(() => {
+    mockKeyspaceDel.mockImplementation(() => {
       controller.abort();
       return Promise.resolve(1);
     });

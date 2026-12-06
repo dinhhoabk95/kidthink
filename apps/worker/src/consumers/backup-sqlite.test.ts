@@ -9,10 +9,7 @@ import {
   type LocalBackupLogEntry,
   listRecentLocalBackupLogs,
 } from "#src/backup/backup-log-store";
-import {
-  RETENTION_DAYS_POSTGRES,
-  runPostgresBackup,
-} from "./backup-postgres.js";
+import { RETENTION_DAYS_DATABASE, runSqliteBackup } from "./backup-sqlite.js";
 
 vi.mock("@mindkid/queue", () => ({ alert: vi.fn().mockResolvedValue({}) }));
 
@@ -66,14 +63,14 @@ describe("apps/worker/backup/sqlite", () => {
     fs.rmSync(directory, { recursive: true, force: true });
   });
 
-  it("RETENTION_DAYS_POSTGRES is 30", () => {
-    expect(RETENTION_DAYS_POSTGRES).toBe(30);
+  it("RETENTION_DAYS_DATABASE is 30", () => {
+    expect(RETENTION_DAYS_DATABASE).toBe(30);
   });
 
   it("fails if BACKUP_ENCRYPTION_KEY is not 32 chars", async () => {
     process.env.BACKUP_ENCRYPTION_KEY = "short";
     await expect(
-      runPostgresBackup("test-job", {
+      runSqliteBackup("test-job", {
         directory,
         upload: uploadSpy,
         createSnapshot: createSampleSqliteSnapshot,
@@ -83,7 +80,7 @@ describe("apps/worker/backup/sqlite", () => {
 
   it("Ca âm BR-BAK-04: snapshot fail -> status = failed and error is thrown", async () => {
     await expect(
-      runPostgresBackup("test-job-fail", {
+      runSqliteBackup("test-job-fail", {
         directory,
         upload: uploadSpy,
         createSnapshot: () =>
@@ -96,7 +93,7 @@ describe("apps/worker/backup/sqlite", () => {
 
   it("Ca âm BR-BAK-04: người phải biết khi sao lưu hỏng", async () => {
     await expect(
-      runPostgresBackup("test-job-alert", {
+      runSqliteBackup("test-job-alert", {
         directory,
         upload: uploadSpy,
         createSnapshot: () =>
@@ -111,7 +108,7 @@ describe("apps/worker/backup/sqlite", () => {
   });
 
   it("Ca âm BR-BAK-02: dump rời khỏi máy, và khoá thì không", async () => {
-    await runPostgresBackup("test-job-success", {
+    await runSqliteBackup("test-job-success", {
       directory,
       upload: uploadSpy,
       createSnapshot: createSampleSqliteSnapshot,
@@ -127,7 +124,7 @@ describe("apps/worker/backup/sqlite", () => {
     uploadSpy.mockRejectedValueOnce(new Error("bucket refused: HTTP 403"));
 
     await expect(
-      runPostgresBackup("test-job-upload-fail", {
+      runSqliteBackup("test-job-upload-fail", {
         directory,
         upload: uploadSpy,
         createSnapshot: createSampleSqliteSnapshot,
@@ -143,7 +140,7 @@ describe("apps/worker/backup/sqlite", () => {
   });
 
   it("Ca âm BR-BAK-07: dump ghi ngoài cây release, không dưới process.cwd()", async () => {
-    await runPostgresBackup("test-job-path", {
+    await runSqliteBackup("test-job-path", {
       directory,
       upload: uploadSpy,
       createSnapshot: createSampleSqliteSnapshot,
@@ -156,7 +153,7 @@ describe("apps/worker/backup/sqlite", () => {
   });
 
   it("BR-BAK-02: nội dung tệp không đọc được nếu không có khoá, giải mã ra SQLite hợp lệ", async () => {
-    await runPostgresBackup("test-job-cipher", {
+    await runSqliteBackup("test-job-cipher", {
       directory,
       upload: uploadSpy,
       createSnapshot: createSampleSqliteSnapshot,

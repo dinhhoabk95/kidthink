@@ -21,9 +21,9 @@ describe("Rate Limiter Fail-Closed / Fail-Open Outage (Task 10 / BR-RTL-02 & BR-
     vi.restoreAllMocks();
   });
 
-  it("Ca âm BR-RTL-02: Valkey outage on auth:login returns 503 SERVICE_UNAVAILABLE (fail closed)", async () => {
+  it("Ca âm BR-RTL-02: keyspace outage on auth:login returns 503 SERVICE_UNAVAILABLE (fail closed)", async () => {
     vi.mocked(checkRateLimit).mockImplementationOnce(() => {
-      throw new Error("Valkey connection refused");
+      throw new Error("keyspace connection refused");
     });
 
     const res = await enforceTwoAxisRateLimit({
@@ -36,9 +36,9 @@ describe("Rate Limiter Fail-Closed / Fail-Open Outage (Task 10 / BR-RTL-02 & BR-
     expect(res.body?.code).toBe("SERVICE_UNAVAILABLE");
   });
 
-  it("Valkey outage on play:events returns 200 (fail open)", async () => {
+  it("keyspace outage on play:events returns 200 (fail open)", async () => {
     vi.mocked(checkRateLimit).mockImplementationOnce(() => {
-      throw new Error("Valkey connection refused");
+      throw new Error("keyspace connection refused");
     });
 
     const res = await enforceTwoAxisRateLimit({

@@ -1,5 +1,5 @@
 import { type AuditTx, writeAudit } from "@mindkid/audit";
-import { getAuthRedisClient } from "@mindkid/auth";
+import { getAuthKeyspaceClient } from "@mindkid/auth";
 import { invalidateUserEntitlementsCache } from "@mindkid/cache";
 import {
   getOwnerDb,
@@ -116,7 +116,7 @@ async function revokePurgedUserRuntimeState(
   ];
 
   if (authKeys.length > 0) {
-    await getAuthRedisClient().del(...authKeys);
+    await getAuthKeyspaceClient().del(...authKeys);
   }
   await invalidateUserEntitlementsCache(userId);
 }

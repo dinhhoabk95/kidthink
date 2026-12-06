@@ -1,8 +1,8 @@
 import {
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   REMEMBER_MAX_TTL_SECONDS,
   SESSION_DEFAULT_TTL_SECONDS,
-  setAuthRedisClient,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import { getOwnerDb, managers, users } from "@mindkid/db";
 import { MfaEnrollmentRequiredError } from "@mindkid/errors/auth";
@@ -166,7 +166,7 @@ async function signInTestManager(
 
 describe("web auth middleware — Dual Better Auth Instances", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

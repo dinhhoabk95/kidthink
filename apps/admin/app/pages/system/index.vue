@@ -126,7 +126,7 @@
           </div>
           <a
             class="min-h-11 inline-flex items-center px-3 py-1.5 rounded-xl text-sm text-brand-600 dark:text-brand-400 font-bold hover:underline focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
-            :href="systemData.services.postgres.runbook_url"
+            :href="systemData.services.database.runbook_url"
           >
             Runbook →
           </a>
@@ -137,20 +137,20 @@
             class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-surface-50 dark:bg-surface-900/40"
           >
             <span class="font-medium text-surface-800 dark:text-surface-200">
-              PostgreSQL 17 Database
+              Database (D1 / SQLite)
             </span>
             <span class="font-bold flex items-center gap-2">
               <span
                 :class="[
                   'w-2.5 h-2.5 rounded-full shrink-0',
-                  statusDotClass(systemData.services.postgres.status),
+                  statusDotClass(systemData.services.database.status),
                 ]"
               />
               <span
-                :class="statusTextClass(systemData.services.postgres.status)"
+                :class="statusTextClass(systemData.services.database.status)"
               >
-                {{ statusLabel(systemData.services.postgres.status) }}
-                ({{ formatLatency(systemData.services.postgres.latency_ms) }})
+                {{ statusLabel(systemData.services.database.status) }}
+                ({{ formatLatency(systemData.services.database.latency_ms) }})
               </span>
             </span>
           </div>
@@ -159,18 +159,18 @@
             class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-surface-50 dark:bg-surface-900/40"
           >
             <span class="font-medium text-surface-800 dark:text-surface-200">
-              Valkey / Redis Cache
+              Auth Keyspace (Durable Object)
             </span>
             <span class="font-bold flex items-center gap-2">
               <span
                 :class="[
                   'w-2.5 h-2.5 rounded-full shrink-0',
-                  statusDotClass(systemData.services.valkey.status),
+                  statusDotClass(systemData.services.keyspace.status),
                 ]"
               />
-              <span :class="statusTextClass(systemData.services.valkey.status)">
-                {{ statusLabel(systemData.services.valkey.status) }}
-                ({{ formatLatency(systemData.services.valkey.latency_ms) }})
+              <span :class="statusTextClass(systemData.services.keyspace.status)">
+                {{ statusLabel(systemData.services.keyspace.status) }}
+                ({{ formatLatency(systemData.services.keyspace.latency_ms) }})
               </span>
             </span>
           </div>
@@ -179,7 +179,7 @@
             class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-surface-50 dark:bg-surface-900/40"
           >
             <span class="font-medium text-surface-800 dark:text-surface-200">
-              BullMQ Task Queue
+              Task Queue (Durable Object)
             </span>
             <span class="font-bold flex items-center gap-2">
               <span
@@ -534,8 +534,8 @@
   interface SystemStatusResponse {
     as_of: string;
     services: {
-      postgres: ServiceProbeItem;
-      valkey: ServiceProbeItem;
+      database: ServiceProbeItem;
+      keyspace: ServiceProbeItem;
       queue: ServiceProbeItem;
     };
     jobs: {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createWebEnv } from "#server/utils/env";
 
 /**
- * Build Cloudflare (`nuxt.config` import env) không có Postgres hay S3 — chỉ
+ * Build Cloudflare (`nuxt.config` import env) không có DB server hay S3 — chỉ
  * D1 + biến cốt lõi. `createWebEnv({ isProduction: true })` phải qua với tập tối thiểu đó.
  */
 const MINIMAL_CLOUDFLARE_ENV: Record<string, string> = {
@@ -32,7 +32,7 @@ const REMOVED_KEYS = [
 ] as const;
 
 describe("BR-ENV — env production tối thiểu của Cloudflare", () => {
-  it("createWebEnv({ isProduction: true }) không đòi Postgres hay S3", () => {
+  it("createWebEnv({ isProduction: true }) không đòi DB server hay S3", () => {
     const saved = new Map<string, string | undefined>();
     for (const key of [
       ...Object.keys(MINIMAL_CLOUDFLARE_ENV),

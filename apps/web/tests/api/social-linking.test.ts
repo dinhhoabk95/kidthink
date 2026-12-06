@@ -1,6 +1,6 @@
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import {
   auditLogs,
   getOwnerDb,
@@ -113,7 +113,7 @@ describe("Task 6 — Social Account Linking & Unlinking (BR-SLK-01..10, BR-SIB-1
     prevGoogleSecret = process.env.GOOGLE_CLIENT_SECRET;
     process.env.GOOGLE_CLIENT_ID = "test-google-client-id";
     process.env.GOOGLE_CLIENT_SECRET = "test-google-client-secret";
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

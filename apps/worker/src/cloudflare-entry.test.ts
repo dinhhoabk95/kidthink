@@ -90,7 +90,7 @@ describe("cloudflare-entry (mindkid-worker)", () => {
     expect(idFromName).toHaveBeenCalledWith("queue-v1");
     const names = received.flat().map((j) => j.name);
     expect(names).toContain("billing:renew");
-    expect(names).not.toContain("backup:postgres");
+    expect(names).not.toContain("backup:sqlite");
     const renew = received.flat().find((j) => j.name === "billing:renew");
     expect(renew?.jobId).toBe("billing:renew:2026-11-24T00:30");
 

@@ -5,12 +5,12 @@ import {
   runBetterAuthCallback,
 } from "./better-auth-error.js";
 import { decodeUserStatusValue } from "./enum-values.js";
+import type { AuthKeyspaceClient } from "./keyspace-secondary-storage.js";
 import {
   getDummyPasswordHash,
   validatePasswordStrength,
   verifyPassword,
 } from "./password.js";
-import type { MinimalRedisClient } from "./redis-secondary-storage.js";
 import {
   consumePending2faRemember,
   hasDontRememberCookie,
@@ -146,7 +146,7 @@ export async function resolveUserIsRemembered(
   userId: string,
   body: { rememberMe?: boolean } | null,
   headers: Headers | undefined,
-  redis: MinimalRedisClient
+  keyspace: AuthKeyspaceClient
 ): Promise<boolean> {
   if (pathStr === "/sign-in/email") {
     return body?.rememberMe === true;
@@ -154,7 +154,7 @@ export async function resolveUserIsRemembered(
   if (!pathStr.startsWith("/two-factor/")) {
     return false;
   }
-  const stored = await consumePending2faRemember(redis, "user", userId);
+  const stored = await consumePending2faRemember(keyspace, "user", userId);
   if (stored !== undefined) {
     return stored;
   }
@@ -168,7 +168,7 @@ export async function handleUserSignInBefore(
   body: SignInBodyPayload,
   ipAddress: string,
   callbacks: UserAuthCallbacks | undefined,
-  redis: MinimalRedisClient
+  keyspace: AuthKeyspaceClient
 ) {
   const email = (body.email ?? "").trim().toLowerCase();
   await runBetterAuthCallback(async () => {
@@ -196,7 +196,7 @@ export async function handleUserSignInBefore(
       body.password ?? ""
     );
     await setPending2faRemember(
-      redis,
+      keyspace,
       "user",
       String(snapshot.id),
       normalizedRemember
@@ -218,7 +218,7 @@ export async function handleUserSignUpBefore(
   ipAddress: string,
   userAgent: string,
   callbacks: UserAuthCallbacks | undefined,
-  redis: MinimalRedisClient
+  keyspace: AuthKeyspaceClient
 ): Promise<void> {
   const email = (body.email ?? "").trim().toLowerCase();
   await runBetterAuthCallback(async () => {
@@ -252,7 +252,7 @@ export async function handleUserSignUpBefore(
   });
 
   if (email) {
-    await setPendingConsentMeta(redis, email, { ipAddress, userAgent });
+    await setPendingConsentMeta(keyspace, email, { ipAddress, userAgent });
   }
 }
 

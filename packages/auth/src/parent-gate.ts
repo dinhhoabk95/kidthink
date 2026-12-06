@@ -6,8 +6,8 @@ import {
   ParentGateInvalidError,
 } from "@mindkid/errors/child";
 import { ServiceUnavailableError } from "@mindkid/errors/common";
-import { getAuthRedisClient } from "./redis-client.js";
-import type { MinimalRedisClient } from "./redis-secondary-storage.js";
+import { getAuthKeyspaceClient } from "./keyspace-client.js";
+import type { AuthKeyspaceClient } from "./keyspace-secondary-storage.js";
 
 export interface ParentGateChallenge {
   challengeId: string;
@@ -90,7 +90,7 @@ export async function verifyParentGateChallenge(
   answer: number,
   userId: number,
   secret: string,
-  store: MinimalRedisClient = getAuthRedisClient()
+  store: AuthKeyspaceClient = getAuthKeyspaceClient()
 ): Promise<{ gateToken: string; expiresAt: number }> {
   const parts = challengePayload.split(".");
   const [dataB64, hmac] = parts;

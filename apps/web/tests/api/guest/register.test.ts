@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import {
   CONSENT_TYPE,
   consentLogs,
@@ -88,7 +88,7 @@ function postSignUpEmail(
 
 describe("Task 1 — Better Auth POST /api/auth/users/sign-up/email (BR-REG-01..10)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

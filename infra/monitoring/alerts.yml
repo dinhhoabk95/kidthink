@@ -19,22 +19,13 @@ groups:
         runbook: "https://docs.tinimath.vn/runbooks/health-503"
         enabled: true
 
-      - name: RedisAuthFailure
-        title: "Redis auth unavailable, write failure, hoặc lỗi Lua script"
+      - name: AuthKeyspaceFailure
+        title: "Auth keyspace (AuthCoordinatorDO) unavailable hoặc write failure"
         severity: critical
         threshold: "1 failure"
         channels:
           - telegram
-        runbook: "https://docs.tinimath.vn/runbooks/redis-auth-failure"
-        enabled: true
-
-      - name: RedisAuthPressure
-        title: "Redis auth memory pressure hoặc chính sách eviction khác noeviction"
-        severity: critical
-        threshold: "1 occurrence"
-        channels:
-          - telegram
-        runbook: "https://docs.tinimath.vn/runbooks/redis-memory-pressure"
+        runbook: "https://docs.tinimath.vn/runbooks/keyspace-auth-failure"
         enabled: true
 
       - name: RememberCredentialReuse
@@ -56,7 +47,7 @@ groups:
         enabled: true
 
       - name: DatabaseDisconnected
-        title: "Mất kết nối cơ sở dữ liệu PostgreSQL"
+        title: "Mất kết nối cơ sở dữ liệu (D1/SQLite)"
         severity: critical
         threshold: "immediate"
         channels:

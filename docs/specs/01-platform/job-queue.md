@@ -69,12 +69,12 @@ consumer nào lấy ra, email và export im lặng không chạy. Spec này ép 
 | `BR-JOB-02` | `jobId` xác định từ khoá nghiệp vụ | Chống đẩy trùng ở tầng producer |
 | `BR-JOB-03` | Backlog vượt ngưỡng → **alert tới người** | Worker chết im lặng là chế độ hỏng tệ nhất |
 | `BR-JOB-04` | `packages/queue` Cấm — **NEVER chứa consumer**; `apps/worker` Cấm — **NEVER expose HTTP** | Trộn hai vai làm worker trở thành một app web không ai bảo trì |
-| `BR-JOB-05` | Job fail hết retry Cấm — **NEVER bị bỏ im lặng** | Job nền không có người dùng đứng chờ để báo hỏng — im lặng là chế độ mặc định của nó. `account:purge` fail im lặng thì vi phạm nghĩa vụ xoá dữ liệu; `backup:postgres` fail im lặng thì mất bản sao lưu mà không ai biết (`BR-BAK-04`) |
+| `BR-JOB-05` | Job fail hết retry Cấm — **NEVER bị bỏ im lặng** | Job nền không có người dùng đứng chờ để báo hỏng — im lặng là chế độ mặc định của nó. `account:purge` fail im lặng thì vi phạm nghĩa vụ xoá dữ liệu; `backup:sqlite` fail im lặng thì mất bản sao lưu mà không ai biết (`BR-BAK-04`) |
 | `BR-JOB-06` | Job chạm dữ liệu trẻ tuân thủ đủ ràng buộc [`child-data-compliance.md`](../00-foundation/child-data-compliance.md) | Job chạy ngoài ngữ cảnh request dễ quên guard |
 | `BR-JOB-07` | Worker **phải có process trong cấu hình production** | Worker bị comment khỏi cấu hình thì không ai phát hiện |
 | `BR-JOB-08` | Job dài chia lô có checkpoint | Job 30 phút fail ở phút 29 mà làm lại từ đầu là lãng phí |
 | `BR-JOB-09` | Trên Cloudflare, scheduler là **một** cron trigger `*/5 * * * *`; mỗi lần chạy kiểm **mọi** `schedule.pattern` của `JOB_DEFINITIONS` theo giờ ICT (`Asia/Ho_Chi_Minh`, UTC+7, không DST) và đẩy job đến hạn với `jobId` = `<tên>:<YYYY-MM-DDTHH:mm ICT>` | Một nguồn lịch duy nhất (registry) — danh sách job trong cron không được trôi khỏi registry như bản `*/15` cũ đã bỏ sót `billing:*`, `soft-unlock`, `manual-grants`, `pdf-cleanup` |
-| `BR-JOB-10` | Trên Cloudflare `backup:postgres` và `backup:verify` **không** được dispatch (`CLOUDFLARE_SKIPPED_JOBS`); mọi job theo lịch còn lại phải được dispatch ít nhất một lần/chu kỳ của nó | Backup D1 do workflow riêng ([`backup-and-restore.md`](backup-and-restore.md) `BR-BAK-09`); test drift chặn việc thêm job mà quên scheduler |
+| `BR-JOB-10` | Trên Cloudflare `backup:sqlite` và `backup:verify` **không** được dispatch (`CLOUDFLARE_SKIPPED_JOBS`); mọi job theo lịch còn lại phải được dispatch ít nhất một lần/chu kỳ của nó | Backup D1 do workflow riêng ([`backup-and-restore.md`](backup-and-restore.md) `BR-BAK-09`); test drift chặn việc thêm job mà quên scheduler |
 | `BR-JOB-11` | Trên Cloudflare chỉ có **một** Durable Object hàng đợi (`JobQueueDO`, tên `queue-v1`), không sharding; `JobQueueDO` và `AuthCoordinatorDO` cùng nằm trong Worker `mindkid-worker`, web gọi qua binding `script_name: "mindkid-worker"` | Sharding theo ký tự đầu `jobId` làm job trùng khử không được (`BR-JOB-02`) và vỡ `getStats`; hai DO chung một script để có một migration, một bundle |
 | `BR-JOB-12` | Trên Cloudflare, nối port **đóng-khi-lỗi**: `env` chỉ được ghi nhận là đã nối **sau khi** mọi port nối xong; thiếu binding `AUTH_COORDINATOR`, `JOB_QUEUE_DO` hoặc `DB_BLOBS` (web) / `DB_CORE`, `DB_BLOBS`, `AUTH_COORDINATOR` (worker) thì ném lỗi rõ ràng, không chạy nửa vời. Driver `cloudflare-do` mà chưa có port queue thì `enqueue`/`enqueueBatch`/`getWaitingCount`/`getFailedCount` ném `ServiceUnavailableError` (503), KHÔNG rơi về BullMQ | Nối dở rồi đánh dấu xong làm mọi request sau đó chạy với port thiếu mà không ai biết |
 | `BR-JOB-13` | Engine của `JobQueueDO` không bao giờ được đăng ký toàn cục; `scheduled()` và web enqueue qua stub DO | Engine gắn với I/O context của DO — dùng từ ngoài DO là lỗi "different request" hoặc ghi sai chỗ |
@@ -96,7 +96,7 @@ consumer nào lấy ra, email và export im lặng không chạy. Spec này ép 
 | `account:purge` | 03:00 ICT | `date_ict` | 15m |
 | `email:send` | Sự kiện | `notification_id` | 30s |
 | `image:cleanup-orphan` | 04:00 ICT chủ nhật | `week` | 15m |
-| `backup:postgres` | 01:00 ICT | `date_ict` | 30m |
+| `backup:sqlite` | 01:00 ICT | `date_ict` | 30m |
 | `backup:verify` | 05:00 ICT thứ hai | `week` | 30m |
 
 Job `push:send` (event, idempotency key `notification_id`, timeout 30s, retry như `email:send`)
@@ -207,7 +207,7 @@ Scenario: BR-JOB-09 — cron Cloudflare dispatch job đến hạn
 
 Scenario: BR-JOB-10 — không job theo lịch nào bị bỏ sót
   When mô phỏng một tuần tick 5 phút
-  Then mọi job `kind: cron` được dispatch ít nhất một lần, trừ `backup:postgres` và `backup:verify`
+  Then mọi job `kind: cron` được dispatch ít nhất một lần, trừ `backup:sqlite` và `backup:verify`
 
 Scenario: BR-JOB-11 — enqueue trong DO đi qua engine của chính DO
   Given consumer chạy trong JobQueueDO gọi `enqueue`
@@ -243,7 +243,7 @@ Scenario: hàng đợi mất không chặn request
 
 > `phase: P1` là phase **implement** (khi worker thật sự chạy), không phải phase **approve**.
 > File này approve ở **P0** vì [`backup-and-restore`](backup-and-restore.md) (P0, điều kiện
-> chặn migration #1 theo **D-AD**) `depends_on` nó — hai job `backup:postgres`/`backup:verify`
+> chặn migration #1 theo **D-AD**) `depends_on` nó — hai job `backup:sqlite`/`backup:verify`
 > ở §7.1 là của spec đó. Cùng tiền lệ [`game-template-contract`](game-template-contract.md).
 > Approve = *hình dạng* contract job (danh sách, retry, idempotency, ngưỡng alert) đã chốt.
 

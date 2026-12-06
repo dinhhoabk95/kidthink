@@ -277,11 +277,11 @@ export async function getManagerTaxonomySummary(options: {
   if (taxonomyCache && now - taxonomyCache.timestamp < CACHE_TTL_MS) {
     baseData = taxonomyCache.data;
   } else {
-    const valkeyCached = await getCached<ManagerTaxonomyPayload>(
+    const keyspaceCached = await getCached<ManagerTaxonomyPayload>(
       TAXONOMY_MANAGER_CACHE_KEY
     ).catch(() => null);
-    if (valkeyCached) {
-      baseData = valkeyCached;
+    if (keyspaceCached) {
+      baseData = keyspaceCached;
       taxonomyCache = { timestamp: now, data: baseData };
     } else {
       baseData = await buildManagerTaxonomyPayload(now);

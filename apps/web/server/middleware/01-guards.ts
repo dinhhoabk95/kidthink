@@ -16,7 +16,7 @@ import { readBoundedRawBody } from "#server/utils/bounded-body";
  * `00-cors` → `00-security-headers` → `01-guards` → `auth` → `consent-gate` → `rate-limit`.
  *
  * `01-guards` BẮT BUỘC chạy trước `auth` và `rate-limit`: từ chối rẻ (413 vượt trần kích thước,
- * 403 CSRF / cross-site) xảy ra trước khi đụng DB/Redis để resolve phiên và trước khi tiêu một
+ * 403 CSRF / cross-site) xảy ra trước khi đụng DB/keyspace để resolve phiên và trước khi tiêu một
  * lượt bucket rate-limit (T3.1f, T3.1g, T3.1h). `00-security-headers` chạy đầu để mọi response,
  * kể cả lỗi bị từ chối sớm, đều mang header bảo mật.
  */

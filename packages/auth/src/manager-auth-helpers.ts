@@ -1,8 +1,8 @@
 import { APIError, isAPIError } from "better-auth/api";
 import { runBetterAuthCallback } from "./better-auth-error.js";
+import type { AuthKeyspaceClient } from "./keyspace-secondary-storage.js";
 import type { MfaAttemptGuard } from "./mfa-lockout.js";
 import { getDummyPasswordHash, verifyPassword } from "./password.js";
-import type { MinimalRedisClient } from "./redis-secondary-storage.js";
 import { proveSignInPassword } from "./user-auth-helpers.js";
 import {
   consumePending2faRemember,
@@ -75,7 +75,7 @@ export async function resolveManagerIsRemembered(
   userId: string,
   body: { rememberMe?: boolean } | null,
   headers: Headers | undefined,
-  redis: MinimalRedisClient
+  keyspace: AuthKeyspaceClient
 ): Promise<boolean> {
   if (pathStr === "/sign-in/email") {
     return body?.rememberMe === true;
@@ -83,7 +83,7 @@ export async function resolveManagerIsRemembered(
   if (!pathStr.startsWith("/two-factor/")) {
     return false;
   }
-  const stored = await consumePending2faRemember(redis, "manager", userId);
+  const stored = await consumePending2faRemember(keyspace, "manager", userId);
   if (stored !== undefined) {
     return stored;
   }
@@ -98,7 +98,7 @@ export async function handleManagerSignInBefore(
   ipAddress: string,
   userAgent: string,
   callbacks: ManagerAuthCallbacks | undefined,
-  redis: MinimalRedisClient
+  keyspace: AuthKeyspaceClient
 ) {
   const email = (body.email ?? "").trim().toLowerCase();
   await runBetterAuthCallback(async () => {
@@ -146,7 +146,7 @@ export async function handleManagerSignInBefore(
       });
     }
     await setPending2faRemember(
-      redis,
+      keyspace,
       "manager",
       String(snapshot.id),
       normalizedRemember

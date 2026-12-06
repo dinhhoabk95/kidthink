@@ -17,6 +17,10 @@ import {
 import { DB_AUTH_METHOD, DB_MANAGER_ROLE } from "./enum-values.js";
 import { deriveInstanceSecret } from "./hmac-secret.js";
 import {
+  type AuthKeyspaceClient,
+  createKeyspaceSecondaryStorage,
+} from "./keyspace-secondary-storage.js";
+import {
   handleManagerSignInBefore,
   handleManagerTwoFactorAfter,
   type ManagerAuthCallbacks,
@@ -30,10 +34,6 @@ import {
   MfaAttemptGuard,
 } from "./mfa-lockout.js";
 import { hashPassword, verifyPassword } from "./password.js";
-import {
-  createRedisSecondaryStorage,
-  type MinimalRedisClient,
-} from "./redis-secondary-storage.js";
 import {
   alignNewSessionCookies,
   computeSessionReauthAt,
@@ -76,7 +76,7 @@ export interface ManagerAuthSchemaTables {
 export interface CreateMindKidManagerAuthDeps {
   readonly db: Parameters<typeof drizzleAdapter>[0];
   readonly schema: ManagerAuthSchemaTables;
-  readonly redis: MinimalRedisClient;
+  readonly keyspace: AuthKeyspaceClient;
   readonly rootSecret: string;
   readonly siteUrl: string;
   readonly trustedOrigins: readonly string[];
@@ -92,9 +92,9 @@ function extractUa(headers: Headers | undefined): string {
 export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
   const resolvedRpId = deps.rpId ?? new URL(deps.siteUrl).hostname;
   const secondaryStorage = wrapSecondaryStorageForBetterAuth(
-    createRedisSecondaryStorage(deps.redis, "manager")
+    createKeyspaceSecondaryStorage(deps.keyspace, "manager")
   );
-  const mfaGuard = new MfaAttemptGuard(deps.redis);
+  const mfaGuard = new MfaAttemptGuard(deps.keyspace);
   const pendingAuth2faManagerByCtx = new WeakMap<object, number>();
   const pendingMfaActivationByCtx = new WeakMap<object, number>();
 
@@ -108,7 +108,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
     const pendingMgrId = await resolvePendingTwoFactorAccountId({
       ctx,
       namespace: "manager",
-      redis: deps.redis,
+      keyspace: deps.keyspace,
       rawTf,
       tfCookieName: tfCookie.name,
       pendingAuthAccountByCtx: pendingAuth2faManagerByCtx,
@@ -133,7 +133,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
       return;
     }
     if (rawTf) {
-      await clearPending2faAccountByCookie(deps.redis, "manager", rawTf);
+      await clearPending2faAccountByCookie(deps.keyspace, "manager", rawTf);
     }
     if (pendingMfaActivationByCtx.get(ctx.context) !== undefined) {
       await revokeOtherInstanceSessions({
@@ -204,7 +204,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
         await issueTwoFactorChallengeAndRevokeSession({
           ctx,
           namespace: "manager",
-          redis: deps.redis,
+          keyspace: deps.keyspace,
           rememberMe: false,
         });
         return ctx.json({
@@ -434,7 +434,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
             ipAddress,
             userAgent,
             deps.callbacks,
-            deps.redis
+            deps.keyspace
           );
         }
 
@@ -454,7 +454,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
             ctx,
             path,
             namespace: "manager",
-            redis: deps.redis,
+            keyspace: deps.keyspace,
             mfaGuard,
             pendingAuthAccountByCtx: pendingAuth2faManagerByCtx,
             pendingMfaActivationByCtx,
@@ -569,7 +569,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
               String(session.userId),
               body,
               ctx?.headers,
-              deps.redis
+              deps.keyspace
             );
             const ttlSeconds = isRemembered
               ? REMEMBER_MAX_TTL_SECONDS

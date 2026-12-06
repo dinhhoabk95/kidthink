@@ -180,7 +180,7 @@ spec đó sở hữu.
 >
 > Cảnh báo: **D-AD ghi thiếu một spec.** Điều kiện viết là 2 spec, nhưng đồ thị `depends_on` bắt **3**:
 > [`backup-and-restore.md`](backup-and-restore.md) `depends_on` [`job-queue.md`](job-queue.md) (§2/§3 — backup chạy bằng job
-> `backup:postgres`/`backup:verify` ở `apps/worker`), nên C8 không cho approve
+> `backup:sqlite`/`backup:verify` ở `apps/worker`), nên C8 không cho approve
 > [`backup-and-restore.md`](backup-and-restore.md) khi [`job-queue.md`](job-queue.md) còn `draft`. Đã approve [`job-queue.md`](job-queue.md) cùng lượt. Bài học:
 > điều kiện chặn nên phát biểu bằng **bao đóng `depends_on`**, không phải liệt kê tay.
 

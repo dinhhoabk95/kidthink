@@ -9,21 +9,17 @@ import {
 
 describe("enqueue qua JobQueueSqlEngine chạy trong tiến trình (BR-JOB-16)", () => {
   it("enqueue ghi job vào hàng đợi với jobId do caller đặt", async () => {
-    const job = await enqueue(
-      "backup:postgres",
-      {},
-      { jobId: "test-backup-1" }
-    );
+    const job = await enqueue("backup:sqlite", {}, { jobId: "test-backup-1" });
     expect(job.id).toBe("test-backup-1");
     expect(getLocalQueueRuntime()?.peek("test-backup-1")?.name).toBe(
-      "backup:postgres"
+      "backup:sqlite"
     );
   });
 
   it("enqueue hai lần cùng jobId chỉ tạo một job (BR-JOB-02)", async () => {
     const before = await getWaitingCount();
-    await enqueue("backup:postgres", {}, { jobId: "test-idempotent" });
-    await enqueue("backup:postgres", {}, { jobId: "test-idempotent" });
+    await enqueue("backup:sqlite", {}, { jobId: "test-idempotent" });
+    await enqueue("backup:sqlite", {}, { jobId: "test-idempotent" });
     expect(await getWaitingCount()).toBe(before + 1);
   });
 

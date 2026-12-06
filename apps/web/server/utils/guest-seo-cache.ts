@@ -159,7 +159,7 @@ export async function invalidateGuestSeoCache(): Promise<number> {
       deleteCached(LEGACY_HOME_CACHE_KEY),
     ]);
   } catch {
-    // Không chặn luồng chính nếu Valkey tạm gián đoạn
+    // Không chặn luồng chính nếu cache tạm gián đoạn
   }
 
   return nextEpoch;
@@ -183,7 +183,7 @@ export async function withGuestSeoCache<T>(
       return cached;
     }
   } catch {
-    // Valkey lỗi đọc -> fallback thẳng về DB
+    // Cache lỗi đọc -> fallback thẳng về DB
   }
 
   const fresh = await options.fetcher();
@@ -191,7 +191,7 @@ export async function withGuestSeoCache<T>(
   try {
     await setCached<T>(fullKey, fresh, options.ttlSeconds);
   } catch {
-    // Valkey lỗi ghi -> không chặn kết quả trả về
+    // Cache lỗi ghi -> không chặn kết quả trả về
   }
 
   return fresh;

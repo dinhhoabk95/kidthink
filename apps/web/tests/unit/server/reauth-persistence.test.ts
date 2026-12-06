@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import { ReauthRequiredError } from "@mindkid/errors/auth";
 import { createEvent, type H3Event } from "h3";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -30,9 +30,9 @@ function eventWithCookie(cookie: string): H3Event {
   );
 }
 
-describe("UC-004 BR-022 reauth_at bền giữa các request qua Better Auth + Valkey", () => {
+describe("UC-004 BR-022 reauth_at bền giữa các request qua Better Auth + keyspace", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

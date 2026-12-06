@@ -4,12 +4,12 @@ import { deleteSessionCookie } from "better-auth/cookies";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { runBetterAuthCallback } from "./better-auth-error.js";
 import type { AuthInstanceNamespace } from "./hmac-secret.js";
+import {
+  type AuthKeyspaceClient,
+  generateTokenHex,
+} from "./keyspace-secondary-storage.js";
 import type { MfaAttemptGuard } from "./mfa-lockout.js";
 import { sanitizeRedirectTarget } from "./redirect-target.js";
-import {
-  generateTokenHex,
-  type MinimalRedisClient,
-} from "./redis-secondary-storage.js";
 import { verifyBetterAuthTotp } from "./totp-verify.js";
 import {
   enforceSessionReauthWindow,
@@ -143,10 +143,10 @@ export async function enforceTotpStepUpForSensitiveMfaAction(input: {
 export async function issueTwoFactorChallengeAndRevokeSession(input: {
   readonly ctx: GenericEndpointContext;
   readonly namespace: AuthInstanceNamespace;
-  readonly redis: MinimalRedisClient;
+  readonly keyspace: AuthKeyspaceClient;
   readonly rememberMe?: boolean;
 }): Promise<void> {
-  const { ctx, namespace, redis, rememberMe = false } = input;
+  const { ctx, namespace, keyspace, rememberMe = false } = input;
   const newSession = ctx.context.newSession;
   if (!(newSession?.session && newSession.user?.id)) {
     return;
@@ -183,7 +183,7 @@ export async function issueTwoFactorChallengeAndRevokeSession(input: {
     tfCookie.attributes
   );
 
-  await setPending2faRemember(redis, namespace, userId, rememberMe);
+  await setPending2faRemember(keyspace, namespace, userId, rememberMe);
 }
 
 export async function enforcePendingTwoFactorGuard(input: {
@@ -193,7 +193,7 @@ export async function enforcePendingTwoFactorGuard(input: {
   readonly findVerificationValue: (
     identifier: string
   ) => Promise<{ value: string } | null>;
-  readonly redis: MinimalRedisClient;
+  readonly keyspace: AuthKeyspaceClient;
   readonly mfaGuard: MfaAttemptGuard;
 }): Promise<number | undefined> {
   if (typeof input.signedTf !== "string" || input.signedTf.length === 0) {
@@ -204,7 +204,7 @@ export async function enforcePendingTwoFactorGuard(input: {
   if (!Number.isInteger(targetAccountId) || targetAccountId <= 0) {
     if (input.rawCookieVal) {
       const cachedAccountId = await readPending2faAccountByCookie(
-        input.redis,
+        input.keyspace,
         input.namespace,
         input.rawCookieVal
       );
@@ -219,7 +219,7 @@ export async function enforcePendingTwoFactorGuard(input: {
   }
   if (input.rawCookieVal) {
     await setPending2faAccountByCookie(
-      input.redis,
+      input.keyspace,
       input.namespace,
       input.rawCookieVal,
       targetAccountId
@@ -235,7 +235,7 @@ export async function handleTwoFactorVerifyBeforeHook(input: {
   readonly ctx: GenericEndpointContext;
   readonly path: string;
   readonly namespace: AuthInstanceNamespace;
-  readonly redis: MinimalRedisClient;
+  readonly keyspace: AuthKeyspaceClient;
   readonly mfaGuard: MfaAttemptGuard;
   readonly pendingAuthAccountByCtx: WeakMap<object, number>;
   readonly pendingMfaActivationByCtx: WeakMap<object, number>;
@@ -249,7 +249,7 @@ export async function handleTwoFactorVerifyBeforeHook(input: {
     ctx,
     path,
     namespace,
-    redis,
+    keyspace,
     mfaGuard,
     pendingAuthAccountByCtx,
     pendingMfaActivationByCtx,
@@ -264,7 +264,7 @@ export async function handleTwoFactorVerifyBeforeHook(input: {
       signedTf,
       findVerificationValue: (id) =>
         ctx.context.internalAdapter.findVerificationValue(id),
-      redis,
+      keyspace,
       mfaGuard,
     });
     if (pendingAccountId !== undefined) {
@@ -301,7 +301,7 @@ export async function handleTwoFactorVerifyBeforeHook(input: {
 export async function resolvePendingTwoFactorAccountId(input: {
   readonly ctx: GenericEndpointContext;
   readonly namespace: AuthInstanceNamespace;
-  readonly redis: MinimalRedisClient;
+  readonly keyspace: AuthKeyspaceClient;
   readonly rawTf: string | null;
   readonly tfCookieName: string;
   readonly pendingAuthAccountByCtx: WeakMap<object, number>;
@@ -309,13 +309,17 @@ export async function resolvePendingTwoFactorAccountId(input: {
   const {
     ctx,
     namespace,
-    redis,
+    keyspace,
     rawTf,
     tfCookieName,
     pendingAuthAccountByCtx,
   } = input;
   if (rawTf) {
-    const cached = await readPending2faAccountByCookie(redis, namespace, rawTf);
+    const cached = await readPending2faAccountByCookie(
+      keyspace,
+      namespace,
+      rawTf
+    );
     if (cached !== undefined) {
       return cached;
     }
@@ -349,10 +353,10 @@ function getContextResponseHeaders(
 
 export async function handleOAuthSignInMfaAfter(input: {
   readonly ctx: GenericEndpointContext;
-  readonly redis: MinimalRedisClient;
+  readonly keyspace: AuthKeyspaceClient;
   readonly siteUrl: string;
 }) {
-  const { ctx, redis, siteUrl } = input;
+  const { ctx, keyspace, siteUrl } = input;
   const userWith2fa = ctx.context.newSession?.user as
     | { twoFactorEnabled?: boolean }
     | undefined;
@@ -367,7 +371,7 @@ export async function handleOAuthSignInMfaAfter(input: {
   await issueTwoFactorChallengeAndRevokeSession({
     ctx,
     namespace: "user",
-    redis,
+    keyspace,
     rememberMe: false,
   });
 

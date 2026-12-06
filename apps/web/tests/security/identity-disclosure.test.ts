@@ -1,7 +1,7 @@
 import {
   hashPassword,
-  InMemoryRedisClient,
-  setAuthRedisClient,
+  InMemoryAuthKeyspace,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import { getOwnerDb, USER_STATUS, userAccounts, users } from "@mindkid/db";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -34,7 +34,7 @@ async function postUserAuth(
 
 describe("Task 5 — Identity Disclosure Prevention Test Suite (D-EP)", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

@@ -6,7 +6,7 @@ import { JOB_DEFINITIONS, type JobName } from "#src/jobs/index";
  * kiểm mọi `schedule.pattern` của `JOB_DEFINITIONS` theo giờ ICT.
  */
 export const CLOUDFLARE_SKIPPED_JOBS = [
-  "backup:postgres",
+  "backup:sqlite",
   "backup:verify",
 ] as const;
 

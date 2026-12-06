@@ -106,14 +106,14 @@ describe("apps/worker timeout theo loại job (job-queue.md §5)", () => {
     await expect(
       // BR-TST-04 cấm chờ bằng setTimeout trong test: dùng promise không bao
       // giờ resolve, để chính đồng hồ của runWithTimeout kết thúc phép thử.
-      runWithTimeout("backup:postgres", 0.05, () => new Promise(NEVER))
+      runWithTimeout("backup:sqlite", 0.05, () => new Promise(NEVER))
     ).rejects.toThrow(TIMEOUT_MESSAGE);
   });
 
   it("truyền signal đã abort cho consumer khi hết hạn", async () => {
     let seen: AbortSignal | undefined;
     await expect(
-      runWithTimeout("backup:postgres", 0.05, (signal) => {
+      runWithTimeout("backup:sqlite", 0.05, (signal) => {
         seen = signal;
         return new Promise(NEVER);
       })

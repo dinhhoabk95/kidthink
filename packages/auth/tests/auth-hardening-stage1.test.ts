@@ -26,14 +26,14 @@ import {
   decodeUserStatusValue,
   encodeUserStatusValue,
   generateTotpCode,
-  getAuthRedisClient,
+  getAuthKeyspaceClient,
   getDummyPasswordHash,
   hashPassword,
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   type ManagerAuthCallbacks,
   type ManagerAuthSchemaTables,
   registerAuthCoordinatorPort,
-  setAuthRedisClient,
+  setAuthKeyspaceClient,
   type UserAuthCallbacks,
   type UserAuthSchemaTables,
   verifyPassword,
@@ -658,11 +658,11 @@ async function callAuth(
 function buildTestUserEnv(callbacks?: UserAuthCallbacks) {
   const { sqlite, db } = createMemorySqliteDb();
   const { userSchema } = buildAuthTables();
-  const redis = new InMemoryRedisClient();
+  const keyspace = new InMemoryAuthKeyspace();
   const auth = createMindKidUserAuth({
     db,
     schema: userSchema,
-    redis,
+    keyspace,
     rootSecret: ROOT_SECRET,
     siteUrl: SITE_URL,
     trustedOrigins: [SITE_URL, ADMIN_URL],
@@ -672,24 +672,24 @@ function buildTestUserEnv(callbacks?: UserAuthCallbacks) {
     },
     callbacks,
   });
-  return { sqlite, redis, auth };
+  return { sqlite, keyspace, auth };
 }
 
 function buildTestManagerEnv(callbacks?: ManagerAuthCallbacks) {
   const { sqlite, db } = createMemorySqliteDb();
   const { managerSchema } = buildAuthTables();
-  const redis = new InMemoryRedisClient();
+  const keyspace = new InMemoryAuthKeyspace();
   const auth = createMindKidManagerAuth({
     db,
     schema: managerSchema,
-    redis,
+    keyspace,
     rootSecret: ROOT_SECRET,
     siteUrl: SITE_URL,
     trustedOrigins: [SITE_URL, ADMIN_URL],
     isProduction: false,
     callbacks,
   });
-  return { sqlite, redis, auth };
+  return { sqlite, keyspace, auth };
 }
 
 function parseTotpSecretFromUri(totpUri: string): string {
@@ -859,7 +859,7 @@ async function seedManagerAccount(
 }
 
 describe("Stage 1 Track 2 Auth Hardening", () => {
-  it("[NEW-3] routes getAuthRedisClient via request-scoped ALS coordinator port and supports deleteByPrefix", async () => {
+  it("[NEW-3] routes getAuthKeyspaceClient via request-scoped ALS coordinator port and supports deleteByPrefix", async () => {
     const storeA = new Map<string, string>();
     const storeB = new Map<string, string>();
     const makePort = (map: Map<string, string>): AuthCoordinatorRpcPort => ({
@@ -905,14 +905,14 @@ describe("Stage 1 Track 2 Auth Hardening", () => {
     const prevRuntime = process.env.MINDKID_RUNTIME;
     const prevDriver = process.env.AUTH_STORE_DRIVER;
     try {
-      setAuthRedisClient(undefined);
+      setAuthKeyspaceClient(undefined);
       process.env.MINDKID_RUNTIME = "cloudflare";
       process.env.AUTH_STORE_DRIVER = "do";
       registerAuthCoordinatorPort(undefined);
-      expect(() => getAuthRedisClient().get("ba:v1:user:missing")).toThrow();
+      expect(() => getAuthKeyspaceClient().get("ba:v1:user:missing")).toThrow();
 
       registerAuthCoordinatorPort(portA);
-      const client = getAuthRedisClient();
+      const client = getAuthKeyspaceClient();
       await client.set("ba:v1:user:k1", "val-a", "EX", 60);
       expect(storeA.get("ba:v1:user:k1")).toBe("val-a");
 
@@ -926,7 +926,7 @@ describe("Stage 1 Track 2 Auth Hardening", () => {
       expect(storeB.size).toBe(0);
 
       registerAuthCoordinatorPort(undefined);
-      const mem = new InMemoryRedisClient();
+      const mem = new InMemoryAuthKeyspace();
       await mem.set("p:1", "a", "EX", 60);
       await mem.set("p:2", "b", "EX", 60);
       await mem.set("other:1", "c", "EX", 60);
@@ -1004,7 +1004,7 @@ describe("Stage 1 Track 2 Auth Hardening", () => {
     env.sqlite
       .prepare("UPDATE user_sessions SET reauth_at = ? WHERE token = ?")
       .run(staleMs, token);
-    await env.redis.deleteByPrefix("ba:v1:user:");
+    await env.keyspace.deleteByPrefix("ba:v1:user:");
 
     const staleGen = await callAuth(
       env.auth.handler,
@@ -1025,7 +1025,7 @@ describe("Stage 1 Track 2 Auth Hardening", () => {
     env.sqlite
       .prepare("UPDATE user_sessions SET reauth_at = ? WHERE token = ?")
       .run(Date.now(), token);
-    await env.redis.deleteByPrefix("ba:v1:user:");
+    await env.keyspace.deleteByPrefix("ba:v1:user:");
     const lastMethodDel = await callAuth(
       env.auth.handler,
       jar,

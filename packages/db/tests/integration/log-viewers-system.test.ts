@@ -111,14 +111,14 @@ describe("P2.10 Audit Log Viewer, Error Log Viewer & System Activity Invariants 
 
     it("Scenario: BR-SYS-03 — unhealthy system components provide direct runbook links from alerts.yml", () => {
       const alertItem = {
-        name: "valkey_latency_high",
-        runbook_url: "https://docs.tinimath.vn/runbooks/valkey",
+        name: "keyspace_latency_high",
+        runbook_url: "https://docs.tinimath.vn/runbooks/keyspace",
       };
-      expect(alertItem.runbook_url).toContain("runbooks/valkey");
+      expect(alertItem.runbook_url).toContain("runbooks/keyspace");
     });
 
     it("Scenario: BR-SYS-04 — system status response redacts internal credentials and DB connection strings", () => {
-      const statusResponse = { database: "postgresql://***", status: "ok" };
+      const statusResponse = { database: "sqlite://***", status: "ok" };
       expect(statusResponse.database).not.toContain("postgres:secret_password");
     });
 

@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import { getOwnerDb, hardPurgeUser, users } from "@mindkid/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
@@ -100,8 +100,8 @@ describe("Task 6 — Account Deletion & Purge Lifecycle (BR-ADL-01..10)", () => 
       }
     });
 
-    it("BR-ADL-01: revokes all Redis sessions when account deletion is requested", async () => {
-      setAuthRedisClient(new InMemoryRedisClient());
+    it("BR-ADL-01: revokes all keyspace sessions when account deletion is requested", async () => {
+      setAuthKeyspaceClient(new InMemoryAuthKeyspace());
       resetBetterAuthInstancesForTests();
 
       const db = getOwnerDb();

@@ -164,7 +164,7 @@ export async function requireCurrentConsent(
 
 /**
  * Verifies both terms and privacy consents are active.
- * Uses Valkey cache with 300s TTL and falls back to parallel DB queries.
+ * Uses cache with 300s TTL and falls back to parallel DB queries.
  */
 export async function assertUserTermsAndPrivacyConsent(
   userId: number

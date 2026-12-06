@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashPassword, InMemoryRedisClient } from "#src/index";
+import { hashPassword, InMemoryAuthKeyspace } from "#src/index";
 import { handleManagerSignInBefore } from "#src/manager-auth-helpers";
 import { handleUserSignInBefore } from "#src/user-auth-helpers";
 
@@ -33,19 +33,19 @@ describe("BR-LGN-13 — sign-in không lộ trạng thái tài khoản khi chưa
             passwordHash,
           }),
       };
-      const redis = new InMemoryRedisClient();
+      const keyspace = new InMemoryAuthKeyspace();
       const wrong = handleUserSignInBefore(
         { email: "a@b.com", password: BAD_PASSWORD },
         "127.0.0.1",
         callbacks,
-        redis
+        keyspace
       );
       expect(await rejectionCode(wrong), status).toBe("INVALID_CREDENTIALS");
       const right = handleUserSignInBefore(
         { email: "a@b.com", password: GOOD_PASSWORD },
         "127.0.0.1",
         callbacks,
-        redis
+        keyspace
       );
       expect(await rejectionCode(right), status).toBe(expected);
     }
@@ -62,13 +62,13 @@ describe("BR-LGN-13 — sign-in không lộ trạng thái tài khoản khi chưa
           passwordHash,
         }),
     };
-    const redis = new InMemoryRedisClient();
+    const keyspace = new InMemoryAuthKeyspace();
     const wrong = handleManagerSignInBefore(
       { email: "m@b.com", password: BAD_PASSWORD },
       "127.0.0.1",
       "ua",
       callbacks,
-      redis
+      keyspace
     );
     expect(await rejectionCode(wrong)).toBe("INVALID_CREDENTIALS");
     const right = handleManagerSignInBefore(
@@ -76,7 +76,7 @@ describe("BR-LGN-13 — sign-in không lộ trạng thái tài khoản khi chưa
       "127.0.0.1",
       "ua",
       callbacks,
-      redis
+      keyspace
     );
     expect(await rejectionCode(right)).toBe("ACCOUNT_SUSPENDED");
   });

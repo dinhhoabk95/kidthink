@@ -11,8 +11,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { dispatchTransactionalEmail } from "../src/index.js";
 
 /**
- * Valkey không với tới được: `enableOfflineQueue: false` biến lệnh đang đệm
- * thành lỗi phát ngay, đúng chuỗi này.
+ * Kho queue không với tới được: lệnh đang đệm biến thành lỗi phát ngay, đúng chuỗi này.
  */
 const OFFLINE =
   "Stream isn't writeable and enableOfflineQueue options is false";

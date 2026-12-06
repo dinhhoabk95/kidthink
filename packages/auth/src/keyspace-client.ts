@@ -1,4 +1,4 @@
-import type { MinimalRedisClient } from "./redis-secondary-storage.js";
+import type { AuthKeyspaceClient } from "./keyspace-secondary-storage.js";
 
 export interface AuthCoordinatorRpcPort {
   kvGet(key: string): Promise<string | null>;
@@ -14,12 +14,12 @@ export interface AuthCoordinatorRpcPort {
   readonly kvDeleteByPrefix?: (prefix: string) => Promise<number>;
 }
 
-let overrideRedisClient: MinimalRedisClient | undefined;
+let overrideKeyspaceClient: AuthKeyspaceClient | undefined;
 let registeredDoPort: AuthCoordinatorRpcPort | undefined;
 
-export function createDurableObjectRedisClient(
+export function createDurableObjectKeyspaceClient(
   port: AuthCoordinatorRpcPort
-): MinimalRedisClient {
+): AuthKeyspaceClient {
   return {
     get: (key) => port.kvGet(key),
     getdel: (key) => port.kvGetDel(key),
@@ -45,20 +45,20 @@ export function registerAuthCoordinatorPort(
   registeredDoPort = port;
 }
 
-function resolveActiveClient(): MinimalRedisClient {
-  if (overrideRedisClient) {
-    return overrideRedisClient;
+function resolveActiveClient(): AuthKeyspaceClient {
+  if (overrideKeyspaceClient) {
+    return overrideKeyspaceClient;
   }
   const activeDoPort = registeredDoPort;
   if (activeDoPort) {
-    return createDurableObjectRedisClient(activeDoPort);
+    return createDurableObjectKeyspaceClient(activeDoPort);
   }
   // BR-AUT-31: không fallback sang file/memory/DB. Cloudflare nối `AuthCoordinatorDO`;
   // dev/test nối `AuthCoordinatorEngine` chạy trên SQLite (`@mindkid/local-runtime`, D15).
   throw new Error("Auth coordinator port is not registered (BR-AUT-31).");
 }
 
-const dynamicAuthRedisClient: MinimalRedisClient = {
+const dynamicAuthKeyspaceClient: AuthKeyspaceClient = {
   get: (key) => resolveActiveClient().get(key),
   getdel: (key) => {
     const client = resolveActiveClient();
@@ -91,12 +91,12 @@ const dynamicAuthRedisClient: MinimalRedisClient = {
   },
 };
 
-export function getAuthRedisClient(): MinimalRedisClient {
-  return dynamicAuthRedisClient;
+export function getAuthKeyspaceClient(): AuthKeyspaceClient {
+  return dynamicAuthKeyspaceClient;
 }
 
-export function setAuthRedisClient(
-  client: MinimalRedisClient | undefined
+export function setAuthKeyspaceClient(
+  client: AuthKeyspaceClient | undefined
 ): void {
-  overrideRedisClient = client;
+  overrideKeyspaceClient = client;
 }

@@ -2,8 +2,8 @@ import { createHmac } from "node:crypto";
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import {
-  InMemoryRedisClient,
-  setAuthRedisClient,
+  InMemoryAuthKeyspace,
+  setAuthKeyspaceClient,
   type UserTokenPayload,
 } from "@mindkid/auth";
 import {
@@ -193,7 +193,7 @@ let currentTotpSecret = "";
 let storedBackupCodes: string[] = [];
 
 beforeAll(async () => {
-  setAuthRedisClient(new InMemoryRedisClient());
+  setAuthKeyspaceClient(new InMemoryAuthKeyspace());
   resetBetterAuthInstancesForTests();
 
   const db = getOwnerDb();

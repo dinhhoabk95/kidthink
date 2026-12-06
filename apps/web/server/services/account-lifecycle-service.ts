@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { writeAudit } from "@mindkid/audit";
 import {
-  getAuthRedisClient,
+  getAuthKeyspaceClient,
   getDummyPasswordHash,
   MfaAttemptGuard,
   verifyBetterAuthTotp,
@@ -297,7 +297,7 @@ export async function verifyCancelDeletionCredentials(
   }
 
   if (foundUser.twoFactorEnabled) {
-    const attemptGuard = new MfaAttemptGuard(getAuthRedisClient());
+    const attemptGuard = new MfaAttemptGuard(getAuthKeyspaceClient());
     await attemptGuard.assertNotLocked("user", foundUser.id, now);
 
     const mfa = await repos.authAccounts.findUserTwoFactorForAuth(foundUser.id);

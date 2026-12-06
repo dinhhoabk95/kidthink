@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  createRedisSecondaryStorage,
+  createKeyspaceSecondaryStorage,
   deriveInstanceSecret,
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
   type ManagerTokenPayload,
   requireManagerAuth,
   requireRole,
@@ -12,7 +12,7 @@ import {
 } from "#src/index";
 
 describe("Security Evidence — Better Auth Dual-Instance Boundaries (Task #319)", () => {
-  it("BR-ACT-01, BR-ACT-02 & BR-AUT-39: Separate guards, separate HMAC secrets, and isolated Redis namespaces", async () => {
+  it("BR-ACT-01, BR-ACT-02 & BR-AUT-39: Separate guards, separate HMAC secrets, and isolated keyspace namespaces", async () => {
     const userPayload: UserTokenPayload = {
       user_id: 1,
       display_name: "User One",
@@ -40,9 +40,9 @@ describe("Security Evidence — Better Auth Dual-Instance Boundaries (Task #319)
       deriveInstanceSecret(rootSecret, "manager")
     );
 
-    const redis = new InMemoryRedisClient();
-    const userStorage = createRedisSecondaryStorage(redis, "user");
-    const managerStorage = createRedisSecondaryStorage(redis, "manager");
+    const keyspace = new InMemoryAuthKeyspace();
+    const userStorage = createKeyspaceSecondaryStorage(keyspace, "user");
+    const managerStorage = createKeyspaceSecondaryStorage(keyspace, "manager");
 
     await userStorage.set("session:tok123", '{"userId":"1"}', 3600);
     expect(await managerStorage.get("session:tok123")).toBeNull();

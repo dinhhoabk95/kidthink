@@ -16,18 +16,18 @@ import {
 import { DB_AUTH_METHOD, DB_USER_STATUS } from "./enum-values.js";
 import { deriveInstanceSecret } from "./hmac-secret.js";
 import {
+  type AuthKeyspaceClient,
+  consumeSocialSignupConsentTicket,
+  createKeyspaceSecondaryStorage,
+  SOCIAL_SIGNUP_CONSENT_COOKIE,
+  type SocialSignupConsentPayload,
+} from "./keyspace-secondary-storage.js";
+import {
   MFA_LOCK_SECONDS,
   MFA_MAX_FAILURES,
   MfaAttemptGuard,
 } from "./mfa-lockout.js";
 import { hashPassword, verifyPassword } from "./password.js";
-import {
-  consumeSocialSignupConsentTicket,
-  createRedisSecondaryStorage,
-  type MinimalRedisClient,
-  SOCIAL_SIGNUP_CONSENT_COOKIE,
-  type SocialSignupConsentPayload,
-} from "./redis-secondary-storage.js";
 import {
   alignNewSessionCookies,
   assertActiveOrPendingUserStatus,
@@ -71,7 +71,7 @@ export const REAUTH_FRESH_AGE_SECONDS = 300;
 export interface CreateMindKidUserAuthDeps {
   readonly db: Parameters<typeof drizzleAdapter>[0];
   readonly schema: UserAuthSchemaTables;
-  readonly redis: MinimalRedisClient;
+  readonly keyspace: AuthKeyspaceClient;
   readonly rootSecret: string;
   readonly siteUrl: string;
   readonly trustedOrigins: readonly string[];
@@ -133,9 +133,9 @@ function buildSocialProviders(oauth: CreateMindKidUserAuthDeps["oauth"]) {
 export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
   const resolvedRpId = deps.rpId ?? new URL(deps.siteUrl).hostname;
   const secondaryStorage = wrapSecondaryStorageForBetterAuth(
-    createRedisSecondaryStorage(deps.redis, "user")
+    createKeyspaceSecondaryStorage(deps.keyspace, "user")
   );
-  const mfaGuard = new MfaAttemptGuard(deps.redis);
+  const mfaGuard = new MfaAttemptGuard(deps.keyspace);
   const pendingAuth2faUserByCtx = new WeakMap<object, number>();
   const pendingMfaActivationByCtx = new WeakMap<object, number>();
 
@@ -147,7 +147,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
     const pendingUserId = await resolvePendingTwoFactorAccountId({
       ctx,
       namespace: "user",
-      redis: deps.redis,
+      keyspace: deps.keyspace,
       rawTf,
       tfCookieName: tfCookie.name,
       pendingAuthAccountByCtx: pendingAuth2faUserByCtx,
@@ -158,7 +158,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
       const uid = Number(activeSession.user.id);
       await runBetterAuthCallback(() => mfaGuard.reset("user", uid));
       if (rawTf) {
-        await clearPending2faAccountByCookie(deps.redis, "user", rawTf);
+        await clearPending2faAccountByCookie(deps.keyspace, "user", rawTf);
       }
       if (pendingMfaActivationByCtx.get(ctx.context) !== undefined) {
         await revokeOtherInstanceSessions({
@@ -230,7 +230,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
       await issueTwoFactorChallengeAndRevokeSession({
         ctx,
         namespace: "user",
-        redis: deps.redis,
+        keyspace: deps.keyspace,
         rememberMe: false,
       });
       return ctx.json({
@@ -245,7 +245,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
     ) {
       return await handleOAuthSignInMfaAfter({
         ctx,
-        redis: deps.redis,
+        keyspace: deps.keyspace,
         siteUrl: deps.siteUrl,
       });
     }
@@ -320,7 +320,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
         ctx,
         path,
         namespace: "user",
-        redis: deps.redis,
+        keyspace: deps.keyspace,
         mfaGuard,
         pendingAuthAccountByCtx: pendingAuth2faUserByCtx,
         pendingMfaActivationByCtx,
@@ -572,7 +572,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
             (ctx.body ?? {}) as SignInBodyPayload,
             ipAddress,
             deps.callbacks,
-            deps.redis
+            deps.keyspace
           );
         }
         if (path === "/sign-up/email") {
@@ -581,7 +581,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
             ipAddress,
             userAgent,
             deps.callbacks,
-            deps.redis
+            deps.keyspace
           );
           return;
         }
@@ -609,7 +609,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
               );
               const ticket: SocialSignupConsentPayload | null =
                 await runBetterAuthCallback(() =>
-                  consumeSocialSignupConsentTicket(deps.redis, consentToken)
+                  consumeSocialSignupConsentTicket(deps.keyspace, consentToken)
                 );
               if (!ticket) {
                 throw new APIError("UNPROCESSABLE_ENTITY", {
@@ -624,7 +624,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
                   privacyRequirementAt: ticket.privacyRequirementAt,
                 });
               });
-              await setPendingConsentMeta(deps.redis, user.email, {
+              await setPendingConsentMeta(deps.keyspace, user.email, {
                 ipAddress: ticket.ipAddress,
                 userAgent: ticket.userAgent,
               });
@@ -644,7 +644,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
           },
           after: async (user, ctx) => {
             const meta = await consumePendingConsentMeta(
-              deps.redis,
+              deps.keyspace,
               user.email
             );
             if (deps.callbacks?.recordInitialConsents) {
@@ -721,7 +721,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
               String(session.userId),
               body,
               ctx?.headers,
-              deps.redis
+              deps.keyspace
             );
             const ttlSeconds = isRemembered
               ? REMEMBER_MAX_TTL_SECONDS

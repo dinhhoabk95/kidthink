@@ -4,8 +4,15 @@ import { describe, expect, it } from "vitest";
 import {
   createMindKidManagerAuth,
   createMindKidUserAuth,
-  InMemoryRedisClient,
+  InMemoryAuthKeyspace,
 } from "#src/index";
+
+/** Mock DB: các test này chỉ khởi tạo auth, không bao giờ chạm truy vấn thật. */
+const noopExecutors = {
+  get: () => Promise.resolve([]),
+  all: () => Promise.resolve([]),
+  run: () => Promise.resolve({ changes: 0, lastInsertRowid: 0 }),
+};
 
 const dummyCols = {
   id: text("id").primaryKey(),
@@ -15,8 +22,8 @@ const dummyCols = {
 
 describe("Better Auth Dual-Instance Initialization (BR-AUT-39, BR-AUT-45)", () => {
   it("initializes both userAuth and managerAuth with twoFactor and passkey plugins without conflict", () => {
-    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
-    const redis = new InMemoryRedisClient();
+    const mockDb = drizzle(noopExecutors);
+    const keyspace = new InMemoryAuthKeyspace();
     const rootSecret = "0123456789abcdef0123456789abcdef";
 
     const userAuth = createMindKidUserAuth({
@@ -29,7 +36,7 @@ describe("Better Auth Dual-Instance Initialization (BR-AUT-39, BR-AUT-45)", () =
         userTwoFactors: sqliteTable("user_two_factors", dummyCols),
         userPasskeys: sqliteTable("user_passkeys", dummyCols),
       },
-      redis,
+      keyspace,
       rootSecret,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000"],
@@ -46,7 +53,7 @@ describe("Better Auth Dual-Instance Initialization (BR-AUT-39, BR-AUT-45)", () =
         managerTwoFactors: sqliteTable("manager_two_factors", dummyCols),
         managerPasskeys: sqliteTable("manager_passkeys", dummyCols),
       },
-      redis,
+      keyspace,
       rootSecret,
       siteUrl: "http://localhost:3000",
       trustedOrigins: ["http://localhost:3000", "http://localhost:3001"],

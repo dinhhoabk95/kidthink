@@ -1,4 +1,4 @@
-import { InMemoryRedisClient, setAuthRedisClient } from "@mindkid/auth";
+import { InMemoryAuthKeyspace, setAuthKeyspaceClient } from "@mindkid/auth";
 import {
   CONSENT_TYPE,
   consentRequirements,
@@ -64,7 +64,7 @@ async function readConsentMarkers(): Promise<{
 
 describe("Task 7 — Real Human End-to-End Better Auth Lifecycle", () => {
   beforeEach(() => {
-    setAuthRedisClient(new InMemoryRedisClient());
+    setAuthKeyspaceClient(new InMemoryAuthKeyspace());
     resetBetterAuthInstancesForTests();
   });
 

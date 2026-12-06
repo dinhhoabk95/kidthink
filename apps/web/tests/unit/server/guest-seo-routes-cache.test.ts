@@ -56,7 +56,7 @@ function makeGuestHttpEvent(url: string): H3Event {
   return createEvent(req, res);
 }
 
-describe("Guest SEO API Handlers — Valkey caching & invalidation integration", () => {
+describe("Guest SEO API Handlers — cache & invalidation integration", () => {
   beforeEach(() => {
     cacheStore.clear();
     vi.clearAllMocks();

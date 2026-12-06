@@ -3,9 +3,9 @@ import { repoPath } from "@mindkid/config/paths";
 import type { H3Event } from "h3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mockRedisSet = vi.fn();
-const mockRedisGet = vi.fn();
-const mockRedisDel = vi.fn();
+const mockKeyspaceSet = vi.fn();
+const mockKeyspaceGet = vi.fn();
+const mockKeyspaceDel = vi.fn();
 
 vi.mock("h3", () => ({
   defineEventHandler: <T>(fn: T): T => fn,
@@ -19,10 +19,10 @@ vi.mock("@mindkid/auth", () => ({
   buildAuthSentinelKey: (namespace: string, token: string) =>
     `auth:v1:${namespace}:sentinel:${token}`,
   generateTokenHex: () => "deadbeefcafebabe",
-  getAuthRedisClient: () => ({
-    set: mockRedisSet,
-    get: mockRedisGet,
-    del: mockRedisDel,
+  getAuthKeyspaceClient: () => ({
+    set: mockKeyspaceSet,
+    get: mockKeyspaceGet,
+    del: mockKeyspaceDel,
   }),
 }));
 
@@ -48,9 +48,9 @@ const mockedGetWaitingCount = vi.mocked(getWaitingCount);
 
 function setupHealthyDependencies(): void {
   mockedGetWaitingCount.mockResolvedValue(0);
-  mockRedisSet.mockResolvedValue("OK");
-  mockRedisGet.mockResolvedValue("deadbeefcafebabe");
-  mockRedisDel.mockResolvedValue(1);
+  mockKeyspaceSet.mockResolvedValue("OK");
+  mockKeyspaceGet.mockResolvedValue("deadbeefcafebabe");
+  mockKeyspaceDel.mockResolvedValue(1);
 }
 
 const HEALTH_TOKEN = "t".repeat(40);
@@ -86,7 +86,7 @@ describe("Health Check API (BR-HLT-01..06)", () => {
         statusCode: 404,
       });
     }
-    expect(mockRedisSet).not.toHaveBeenCalled();
+    expect(mockKeyspaceSet).not.toHaveBeenCalled();
     expect(mockedGetWaitingCount).not.toHaveBeenCalled();
   });
 
@@ -112,17 +112,17 @@ describe("Health Check API (BR-HLT-01..06)", () => {
     );
 
     const expectedKey = "auth:v1:user:sentinel:deadbeefcafebabe";
-    expect(mockRedisSet).toHaveBeenCalledWith(
+    expect(mockKeyspaceSet).toHaveBeenCalledWith(
       expectedKey,
       "deadbeefcafebabe",
       "EX",
       5
     );
-    expect(mockRedisGet).toHaveBeenCalledWith(expectedKey);
-    expect(mockRedisDel).toHaveBeenCalledWith(expectedKey);
+    expect(mockKeyspaceGet).toHaveBeenCalledWith(expectedKey);
+    expect(mockKeyspaceDel).toHaveBeenCalledWith(expectedKey);
   });
 
-  it("Ca âm BR-HLT-01 & BR-HLT-03: tắt PostgreSQL → 503, không phải 200, phát alert", async () => {
+  it("Ca âm BR-HLT-01 & BR-HLT-03: tắt database → 503, không phải 200, phát alert", async () => {
     // Không mock DB (BR-TST-02): tiêm lỗi qua seam `pingDb` của service.
     const result = await runSystemHealthCheck(undefined, {
       pingDb: () => Promise.reject(new Error("Connection refused")),
@@ -140,13 +140,13 @@ describe("Health Check API (BR-HLT-01..06)", () => {
   });
 
   it("Ca âm BR-HLT-02 & BR-HLT-03: auth keyspace ghi được nhưng đọc lại sentinel sai giá trị → 503 + alert và vẫn xoá sentinel", async () => {
-    mockRedisGet.mockResolvedValue("corrupted-value");
+    mockKeyspaceGet.mockResolvedValue("corrupted-value");
 
     const response = await handler(mockEvent);
 
     expect(response).toEqual({ status: "error" });
     expect(setResponseStatus).toHaveBeenCalledWith(mockEvent, 503);
-    expect(mockRedisDel).toHaveBeenCalledWith(
+    expect(mockKeyspaceDel).toHaveBeenCalledWith(
       "auth:v1:user:sentinel:deadbeefcafebabe"
     );
     expect(alert).toHaveBeenCalledWith(
@@ -183,7 +183,7 @@ describe("Health Check API (BR-HLT-01..06)", () => {
   });
 
   it("BR-HLT-06: khi smoke nhận non-200 (503) từ health check, workflow deploy abort và wrangler rollback", async () => {
-    mockRedisSet.mockRejectedValue(new Error("READONLY You can't write"));
+    mockKeyspaceSet.mockRejectedValue(new Error("READONLY You can't write"));
 
     const response = await handler(mockEvent);
     expect(response).toEqual({ status: "error" });

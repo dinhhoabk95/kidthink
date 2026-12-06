@@ -1,7 +1,7 @@
 import {
   hashPassword,
-  InMemoryRedisClient,
-  setAuthRedisClient,
+  InMemoryAuthKeyspace,
+  setAuthKeyspaceClient,
 } from "@mindkid/auth";
 import {
   auditLogs,
@@ -45,7 +45,7 @@ async function createManager(tag: string, mfaEnabled: boolean): Promise<Actor> {
 }
 
 beforeAll(async () => {
-  setAuthRedisClient(new InMemoryRedisClient());
+  setAuthKeyspaceClient(new InMemoryAuthKeyspace());
   admin = await createManager("admin", true);
   reviewer = await createManager("reviewer", true);
   target = await createManager("target", true);
