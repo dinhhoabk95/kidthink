@@ -2,6 +2,7 @@ import path from "node:path";
 import { resolveSqliteDatabasePath } from "@mindkid/db";
 
 export * from "./auth-runtime.js";
+export * from "./blob-storage.js";
 export * from "./queue-runtime.js";
 export * from "./timer-alarm.js";
 

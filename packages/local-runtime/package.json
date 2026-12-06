@@ -15,7 +15,8 @@
     "@mindkid/cache": "workspace:*",
     "@mindkid/config": "workspace:*",
     "@mindkid/db": "workspace:*",
-    "@mindkid/queue": "workspace:*"
+    "@mindkid/queue": "workspace:*",
+    "@mindkid/storage": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -1,3 +1,4 @@
+import { installLocalBlobStorage } from "@mindkid/local-runtime";
 import { assertAlertingReachable } from "@mindkid/queue";
 import { readErrorMessage } from "./errors.js";
 import { startBacklogMonitor } from "./monitor.js";
@@ -30,6 +31,7 @@ function main(): void {
   // v1 outcome backup-and-restore.md §1 exists to prevent.
   assertAlertingReachable();
 
+  installLocalBlobStorage();
   startWorker();
   startBacklogMonitor();
 

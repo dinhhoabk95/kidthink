@@ -768,6 +768,9 @@ importers:
       '@mindkid/queue':
         specifier: workspace:*
         version: link:../queue
+      '@mindkid/storage':
+        specifier: workspace:*
+        version: link:../storage
     devDependencies:
       '@types/node':
         specifier: ^26.6.6
