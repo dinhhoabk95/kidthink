@@ -3,7 +3,7 @@
  * Spec: docs/specs/08-quality/thinking-coverage-matrix.md
  *
  * Nguồn mặc định là **corpus seed trong repo**, không phải cơ sở dữ liệu dev.
- * Lý do đo được: cơ sở dữ liệu dev dùng chung `DATABASE_URL` với test tích hợp, nên nó
+ * Lý do đo được: cơ sở dữ liệu dev từng lẫn dữ liệu do test sinh ra, nên nó
  * chứa 281 hàng `game_templates` (gồm `GT-999`, `GT-212`, … do test sinh) và 1854 hàng
  * `game_levels`. Đo trên đó thì ma trận phủ báo `C1 3-4: 1444` và năm competency còn lại
  * bằng 0 — một con số không nói gì về catalog thật.

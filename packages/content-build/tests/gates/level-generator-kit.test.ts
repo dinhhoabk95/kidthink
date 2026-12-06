@@ -58,11 +58,11 @@ describe("Level Generator Kit — Task #121 & Task #197 (BR-LGK-01..10)", () => 
     }
   });
 
-  it("Scenario: BR-LGK-04 — bộ sinh không mở database (DATABASE_URL không tồn tại)", () => {
-    const origUrl = process.env.DATABASE_URL;
+  it("Scenario: BR-LGK-04 — bộ sinh không mở database (SQLITE_DATA_DIR trỏ thư mục không tồn tại)", () => {
+    const origDir = process.env.SQLITE_DATA_DIR;
     try {
-      process.env.DATABASE_URL =
-        "postgres://fake:fake@nonexistent.domain.local:5432/fake";
+      process.env.SQLITE_DATA_DIR =
+        "/nonexistent/mindkid-gate-must-not-open-db";
       const result = generateLevelsCore({
         engine: "GT-001",
         count: 5,
@@ -74,7 +74,11 @@ describe("Level Generator Kit — Task #121 & Task #197 (BR-LGK-01..10)", () => 
       expect(result.writtenCount).toBe(5);
       expect(result.items.length).toBe(5);
     } finally {
-      process.env.DATABASE_URL = origUrl;
+      if (origDir === undefined) {
+        delete process.env.SQLITE_DATA_DIR;
+      } else {
+        process.env.SQLITE_DATA_DIR = origDir;
+      }
     }
   });
 

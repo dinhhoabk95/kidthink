@@ -1,5 +1,5 @@
-import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { drizzle } from "drizzle-orm/postgres-js";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { describe, expect, it } from "vitest";
 import {
   createMindKidManagerAuth,
@@ -9,25 +9,25 @@ import {
 
 const dummyCols = {
   id: text("id").primaryKey(),
-  createdAt: timestamp("created_at").notNull(),
-  updatedAt: timestamp("updated_at").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 };
 
 describe("Better Auth Dual-Instance Initialization (BR-AUT-39, BR-AUT-45)", () => {
   it("initializes both userAuth and managerAuth with twoFactor and passkey plugins without conflict", () => {
-    const mockDb = drizzle.mock();
+    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
     const redis = new InMemoryRedisClient();
     const rootSecret = "0123456789abcdef0123456789abcdef";
 
     const userAuth = createMindKidUserAuth({
       db: mockDb,
       schema: {
-        users: pgTable("users", dummyCols),
-        userAccounts: pgTable("user_accounts", dummyCols),
-        userSessions: pgTable("user_sessions", dummyCols),
-        userVerifications: pgTable("user_verifications", dummyCols),
-        userTwoFactors: pgTable("user_two_factors", dummyCols),
-        userPasskeys: pgTable("user_passkeys", dummyCols),
+        users: sqliteTable("users", dummyCols),
+        userAccounts: sqliteTable("user_accounts", dummyCols),
+        userSessions: sqliteTable("user_sessions", dummyCols),
+        userVerifications: sqliteTable("user_verifications", dummyCols),
+        userTwoFactors: sqliteTable("user_two_factors", dummyCols),
+        userPasskeys: sqliteTable("user_passkeys", dummyCols),
       },
       redis,
       rootSecret,
@@ -39,12 +39,12 @@ describe("Better Auth Dual-Instance Initialization (BR-AUT-39, BR-AUT-45)", () =
     const managerAuth = createMindKidManagerAuth({
       db: mockDb,
       schema: {
-        managers: pgTable("managers", dummyCols),
-        managerAccounts: pgTable("manager_accounts", dummyCols),
-        managerSessions: pgTable("manager_sessions", dummyCols),
-        managerVerifications: pgTable("manager_verifications", dummyCols),
-        managerTwoFactors: pgTable("manager_two_factors", dummyCols),
-        managerPasskeys: pgTable("manager_passkeys", dummyCols),
+        managers: sqliteTable("managers", dummyCols),
+        managerAccounts: sqliteTable("manager_accounts", dummyCols),
+        managerSessions: sqliteTable("manager_sessions", dummyCols),
+        managerVerifications: sqliteTable("manager_verifications", dummyCols),
+        managerTwoFactors: sqliteTable("manager_two_factors", dummyCols),
+        managerPasskeys: sqliteTable("manager_passkeys", dummyCols),
       },
       redis,
       rootSecret,

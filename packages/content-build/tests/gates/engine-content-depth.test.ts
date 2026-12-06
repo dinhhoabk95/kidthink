@@ -50,16 +50,20 @@ describe("Sàn chiều sâu mỗi engine — Task #122 (BR-ECD-01..13)", () => {
     expect(formatted).toContain(`${report.totalEngines} engine active`);
   });
 
-  it("Scenario: Cổng không mở kết nối database (DATABASE_URL trỏ host giả)", () => {
-    const origUrl = process.env.DATABASE_URL;
+  it("Scenario: Cổng không mở kết nối database (SQLITE_DATA_DIR trỏ thư mục không tồn tại)", () => {
+    const origDir = process.env.SQLITE_DATA_DIR;
     try {
-      process.env.DATABASE_URL =
-        "postgres://fake:fake@nonexistent.domain.local:5432/fake";
+      process.env.SQLITE_DATA_DIR =
+        "/nonexistent/mindkid-gate-must-not-open-db";
       const config = loadEngineDepthConfig();
       const report = evaluateEngineDepth(ALL_SEED_LEVELS, config);
       expect(report.passed).toBe(true);
     } finally {
-      process.env.DATABASE_URL = origUrl;
+      if (origDir === undefined) {
+        delete process.env.SQLITE_DATA_DIR;
+      } else {
+        process.env.SQLITE_DATA_DIR = origDir;
+      }
     }
   });
 

@@ -2,7 +2,6 @@ import fs from "node:fs";
 import { cpus } from "node:os";
 import path from "node:path";
 import { defineConfig, mergeConfig, type ViteUserConfig } from "vitest/config";
-import { testDatabaseUrls } from "./test-database.ts";
 
 /**
  * Config vitest dùng chung cho mọi workspace (cấu hình chung sống ở đúng một
@@ -165,9 +164,6 @@ export const WORKSPACE_TEST_EXCLUDE: readonly string[] = [
   "**/fixtures/**",
 ];
 
-const NO_DATABASE_URL =
-  "postgresql://mindkid_no_db:mindkid_no_db@127.0.0.1:5433/mindkid_khong_co_database_cho_test_thuan";
-
 const TEST_SQLITE_DATA_DIR = path.join(REPO_ROOT, ".data", "sqlite-test");
 
 export interface WorkspaceTestOptions {
@@ -187,7 +183,6 @@ export function defineWorkspaceTest(
   options: WorkspaceTestOptions = {}
 ): ViteUserConfig {
   const usesDatabase = options.database ?? true;
-  const { owner, app } = testDatabaseUrls();
   const base = defineConfig({
     resolve: { alias: workspaceAliases() },
     test: {
@@ -199,14 +194,10 @@ export function defineWorkspaceTest(
         ? {
             DB_CONNECTION: "sqlite",
             SQLITE_DATA_DIR: TEST_SQLITE_DATA_DIR,
-            DATABASE_URL: owner,
-            DATABASE_URL_APP: app,
           }
         : {
             DB_CONNECTION: "sqlite",
             SQLITE_DATA_DIR: ":memory:",
-            DATABASE_URL: NO_DATABASE_URL,
-            DATABASE_URL_APP: NO_DATABASE_URL,
           },
       ...(usesDatabase ? { globalSetup: [DATABASE_GLOBAL_SETUP] } : {}),
       ...(usesDatabase ? SEQUENTIAL_DEFAULTS : PARALLEL_DEFAULTS),

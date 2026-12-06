@@ -16,8 +16,7 @@
     "@mindkid/errors": "workspace:*",
     "@mindkid/shared": "workspace:*",
     "@mindkid/taxonomy": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.5",
-    "postgres": "^4.1.1"
+    "drizzle-orm": "1.0.0-rc.5"
   },
   "devDependencies": {
     "drizzle-kit": "1.0.0-rc.5",

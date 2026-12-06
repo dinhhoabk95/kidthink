@@ -3,7 +3,6 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync as NodeDatabaseSync } from "node:sqlite";
-import { testDatabaseUrls } from "@mindkid/config/vitest/test-database";
 import { getTableName, is } from "drizzle-orm";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { resolveSqliteDatabasePath } from "#src/drivers/sqlite-local-driver";
@@ -15,7 +14,6 @@ interface NodeSqliteModule {
   readonly DatabaseSync: typeof NodeDatabaseSync;
 }
 
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 const SAFE_IDENT_REGEX = /^[a-zA-Z0-9_]+$/;
 const PREPARED_FLAG = "MINDKID_TEST_DB_PREPARED";
 const RUN_LOCK_KEY = "8314002";
@@ -53,16 +51,6 @@ export function extractTableNamesFromSchema(schemaObj: object): string[] {
 
 export const TABLES = extractTableNamesFromSchema(schema);
 
-/** BR-TST-05: destructive test cleanup may only target this machine. */
-export function assertDisposableDatabaseUrl(databaseUrl: string): void {
-  const { hostname } = new URL(databaseUrl);
-  if (!LOOPBACK_HOSTS.has(hostname)) {
-    throw new Error(
-      "Refusing destructive test cleanup: DATABASE_URL must use a loopback host"
-    );
-  }
-}
-
 export function assertDisposableSqliteDir(dataDir: string): void {
   if (dataDir === ":memory:") {
     return;
@@ -84,10 +72,6 @@ export function assertDisposableSqliteDir(dataDir: string): void {
 
 function resolveTargetSqliteDir(target?: string): string {
   if (!target) {
-    return process.env.SQLITE_DATA_DIR || TEST_SQLITE_FALLBACK_DIR;
-  }
-  if (target.startsWith("postgres://") || target.startsWith("postgresql://")) {
-    assertDisposableDatabaseUrl(target);
     return process.env.SQLITE_DATA_DIR || TEST_SQLITE_FALLBACK_DIR;
   }
   return target;
@@ -170,15 +154,10 @@ function isPidAlive(pid: number): boolean {
 }
 
 export async function acquireRunLock(
-  lockDirOrUrl: string = TEST_SQLITE_FALLBACK_DIR,
+  lockDir: string = TEST_SQLITE_FALLBACK_DIR,
   key: string | number = RUN_LOCK_KEY
 ): Promise<() => void> {
-  const baseDir =
-    lockDirOrUrl.startsWith("postgres://") ||
-    lockDirOrUrl.startsWith("postgresql://") ||
-    lockDirOrUrl === ":memory:"
-      ? TEST_SQLITE_FALLBACK_DIR
-      : lockDirOrUrl;
+  const baseDir = lockDir === ":memory:" ? TEST_SQLITE_FALLBACK_DIR : lockDir;
   fs.mkdirSync(baseDir, { recursive: true });
   const lockPath = path.join(baseDir, `.vitest-run-${String(key)}.lock`);
 
@@ -226,9 +205,6 @@ export default async function setup(): Promise<(() => void) | undefined> {
   if (!claimDatabasePreparation()) {
     return;
   }
-  const url = testDatabaseUrls().owner;
-  assertDisposableDatabaseUrl(url);
-
   const targetDir = process.env.SQLITE_DATA_DIR || TEST_SQLITE_FALLBACK_DIR;
   assertDisposableSqliteDir(targetDir);
 

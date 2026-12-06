@@ -3,15 +3,8 @@ import {
   RateLimitedError,
   ServiceUnavailableError,
 } from "@mindkid/errors/common";
-import {
-  boolean,
-  integer,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
-import { drizzle } from "drizzle-orm/postgres-js";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { describe, expect, it } from "vitest";
 import {
   createMindKidManagerAuth,
@@ -23,158 +16,218 @@ import {
 } from "#src/index";
 
 const userSchema = {
-  users: pgTable("users", {
-    id: serial("id").primaryKey(),
+  users: sqliteTable("users", {
+    id: integer("id").primaryKey(),
     uuid: text("uuid"),
     email: text("email").notNull(),
     displayName: text("display_name").notNull(),
-    emailVerified: boolean("email_verified").default(false),
+    emailVerified: integer("email_verified", { mode: "boolean" }).default(
+      false
+    ),
     image: text("image"),
-    twoFactorEnabled: boolean("two_factor_enabled").default(false),
+    twoFactorEnabled: integer("two_factor_enabled", {
+      mode: "boolean",
+    }).default(false),
     status: text("status").default("pending_verification"),
-    emailVerifiedAt: timestamp("email_verified_at"),
+    emailVerifiedAt: integer("email_verified_at", { mode: "timestamp_ms" }),
     sessionVersion: integer("session_version").default(0),
-    purgeAt: timestamp("purge_at"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    purgeAt: integer("purge_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  userAccounts: pgTable("user_accounts", {
-    id: serial("id").primaryKey(),
+  userAccounts: sqliteTable("user_accounts", {
+    id: integer("id").primaryKey(),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: integer("user_id").notNull(),
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at"),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+    accessTokenExpiresAt: integer("access_token_expires_at", {
+      mode: "timestamp_ms",
+    }),
+    refreshTokenExpiresAt: integer("refresh_token_expires_at", {
+      mode: "timestamp_ms",
+    }),
     scope: text("scope"),
     password: text("password_hash"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  userSessions: pgTable("user_sessions", {
-    id: serial("id").primaryKey(),
+  userSessions: sqliteTable("user_sessions", {
+    id: integer("id").primaryKey(),
     userId: integer("user_id").notNull(),
     token: text("token").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
     authMethod: text("auth_method").default("password"),
-    reauthAt: timestamp("reauth_at"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    reauthAt: integer("reauth_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  userVerifications: pgTable("user_verifications", {
-    id: serial("id").primaryKey(),
+  userVerifications: sqliteTable("user_verifications", {
+    id: integer("id").primaryKey(),
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  userTwoFactors: pgTable("user_two_factors", {
-    id: serial("id").primaryKey(),
+  userTwoFactors: sqliteTable("user_two_factors", {
+    id: integer("id").primaryKey(),
     userId: integer("user_id").notNull(),
     secret: text("secret").notNull(),
     backupCodes: text("backup_codes").notNull(),
-    verified: boolean("verified").default(true),
+    verified: integer("verified", { mode: "boolean" }).default(true),
     failedVerificationCount: integer("failed_verification_count").default(0),
-    lockedUntil: timestamp("locked_until"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  userPasskeys: pgTable("user_passkeys", {
-    id: serial("id").primaryKey(),
+  userPasskeys: sqliteTable("user_passkeys", {
+    id: integer("id").primaryKey(),
     name: text("name"),
     publicKey: text("public_key").notNull(),
     userId: integer("user_id").notNull(),
     credentialID: text("credential_id").notNull(),
     counter: integer("counter").default(0),
     deviceType: text("device_type").notNull(),
-    backedUp: boolean("backed_up").default(false),
+    backedUp: integer("backed_up", { mode: "boolean" }).default(false),
     transports: text("transports"),
     aaguid: text("aaguid"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
 };
 
 const managerSchema = {
-  managers: pgTable("managers", {
-    id: serial("id").primaryKey(),
+  managers: sqliteTable("managers", {
+    id: integer("id").primaryKey(),
     uuid: text("uuid"),
     email: text("email").notNull(),
     passwordHash: text("password_hash").default(""),
     displayName: text("display_name").notNull(),
-    emailVerified: boolean("email_verified").default(true),
+    emailVerified: integer("email_verified", { mode: "boolean" }).default(true),
     image: text("image"),
     role: text("role").default("super_admin"),
-    mfaEnabled: boolean("mfa_enabled").default(false),
+    mfaEnabled: integer("mfa_enabled", { mode: "boolean" }).default(false),
     sessionVersion: integer("session_version").default(0),
-    isActive: boolean("is_active").default(true),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    isActive: integer("is_active", { mode: "boolean" }).default(true),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  managerAccounts: pgTable("manager_accounts", {
-    id: serial("id").primaryKey(),
+  managerAccounts: sqliteTable("manager_accounts", {
+    id: integer("id").primaryKey(),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: integer("manager_id").notNull(),
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at"),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+    accessTokenExpiresAt: integer("access_token_expires_at", {
+      mode: "timestamp_ms",
+    }),
+    refreshTokenExpiresAt: integer("refresh_token_expires_at", {
+      mode: "timestamp_ms",
+    }),
     scope: text("scope"),
     password: text("password_hash"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  managerSessions: pgTable("manager_sessions", {
-    id: serial("id").primaryKey(),
+  managerSessions: sqliteTable("manager_sessions", {
+    id: integer("id").primaryKey(),
     userId: integer("manager_id").notNull(),
     token: text("token").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
     authMethod: text("auth_method").default("password"),
-    reauthAt: timestamp("reauth_at"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    reauthAt: integer("reauth_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  managerVerifications: pgTable("manager_verifications", {
-    id: serial("id").primaryKey(),
+  managerVerifications: sqliteTable("manager_verifications", {
+    id: integer("id").primaryKey(),
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  managerTwoFactors: pgTable("manager_two_factors", {
-    id: serial("id").primaryKey(),
+  managerTwoFactors: sqliteTable("manager_two_factors", {
+    id: integer("id").primaryKey(),
     userId: integer("manager_id").notNull(),
     secret: text("secret").notNull(),
     backupCodes: text("backup_codes").notNull(),
-    verified: boolean("verified").default(true),
+    verified: integer("verified", { mode: "boolean" }).default(true),
     failedVerificationCount: integer("failed_verification_count").default(0),
-    lockedUntil: timestamp("locked_until"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
-  managerPasskeys: pgTable("manager_passkeys", {
-    id: serial("id").primaryKey(),
+  managerPasskeys: sqliteTable("manager_passkeys", {
+    id: integer("id").primaryKey(),
     name: text("name"),
     publicKey: text("public_key").notNull(),
     userId: integer("manager_id").notNull(),
     credentialID: text("credential_id").notNull(),
     counter: integer("counter").default(0),
     deviceType: text("device_type").notNull(),
-    backedUp: boolean("backed_up").default(false),
+    backedUp: integer("backed_up", { mode: "boolean" }).default(false),
     transports: text("transports"),
     aaguid: text("aaguid"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).$defaultFn(
+      () => new Date()
+    ),
   }),
 };
 
@@ -183,7 +236,7 @@ const SIX_DIGIT_PATTERN = /^\d{6}$/;
 
 describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
   it("P0 #1: maps AppError (429 RATE_LIMITED, 409 CONSENT_REQUIREMENT_CHANGED, 503 SERVICE_UNAVAILABLE) to HTTP status + JSON instead of 500", async () => {
-    const mockDb = drizzle.mock();
+    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
     const redis = new InMemoryRedisClient();
 
     const rateLimitedAuth = createMindKidUserAuth({
@@ -285,7 +338,7 @@ describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
   });
 
   it("P0 #2: blocks suspended/deleted user and inactive manager in session.create.before across all auth flows", async () => {
-    const mockDb = drizzle.mock();
+    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
     const redis = new InMemoryRedisClient();
 
     const userAuth = createMindKidUserAuth({
@@ -371,7 +424,7 @@ describe("Task #319 P0/P1 Better Auth Hardening (#10 items 1-10)", () => {
   });
 
   it("P1 #3 & P2 #8: sets freshAge=0, disables Better Auth changeEmail, strips OAuth tokens to null, and round-trips generateTotpCode", async () => {
-    const mockDb = drizzle.mock();
+    const mockDb = drizzle(() => Promise.resolve({ rows: [] }));
     const redis = new InMemoryRedisClient();
     let tokenAssertCalls = 0;
 

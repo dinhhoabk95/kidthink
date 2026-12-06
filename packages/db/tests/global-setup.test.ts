@@ -4,7 +4,6 @@ import { afterAll, describe, expect, it } from "vitest";
 import { resolveSqliteDatabasePath } from "#src/drivers/sqlite-local-driver";
 import {
   acquireRunLock,
-  assertDisposableDatabaseUrl,
   assertDisposableSqliteDir,
   claimDatabasePreparation,
   TABLES,
@@ -56,12 +55,7 @@ describe("global-setup: chỉ chuẩn bị database một lần cho mỗi lượ
 describe("global-setup: truncateAllTestTables", () => {
   const probeTable = `_test_truncate_probe_${Date.now()}_${Math.floor(Math.random() * 1_000_000)}`;
 
-  it("BR-TST-05: refuses to truncate a non-loopback database or dev sqlite dir", () => {
-    expect(() =>
-      assertDisposableDatabaseUrl(
-        "postgres://postgres:postgres@db.example.invalid:5432/mindkid"
-      )
-    ).toThrow("loopback");
+  it("BR-TST-05: refuses to truncate a dev sqlite dir", () => {
     expect(() =>
       assertDisposableSqliteDir("/var/opt/mindkid/sqlite")
     ).toThrow();
