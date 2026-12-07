@@ -1,14 +1,14 @@
 # Bản sắc Mầm non Việt Nam: "Tuổi thơ Việt × Giấy Gỗ Mộc"
 
-Tài liệu này quy định hướng mỹ thuật, chất liệu xúc giác, âm sắc ngũ cung và giọng văn đồng dao dành riêng cho **Thanh ghi Trẻ nhỏ** (`/play/**` trên `apps/web` và toàn bộ màn chơi Canvas 2D trong `packages/game-engine`), phục vụ chương trình 100 học phần tư duy [`koguma-curriculum-program.md`](../specs/05-content/koguma-curriculum-program.md).
+Tài liệu này quy định hướng mỹ thuật, chất liệu xúc giác, âm sắc ngũ cung và giọng văn đồng dao dành riêng cho **Thanh ghi Trẻ nhỏ** (`/play/**` trên `apps/web` và toàn bộ màn chơi Canvas 2D trong `packages/game-engine`).
 
 Mọi ràng buộc kỹ thuật bất biến vẫn thuộc quyền sở hữu của [`design-system-contract.md`](../specs/08-quality/design-system-contract.md), [`engine-render-contract.md`](../specs/01-platform/engine-render-contract.md) và [`feedback-and-celebration.md`](../specs/04-play/feedback-and-celebration.md).
 
 ---
 
-## 1. Triết lý thẩm mỹ: Tinh thần Kuno trên chất liệu tuổi thơ Việt
+## 1. Triết lý thẩm mỹ: Bàn học cụ tĩnh tại trên chất liệu tuổi thơ Việt
 
-Bề mặt trẻ kết hợp **sự tĩnh tại, trật tự của bàn học cụ gỗ Nhật Bản (Koguma-kai / Montessori)** với **chất liệu thủ công mộc mạc của tuổi thơ Việt Nam**:
+Bề mặt trẻ kết hợp **sự tĩnh tại, trật tự của bàn học cụ gỗ Montessori** với **chất liệu thủ công mộc mạc của tuổi thơ Việt Nam**:
 
 - **Không gian bàn học ấm và tĩnh**: Mặt nền gợi trang **giấy dó kem ấm** hoặc tấm **chiếu cói đan thưa**, giúp các vật thể học tập nổi bật rõ ràng mà không gây chói mắt trên máy tính bảng.
 - **Giáo cụ mộc cầm nắm được**: Khay chứa, rãnh đích, thẻ đếm và con rối gợi chất liệu **gỗ mộc vát cạnh, nan tre ngà, quạt nan, mẹt mây và đất nung tráng men dịu**.
@@ -77,9 +77,9 @@ Trải nghiệm thính giác trên bề mặt trẻ loại bỏ hoàn toàn âm 
 
 ---
 
-## 5. Giọng văn Cô giáo Mầm non, Đối thoại Kuno & Nhịp Đồng dao
+## 5. Giọng văn Cô giáo Mầm non, Đối thoại Gợi mở & Nhịp Đồng dao
 
-Bổ trợ cho [`06-voice.md`](06-voice.md), lời thoại hướng tới trẻ 3–6 tuổi tuân thủ tinh thần **đối thoại tư duy (*Taiwa Kyoiku*)** và âm điệu **đồng dao Việt Nam**:
+Bổ trợ cho [`06-voice.md`](06-voice.md), lời thoại hướng tới trẻ 3–6 tuổi tuân thủ tinh thần **đối thoại khơi gợi tư duy** và âm điệu **đồng dao Việt Nam**:
 
 ### 5.1 Ba quy chuẩn câu thoại cho trẻ
 1. **Câu dẫn nhiệm vụ ngắn gọn, giàu hình ảnh (`<= 12` từ)**:
@@ -88,7 +88,7 @@ Bổ trợ cho [`06-voice.md`](06-voice.md), lời thoại hướng tới trẻ 
    - *Không viết*: `"Hãy thực hiện phép phân tách số lượng 5 thành hai nhóm bất kỳ trên màn hình."` (khô cứng, vượt trần từ, văn phong người lớn).
 2. **Câu hỏi khơi gợi tư duy thay vì ra lệnh khô khan**:
    - Dùng lời rủ rê ấm áp của cô giáo mầm non và bạn Gấu Con: *"Bé thử xem..."*, *"Đố bé biết..."*, *"Bên nào nhiều hơn nhỉ?"*, *"Điều gì vừa đổi khác thế?"*.
-   - Ở thẻ hướng dẫn dành cho cha mẹ (hoạt động `offscreen`), luôn đính kèm 1 câu hỏi gợi mở *"Vì sao bé biết?"* để cha mẹ trò chuyện cùng con đúng phương pháp Kuno.
+   - Ở thẻ hướng dẫn dành cho cha mẹ (hoạt động `offscreen`), luôn đính kèm 1 câu hỏi gợi mở *"Vì sao bé biết?"* để cha mẹ trò chuyện cùng con.
 3. **Lời khích lệ mang nhịp đồng dao Việt Nam**:
    - Khi hoàn thành chặng chơi: khen nỗ lực quan sát và sự khéo léo bằng nhịp câu 4 chữ / lục bát vui tươi (*"Tinh mắt khéo tay, Gấu khen bé tài!"*, *"Một hai ba bốn, xếp gọn thật xinh!"*).
    - Khi trẻ đang loay hoay: khích lệ dịu dàng (*"Gần đúng rồi đó, mình ngắm lại chút nha!"*), không hối thúc thời gian.

@@ -165,10 +165,21 @@ export function findDropTargetsInEntities(
     return targets;
   }
   if (dragged?.role === "target") {
-    return all.filter((e) => e.role === "source" && e.state !== "correct");
+    const sources = all.filter(
+      (e) => e.role === "source" && e.state !== "correct"
+    );
+    if (sources.length > 0) {
+      return sources;
+    }
+    return all.filter(
+      (e) => e.id !== dragged.id && e.role === "target" && e.state !== "correct"
+    );
   }
   if (dragged) {
-    return all.filter((e) => e.id !== dragged.id && e.state !== "correct");
+    return all.filter(
+      (e) =>
+        e.id !== dragged.id && e.role !== "neutral" && e.state !== "correct"
+    );
   }
   return targets;
 }
@@ -205,7 +216,8 @@ export function buildDragFlight(
   hoveredTarget: ViewEntity | null,
   endPt: { x: number; y: number },
   wasValid: boolean,
-  startMs: number
+  startMs: number,
+  acceptsDrop = true
 ): GestureTransitionFlight | null {
   if (!(dragged && (dragged.glyph || dragged.label))) {
     return null;
@@ -222,7 +234,12 @@ export function buildDragFlight(
       kind: "snap_to_target",
     };
   }
-  if (!wasValid && dragged.role === "source") {
+  if (
+    !wasValid &&
+    acceptsDrop &&
+    dragged.role === "source" &&
+    dragged.state !== "correct"
+  ) {
     return {
       entity: dragged,
       fromX: endPt.x,

@@ -642,7 +642,6 @@ function handleRecogniseAction(
       ctx.advanceStep();
       return ACTION_RETRY;
     }
-    ctx.replayTargetThenAsk(step);
     return ACTION_RETRY;
   }
   ctx.renderItemStates.set(selectedId, "correct");
@@ -677,7 +676,6 @@ function handleLinkAction(
       step.target_asset_id,
       (ctx.missCounts.get(step.target_asset_id) ?? 0) + 1
     );
-    ctx.replayTargetThenAsk(step);
     return ACTION_RETRY;
   }
   ctx.recordEvent("intro_step_answered", {

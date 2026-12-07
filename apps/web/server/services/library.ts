@@ -9,7 +9,11 @@ import {
 import type { MindKidRepositories } from "@mindkid/db/repositories";
 import { QuotaExceededError } from "@mindkid/errors/billing";
 import { NotFoundError } from "@mindkid/errors/common";
-import { CodeAlreadyExistsError } from "@mindkid/errors/content";
+import {
+  CodeAlreadyExistsError,
+  ModerationBlockedError,
+} from "@mindkid/errors/content";
+import { moderateText } from "@mindkid/moderation";
 import { type AccessTier, TIER_ORDER, TIER_RANK } from "@mindkid/shared";
 import {
   resolveOwnerRepositories,
@@ -129,6 +133,16 @@ export async function createCollection(
   const userId = isLegacyCall ? (second as number) : first;
   const name = isLegacyCall ? (third as string) : (second as string);
 
+  const trimmedName = name.trim();
+  const modResult = moderateText(trimmedName, {
+    allowNegativeAssertions: true,
+  });
+  if (!modResult.passed) {
+    throw new ModerationBlockedError(
+      "Tên bộ sưu tập chứa từ ngữ không phù hợp."
+    );
+  }
+
   const currentCount = await repos.library.countCollectionsByUser(userId);
   if (currentCount >= 20) {
     throw new QuotaExceededError(
@@ -143,7 +157,7 @@ export async function createCollection(
 
   const created = await repos.library.createCollection({
     userId,
-    name: name.trim(),
+    name: trimmedName,
     position: currentCount,
   });
 
@@ -384,13 +398,19 @@ export async function getUserLibrary(
     : useOwnerRepositories();
   const options = isLegacyCall ? maybeOptions : (first as GetLibraryOptions);
 
+  const rawLimit = Number(options.limit);
+  const clampedLimit =
+    Number.isFinite(rawLimit) && rawLimit >= 1
+      ? Math.min(Math.trunc(rawLimit), 100)
+      : 100;
+
   const items = await repos.library.listLibraryItems({
     userId: options.userId,
     entityType: options.entityType
       ? CONTENT_ENTITY_TYPE_CODEC.toCode(options.entityType)
       : undefined,
     collectionId: options.collectionId,
-    limit: Math.min(options.limit ?? 100, 100),
+    limit: clampedLimit,
   });
 
   const highestTier: AccessTier = options.activeTier ?? "free";

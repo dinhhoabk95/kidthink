@@ -157,6 +157,18 @@ export const PURGE_TABLE_CLASSIFICATIONS: readonly TablePurgeMetadata[] = [
     legalBasis: "BR-CDC-10 & BR-ADL-01",
   },
   {
+    tableName: "child_program_plans",
+    classification: "delete",
+    reason: "Xoá kế hoạch lộ trình học v2 gắn với hồ sơ trẻ",
+    legalBasis: "BR-CDC-10 & BR-ADL-01",
+  },
+  {
+    tableName: "child_activity_progress",
+    classification: "delete",
+    reason: "Xoá tiến độ hoạt động học tập v2 của trẻ",
+    legalBasis: "BR-CDC-10 & BR-ADL-01",
+  },
+  {
     tableName: "personal_curricula",
     classification: "delete",
     reason: "Xoá lộ trình học cá nhân do người dùng tạo khi đóng tài khoản",

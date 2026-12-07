@@ -1,16 +1,12 @@
 /**
  * Kho ngữ liệu Văn hoá Mầm non Việt Nam (Tuổi thơ Việt & 10 chủ đề Bộ GD&ĐT)
- * gắn với đồ dùng trực quan Koguma-kai (Jibutsu Kyoiku).
+ * gắn với đồ dùng trực quan quen thuộc cho trẻ mầm non.
  *
  * Invariant: Pure TS, ZERO Node/DB imports, strict explicit types, import canonical themes
  * trực tiếp từ @mindkid/shared (BR-CTR-12). Mọi emoji ref có thật trong @mindkid/emoji.
  */
 
-import {
-  CANONICAL_THEME_CODES,
-  CONTENT_THEMES,
-  type ContentThemeCode,
-} from "@mindkid/shared";
+import { CANONICAL_THEME_CODES, type ContentThemeCode } from "@mindkid/shared";
 
 export type MoetPreschoolTopicCode =
   | "moet_01_school"
@@ -37,7 +33,7 @@ export interface MoetPreschoolTopic {
   readonly title_vi: string;
   readonly canonical_themes: readonly ContentThemeCode[];
   readonly dong_dao_rhythm: string;
-  readonly koguma_concrete_materials: string;
+  readonly concrete_materials_vi: string;
   readonly manipulative_items: readonly VnManipulativeItem[];
 }
 
@@ -55,7 +51,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Trường Mầm Non Tre Xanh",
     canonical_themes: ["school"],
     dong_dao_rhythm: "Tiếng trống tùng tùng, bé vui đến lớp",
-    koguma_concrete_materials: "Bàn tính hạt gỗ, khối gỗ màu, thẻ chấm xúc xắc",
+    concrete_materials_vi: "Bàn tính hạt gỗ, khối gỗ màu, thẻ chấm xúc xắc",
     manipulative_items: [
       {
         id: "vn_school_abacus",
@@ -89,8 +85,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Bản Thân & Ngũ Quan Đáng Yêu",
     canonical_themes: ["body"],
     dong_dao_rhythm: "Tay đẹp xòe hoa, năm ngón xinh ngoan",
-    koguma_concrete_materials:
-      "Đôi bàn tay bé, gương soi đối xứng, bước chân đo",
+    concrete_materials_vi: "Đôi bàn tay bé, gương soi đối xứng, bước chân đo",
     manipulative_items: [
       {
         id: "vn_self_hand",
@@ -124,7 +119,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Gia Đình Sum Vầy & Ngôi Nhà Thân Yêu",
     canonical_themes: ["family", "home"],
     dong_dao_rhythm: "Cơm sôi bớt lửa, cả nhà quây quần",
-    koguma_concrete_materials: "Bát ăn cơm, đôi đũa tre, cốc nước đong đầy vơi",
+    concrete_materials_vi: "Bát ăn cơm, đôi đũa tre, cốc nước đong đầy vơi",
     manipulative_items: [
       {
         id: "vn_home_rice_bowl",
@@ -158,8 +153,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Nghề Nghiệp & Nghệ Thuật Quanh Bé",
     canonical_themes: ["job", "art"],
     dong_dao_rhythm: "Cô dạy bé múa, bác nông dân cày",
-    koguma_concrete_materials:
-      "Cân đĩa chợ quê, thước gỗ thợ mộc, cọ màu thủ công",
+    concrete_materials_vi: "Cân đĩa chợ quê, thước gỗ thợ mộc, cọ màu thủ công",
     manipulative_items: [
       {
         id: "vn_job_farmer",
@@ -193,7 +187,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Thế Giới Thực Vật & Quả Quê",
     canonical_themes: ["nature", "food"],
     dong_dao_rhythm: "Vườn bà trĩu quả, xoài chín cam tươi",
-    koguma_concrete_materials: "Hạt đậu, đốt tre, lá cây, giỏ quả ngọt bốn mùa",
+    concrete_materials_vi: "Hạt đậu, đốt tre, lá cây, giỏ quả ngọt bốn mùa",
     manipulative_items: [
       {
         id: "vn_plant_lotus",
@@ -227,7 +221,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Thế Giới Động Vật & Đại Dương",
     canonical_themes: ["animal", "farm", "ocean"],
     dong_dao_rhythm: "Con gà cục tác lá chanh, vịt bầu lội nước",
-    koguma_concrete_materials: "Mô hình gà vịt xếp hàng, vỏ sò đếm cặp",
+    concrete_materials_vi: "Mô hình gà vịt xếp hàng, vỏ sò đếm cặp",
     manipulative_items: [
       {
         id: "vn_animal_buffalo",
@@ -261,7 +255,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Phương Tiện & An Toàn Giao Thông",
     canonical_themes: ["vehicle"],
     dong_dao_rhythm: "Xình xịch tàu nhỏ, thuyền căng buồm xuôi",
-    koguma_concrete_materials: "Toa tàu gỗ nối đuôi, bản đồ lưới ngã tư",
+    concrete_materials_vi: "Toa tàu gỗ nối đuôi, bản đồ lưới ngã tư",
     manipulative_items: [
       {
         id: "vn_traffic_bicycle",
@@ -295,8 +289,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Nước, Hiện Tượng Tự Nhiên & Vũ Trụ",
     canonical_themes: ["weather", "space"],
     dong_dao_rhythm: "Cầu vồng bảy sắc, trăng sáng sân nhà",
-    koguma_concrete_materials:
-      "Cốc thuỷ tinh đong nước mưa, bóng nắng đổi chiều",
+    concrete_materials_vi: "Cốc thuỷ tinh đong nước mưa, bóng nắng đổi chiều",
     manipulative_items: [
       {
         id: "vn_water_droplet",
@@ -330,7 +323,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Quê Hương – Đất Nước Việt Nam",
     canonical_themes: ["homeland"],
     dong_dao_rhythm: "Cánh diều no gió, đồng lúa mênh mông",
-    koguma_concrete_materials: "Quạt giấy gấp đôi đối xứng, chiếu cói đan ô",
+    concrete_materials_vi: "Quạt giấy gấp đôi đối xứng, chiếu cói đan ô",
     manipulative_items: [
       {
         id: "vn_homeland_flag",
@@ -364,7 +357,7 @@ export const VN_MOET_PRESCHOOL_TOPICS: readonly MoetPreschoolTopic[] = [
     title_vi: "Tết, Lễ Hội Truyền Thống & Lên Lớp",
     canonical_themes: ["festival"],
     dong_dao_rhythm: "Tùng rinh rinh, rước đèn dưới ánh trăng",
-    koguma_concrete_materials: "Đèn lồng giấy, bao lì xì đỏ, trống hội gõ nhịp",
+    concrete_materials_vi: "Đèn lồng giấy, bao lì xì đỏ, trống hội gõ nhịp",
     manipulative_items: [
       {
         id: "vn_fest_lantern",
@@ -472,8 +465,4 @@ export function getMoetTopicForTheme(
     return undefined;
   }
   return THEME_TO_MOET_MAP.get(themeCode);
-}
-
-export function getCanonicalThemesCoverage(): readonly string[] {
-  return CONTENT_THEMES.map((t) => t.code);
 }

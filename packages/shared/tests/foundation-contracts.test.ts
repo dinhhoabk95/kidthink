@@ -131,8 +131,8 @@ describe("P0 foundation contracts", () => {
     expect(workspace).toContain("packages/*");
     expect(workspace).not.toContain("catalog:");
     expect(workspace).toContain("lefthook: false");
-    expect(workspace).toContain("unhead: 3.4.3");
-    expect(workspace).toContain('"@unhead/vue": 3.4.3');
+    expect(workspace).toContain("unhead: 3.5.5");
+    expect(workspace).toContain('"@unhead/vue": 3.5.5');
     expect(workspace).toContain("vue: 3.6.0-rc.15");
 
     const manifests = ["package.json"].concat(

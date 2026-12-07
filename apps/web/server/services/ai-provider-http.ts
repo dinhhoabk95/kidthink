@@ -56,8 +56,8 @@ interface HttpEmbeddingResponsePayload {
   embedding?: { values?: number[] };
 }
 
-export const DEFAULT_AI_BASE_URL = "https://api.openai.com/v1";
-export const DEFAULT_AI_TIMEOUT_MS = 10_000;
+const DEFAULT_AI_BASE_URL = "https://api.openai.com/v1";
+const DEFAULT_AI_TIMEOUT_MS = 10_000;
 
 const TRAILING_SLASH_REGEX = /\/+$/;
 export const CANARY_PREFIX_REGEX = /canary-/i;

@@ -140,7 +140,7 @@
 <script lang="ts" setup>
   import {
     getMoetThemeForWeek,
-    type KogumaMoetThemePublic,
+    type MoetPreschoolThemePublic,
   } from "@mindkid/taxonomy";
   import { computed, onMounted, ref } from "vue";
   import KidChildSelectGate from "~/components/kid/child-select-gate.vue";
@@ -166,8 +166,7 @@
     readonly current_lesson_code: string | null;
     readonly total_lessons: number;
     readonly completed_lessons: number;
-    readonly is_koguma?: boolean;
-    readonly active_moet_theme?: KogumaMoetThemePublic | null;
+    readonly active_moet_theme?: MoetPreschoolThemePublic | null;
     readonly weeks: WindingThemeWeek[];
   }
 

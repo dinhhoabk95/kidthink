@@ -120,7 +120,7 @@ export function hasUncacheableSearchQuery(query: QueryRecordInput): boolean {
   return cursor.length > MAX_CURSOR_CACHE_LENGTH;
 }
 
-export async function getGuestSeoEpoch(): Promise<number> {
+async function getGuestSeoEpoch(): Promise<number> {
   const now = Date.now();
   if (epochMemoryCache && epochMemoryCache.expiresAtMs > now) {
     return epochMemoryCache.value;

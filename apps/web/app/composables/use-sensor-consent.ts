@@ -4,6 +4,7 @@ import {
   resolveMotionMode,
 } from "@mindkid/game-engine/input";
 import { type ComputedRef, computed, ref } from "vue";
+import { browserMediaDevices } from "~/utils/motion-worker-client";
 import {
   DEFAULT_SENSOR_CONSENT,
   readSensorConsent,
@@ -16,7 +17,6 @@ import {
   writeSensorConsent,
 } from "~/utils/sensor-consent";
 import {
-  type MediaDevicesLike,
   probeSensorPermission,
   type SensorPermissionResult,
 } from "~/utils/sensor-permission";
@@ -49,13 +49,6 @@ function browserStorage(): SensorConsentStorage | null {
   } catch {
     return null;
   }
-}
-
-function browserMediaDevices(): MediaDevicesLike | null {
-  if (typeof navigator === "undefined") {
-    return null;
-  }
-  return navigator.mediaDevices ?? null;
 }
 
 function toMotionPermission(

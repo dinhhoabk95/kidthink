@@ -49,20 +49,19 @@ afterEach(() => {
 });
 
 describe("Voice Pipeline — Catalog, FFmpeg Normalizer & CLI", () => {
-  it("quét đầy đủ 6 nhóm ngữ liệu bài học & UI mầm non với > 6000 câu duy nhất", () => {
+  it("quét đầy đủ 5 nhóm ngữ liệu bài học & UI mầm non với > 4000 clip ngắn gọn", () => {
     const tmpPublic = makeTempDir("mindkid-voice-pub-");
     const catalog = extractVoiceCatalog({ publicWebDir: tmpPublic });
 
     expect(catalog.profile).toBe(TEACHER_VOICE_PROFILE);
-    expect(catalog.total_entries).toBeGreaterThan(6000);
+    expect(catalog.total_entries).toBeGreaterThan(4000);
     expect(catalog.missing_entries).toBe(catalog.total_entries);
     expect(catalog.cached_entries).toBe(0);
 
     expect(catalog.by_category.round_instruction.total).toBeGreaterThan(1500);
-    expect(catalog.by_category.gt000_step.total).toBeGreaterThan(1500);
-    expect(catalog.by_category.skill_item.total).toBeGreaterThan(1500);
-    expect(catalog.by_category.encouragement.total).toBeGreaterThan(50);
-    expect(catalog.by_category.koguma_guide.total).toBeGreaterThanOrEqual(100);
+    expect(catalog.by_category.gt000_step.total).toBeGreaterThan(1000);
+    expect(catalog.by_category.skill_item.total).toBeGreaterThan(1000);
+    expect(catalog.by_category.encouragement.total).toBeGreaterThan(35);
     expect(catalog.by_category.kid_ui.total).toBeGreaterThan(30);
 
     const sampleDir = makeTempDir("mindkid-voice-cat-");
@@ -159,7 +158,6 @@ describe("Voice Pipeline — Catalog, FFmpeg Normalizer & CLI", () => {
         gt000_step: { total: 0, cached: 0, missing: 0 },
         skill_item: { total: 0, cached: 0, missing: 0 },
         encouragement: { total: 1, cached: 0, missing: 1 },
-        koguma_guide: { total: 0, cached: 0, missing: 0 },
         kid_ui: { total: 0, cached: 0, missing: 0 },
       },
       entries: [

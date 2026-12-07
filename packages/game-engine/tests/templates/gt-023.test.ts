@@ -117,14 +117,13 @@ describe("GT-023 — dung sai chạm, kéo thả / chạm-chạm và nhãn đọ
 
     const sourceEntities = view.entities.filter((e) => e.role === "source");
     expect(sourceEntities.length).toBe(content.parts.length);
-    for (const entity of view.entities) {
-      expect(entity.label).toBeUndefined();
-    }
     for (const entity of sourceEntities) {
+      expect(entity.label).toBeDefined();
       expect(entity.spokenLabel).toBeDefined();
     }
     const modelEntity = view.entities.find((e) => e.role === "neutral");
     expect(modelEntity).toBeDefined();
+    expect(modelEntity?.label).toBeUndefined();
     expect(modelEntity?.id).toBe("target-model");
     expect(modelEntity?.spokenLabel).toBeDefined();
   });

@@ -475,16 +475,21 @@ export function resolveGT019GestureAction(
       ? makePlaceAction("drop_item", src.piece_id, dst.slot_id)
       : null;
   }
-  const active =
-    b.displayPieces.find(
-      (p) => p.piece_id === b.stagedId && !b.placedPieceIds.has(p.piece_id)
-    ) ?? b.displayPieces.find((p) => !b.placedPieceIds.has(p.piece_id));
+  const stagedPiece = b.displayPieces.find(
+    (p) => p.piece_id === b.stagedId && !b.placedPieceIds.has(p.piece_id)
+  );
   if (g.type === "adjust") {
     const direction = g.delta >= 0 ? "cw" : "ccw";
-    return active
-      ? { type: "rotate_piece", data: { piece_id: active.piece_id, direction } }
+    return stagedPiece
+      ? {
+          type: "rotate_piece",
+          data: { piece_id: stagedPiece.piece_id, direction },
+        }
       : null;
   }
+  const active =
+    stagedPiece ??
+    b.displayPieces.find((p) => !b.placedPieceIds.has(p.piece_id));
   return g.type === "tap" ? resolveTapGesture(b, g, active, stageItem) : null;
 }
 

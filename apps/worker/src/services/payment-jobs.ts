@@ -209,6 +209,112 @@ export async function runRecurringRenewalReminderSweep(
   return { remindedCount, skippedCount };
 }
 
+async function renewSubscriptionCycle(
+  db: WorkerDb,
+  sub: RecurringSubscriptionRow,
+  pkgKeys: string[],
+  transactionRef: string | undefined,
+  now: Date
+): Promise<void> {
+  const periodDays = sub.billingPeriod === "monthly" ? 30 : 365;
+  const newPeriodStart = sub.currentPeriodEnd;
+  const newPeriodEnd = new Date(
+    newPeriodStart.getTime() + periodDays * MS_PER_DAY
+  );
+  const nextPriceVnd = resolveNextCyclePriceVnd(sub);
+
+  await db.transaction(async (tx) => {
+    const txRepos = createRepositories(tx);
+    await txRepos.recurringSubscriptions.updateSubscriptionById(sub.id, {
+      currentPeriodStart: newPeriodStart,
+      currentPeriodEnd: newPeriodEnd,
+      nextBillingAt: newPeriodEnd,
+      priceVnd: nextPriceVnd,
+      dunningAttempts: 0,
+      lastDunningAt: null,
+      status: RECURRING_SUBSCRIPTION_STATUS.ACTIVE,
+      updatedAt: now,
+    });
+
+    await txRepos.entitlements.updateStatusForUserKeys(
+      sub.userId,
+      {
+        source: ENTITLEMENT_SOURCE.PACKAGE_ORDER,
+        currentStatuses: [
+          ENTITLEMENT_STATUS.ACTIVE,
+          ENTITLEMENT_STATUS.GRACE_PERIOD,
+        ],
+        includeExpired: true,
+        keys: pkgKeys,
+        maxPeriodEnd: newPeriodEnd,
+      },
+      {
+        status: ENTITLEMENT_STATUS.ACTIVE,
+        expiresAt: newPeriodEnd,
+        now,
+      }
+    );
+
+    await txRepos.auditLogs.insertLog({
+      actorType: ACTOR_TYPE.SYSTEM,
+      actorId: null,
+      action: "subscription.renewed",
+      entityType: "recurring_subscription",
+      entityId: String(sub.id),
+      afterData: {
+        subscription_id: sub.id,
+        price_vnd: nextPriceVnd,
+        current_period_start: newPeriodStart.toISOString(),
+        current_period_end: newPeriodEnd.toISOString(),
+        transaction_ref: transactionRef ?? null,
+      },
+      createdAt: now,
+    });
+  });
+
+  await invalidateUserEntitlementsCache(sub.userId);
+}
+
+async function markSubscriptionPastDue(
+  db: WorkerDb,
+  sub: RecurringSubscriptionRow,
+  pkgKeys: string[],
+  now: Date
+): Promise<void> {
+  const retryAt = new Date(now.getTime() + MS_PER_DAY);
+  const graceEnd = new Date(
+    now.getTime() + DUNNING_GRACE_PERIOD_DAYS * MS_PER_DAY
+  );
+
+  await db.transaction(async (tx) => {
+    const txRepos = createRepositories(tx);
+    await txRepos.recurringSubscriptions.updateSubscriptionById(sub.id, {
+      status: RECURRING_SUBSCRIPTION_STATUS.PAST_DUE,
+      dunningAttempts: 1,
+      lastDunningAt: now,
+      nextBillingAt: retryAt,
+      updatedAt: now,
+    });
+
+    await txRepos.entitlements.updateStatusForUserKeys(
+      sub.userId,
+      {
+        source: ENTITLEMENT_SOURCE.PACKAGE_ORDER,
+        currentStatuses: [ENTITLEMENT_STATUS.ACTIVE],
+        keys: pkgKeys,
+        maxPeriodEnd: sub.currentPeriodEnd,
+      },
+      {
+        status: ENTITLEMENT_STATUS.GRACE_PERIOD,
+        expiresAt: graceEnd,
+        now,
+      }
+    );
+  });
+
+  await invalidateUserEntitlementsCache(sub.userId);
+}
+
 /**
  * BR-RBL-04, BR-RBL-06: Charges due recurring subscriptions.
  * On success: advances currentPeriodStart/End & nextBillingAt, extends entitlements.
@@ -220,7 +326,6 @@ export async function runRecurringBillingRenewSweep(
 ): Promise<{ renewedCount: number; pastDueCount: number }> {
   const db = getOwnerDb();
   const repos = createRepositories(db);
-
   const dueSubs = await repos.recurringSubscriptions.listDueForRenewal(now);
 
   let renewedCount = 0;
@@ -234,100 +339,17 @@ export async function runRecurringBillingRenewSweep(
     }
 
     const outcome = await chargeHandler(sub);
-    const isPaid = outcome.paid === true || outcome.ok === true;
-
-    if (isPaid) {
-      const periodDays = sub.billingPeriod === "monthly" ? 30 : 365;
-      const newPeriodStart = sub.currentPeriodEnd;
-      const newPeriodEnd = new Date(
-        newPeriodStart.getTime() + periodDays * MS_PER_DAY
+    if (outcome.paid === true || outcome.ok === true) {
+      await renewSubscriptionCycle(
+        db,
+        sub,
+        pkgKeys,
+        outcome.transactionRef,
+        now
       );
-      const nextPriceVnd = resolveNextCyclePriceVnd(sub);
-
-      await db.transaction(async (tx) => {
-        const txRepos = createRepositories(tx);
-        await txRepos.recurringSubscriptions.updateSubscriptionById(sub.id, {
-          currentPeriodStart: newPeriodStart,
-          currentPeriodEnd: newPeriodEnd,
-          nextBillingAt: newPeriodEnd,
-          priceVnd: nextPriceVnd,
-          dunningAttempts: 0,
-          lastDunningAt: null,
-          status: RECURRING_SUBSCRIPTION_STATUS.ACTIVE,
-          updatedAt: now,
-        });
-
-        await txRepos.entitlements.updateStatusForUserKeys(
-          sub.userId,
-          {
-            source: ENTITLEMENT_SOURCE.PACKAGE_ORDER,
-            currentStatuses: [
-              ENTITLEMENT_STATUS.ACTIVE,
-              ENTITLEMENT_STATUS.GRACE_PERIOD,
-            ],
-            includeExpired: true,
-            keys: pkgKeys,
-            maxPeriodEnd: newPeriodEnd,
-          },
-          {
-            status: ENTITLEMENT_STATUS.ACTIVE,
-            expiresAt: newPeriodEnd,
-            now,
-          }
-        );
-
-        await txRepos.auditLogs.insertLog({
-          actorType: ACTOR_TYPE.SYSTEM,
-          actorId: null,
-          action: "subscription.renewed",
-          entityType: "recurring_subscription",
-          entityId: String(sub.id),
-          afterData: {
-            subscription_id: sub.id,
-            price_vnd: nextPriceVnd,
-            current_period_start: newPeriodStart.toISOString(),
-            current_period_end: newPeriodEnd.toISOString(),
-            transaction_ref: outcome.transactionRef ?? null,
-          },
-          createdAt: now,
-        });
-      });
-
-      await invalidateUserEntitlementsCache(sub.userId);
       renewedCount++;
     } else {
-      const retryAt = new Date(now.getTime() + MS_PER_DAY);
-      const graceEnd = new Date(
-        now.getTime() + DUNNING_GRACE_PERIOD_DAYS * MS_PER_DAY
-      );
-
-      await db.transaction(async (tx) => {
-        const txRepos = createRepositories(tx);
-        await txRepos.recurringSubscriptions.updateSubscriptionById(sub.id, {
-          status: RECURRING_SUBSCRIPTION_STATUS.PAST_DUE,
-          dunningAttempts: 1,
-          lastDunningAt: now,
-          nextBillingAt: retryAt,
-          updatedAt: now,
-        });
-
-        await txRepos.entitlements.updateStatusForUserKeys(
-          sub.userId,
-          {
-            source: ENTITLEMENT_SOURCE.PACKAGE_ORDER,
-            currentStatuses: [ENTITLEMENT_STATUS.ACTIVE],
-            keys: pkgKeys,
-            maxPeriodEnd: sub.currentPeriodEnd,
-          },
-          {
-            status: ENTITLEMENT_STATUS.GRACE_PERIOD,
-            expiresAt: graceEnd,
-            now,
-          }
-        );
-      });
-
-      await invalidateUserEntitlementsCache(sub.userId);
+      await markSubscriptionPastDue(db, sub, pkgKeys, now);
       pastDueCount++;
     }
   }

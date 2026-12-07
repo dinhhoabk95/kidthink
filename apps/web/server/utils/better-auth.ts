@@ -34,7 +34,8 @@ import { UnauthenticatedError } from "@mindkid/errors/auth";
 import { isAppError } from "@mindkid/errors/base";
 import { ServiceUnavailableError } from "@mindkid/errors/common";
 import { and, eq, ne, type SQL, sql } from "drizzle-orm";
-import type { H3Event } from "h3";
+import { type H3Event, toWebRequest } from "h3";
+import { getVerifiedRemoteIp } from "#server/utils/auth-runtime";
 import { resolveAllowedOrigins } from "#server/utils/auth-runtime-factory";
 import {
   buildManagerAuthCallbacks,
@@ -429,8 +430,16 @@ async function purgeSessionsFromStore(
 
 function getNamespaceTables(namespace: AuthInstanceNamespace) {
   return namespace === "user"
-    ? { sessionTable: userSessions, accountTable: users }
-    : { sessionTable: managerSessions, accountTable: managers };
+    ? {
+        sessionTable: userSessions,
+        accountTable: users,
+        verificationTable: userVerifications,
+      }
+    : {
+        sessionTable: managerSessions,
+        accountTable: managers,
+        verificationTable: managerVerifications,
+      };
 }
 
 async function deleteSessionsMatching(
@@ -461,13 +470,16 @@ export async function revokeAllBetterAuthSessions(
     getAuthKeyspaceClient(),
     namespace
   );
-  const { sessionTable } = getNamespaceTables(namespace);
+  const { sessionTable, verificationTable } = getNamespaceTables(namespace);
 
   await deleteSessionsMatching(
     db,
     namespace,
     eq(sessionTable.userId, accountId)
   );
+  await db
+    .delete(verificationTable)
+    .where(eq(verificationTable.value, String(accountId)));
   if (shouldIncrement) {
     if (namespace === "user") {
       await db
@@ -521,4 +533,40 @@ export async function revokeOtherBetterAuthSessionsByToken(
     : eq(sessionTable.userId, accountId);
 
   await deleteSessionsMatching(db, namespace, whereClause);
+}
+
+/**
+ * Tạo Request mới với header IP đã xác minh và tái sử dụng `_requestBody`
+ * nếu `01-guards` đã đọc luồng chunked trước đó (tránh lỗi immutable headers
+ * trên Cloudflare Workers hoặc stream đã tiêu thụ).
+ */
+export function toSanitizedBetterAuthRequest(event: H3Event): Request {
+  const verifiedIp = getVerifiedRemoteIp(event);
+  const baseReq = toWebRequest(event);
+  const headers = new Headers(baseReq.headers);
+  headers.delete("x-forwarded-for");
+  headers.delete("cf-connecting-ip");
+  if (verifiedIp && verifiedIp !== "unknown") {
+    headers.set("x-real-ip", verifiedIp);
+  } else {
+    headers.delete("x-real-ip");
+  }
+
+  const buffered = Reflect.get(event, "_requestBody");
+  const method = baseReq.method.toUpperCase();
+  if (
+    method !== "GET" &&
+    method !== "HEAD" &&
+    (buffered instanceof Uint8Array || typeof buffered === "string")
+  ) {
+    const body =
+      buffered instanceof Uint8Array ? new Uint8Array(buffered) : buffered;
+    return new Request(baseReq.url, {
+      method: baseReq.method,
+      headers,
+      body,
+    });
+  }
+
+  return new Request(baseReq, { headers });
 }

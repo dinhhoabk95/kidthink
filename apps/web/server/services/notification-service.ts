@@ -352,7 +352,11 @@ export async function listManagerNotifications(query: {
   readonly to?: string;
   readonly limit?: string;
 }) {
-  const limit = Math.min(Number(query.limit) || 50, 100);
+  const rawLimit = Number(query.limit);
+  const limit =
+    Number.isFinite(rawLimit) && rawLimit >= 1
+      ? Math.min(Math.trunc(rawLimit), 100)
+      : 50;
   const trimmedStatus = query.status?.trim();
   const trimmedChannel = query.channel?.trim();
 

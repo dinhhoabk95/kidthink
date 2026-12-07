@@ -9,6 +9,7 @@
  */
 
 import { resolveTeacherVoicePath } from "@mindkid/shared/voice-path";
+import { decomposeVoiceText } from "@mindkid/shared/voice-segments";
 
 /** Một câu, hoặc các đoạn câu phát nối tiếp nhau trong cùng một lượt. */
 export type TeacherVoiceText = string | readonly string[];
@@ -18,13 +19,11 @@ export function teacherVoiceClipPaths(text: TeacherVoiceText): string[] {
   const segments = typeof text === "string" ? [text] : text;
   const paths: string[] = [];
   for (const segment of segments) {
-    const trimmed = segment.trim();
-    if (!trimmed) {
-      continue;
-    }
-    const path = resolveTeacherVoicePath(trimmed);
-    if (path) {
-      paths.push(path);
+    for (const part of decomposeVoiceText(segment)) {
+      const path = resolveTeacherVoicePath(part);
+      if (path) {
+        paths.push(path);
+      }
     }
   }
   return paths;

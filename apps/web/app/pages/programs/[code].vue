@@ -158,10 +158,10 @@
               </span>
               <span
                 class="inline-flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-xl bg-warning-100 dark:bg-warning-900/50 text-warning-900 dark:text-warning-200"
-                v-if="isKogumaProgram"
+                v-if="isToanDienProgram"
               >
                 <UIcon class="w-4 h-4 shrink-0" name="i-lucide-sparkles" />
-                <span>{{ kogumaTrackBadgeLabel }}</span>
+                <span>{{ programTrackBadgeLabel }}</span>
               </span>
               <span
                 class="text-sm font-bold px-3 py-1.5 rounded-xl bg-surface-100 dark:bg-surface-700 text-surface-800 dark:text-surface-100"
@@ -248,59 +248,44 @@
                   <span
                     class="block font-heading text-lg font-bold text-surface-900 dark:text-surface-50"
                   >
-                    5 Trụ cột Kuno
+                    6 Miền năng lực
                   </span>
                   <span class="text-sm text-surface-600 dark:text-surface-300">
-                    Phủ trọn 6 năng lực
+                    Phát triển tư duy toàn diện
                   </span>
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- Điểm nhấn Sư phạm Kuno -->
-          <KogumaProgramBanner class="print:hidden" compact />
-
           <!-- Main Grid -->
           <div
             class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] print:grid-cols-1 gap-8 min-w-0"
           >
-            <!-- Left: Koguma Enriched Syllabus OR Standard Syllabus -->
+            <!-- Left: Syllabus -->
             <div class="min-w-0">
-              <KogumaRoadmapView
-                v-if="isKogumaProgram"
-                :duration-weeks="program.duration_weeks"
-                :highlighted-week-no="hashWeekNo"
-                :moet-themes="program.moet_themes"
-                :program-code="programCode"
-                :program-title="program.title"
-                :sessions-per-week="program.sessions_per_week"
-                :weeks="program.weeks"
-              />
-
-              <template v-else>
-                <div
-                  class="flex flex-wrap justify-between items-baseline gap-2 mb-6"
+              <div
+                class="flex flex-wrap justify-between items-baseline gap-2 mb-6"
+              >
+                <h2
+                  class="font-heading text-xl md:text-2xl font-bold text-surface-900 dark:text-surface-50"
                 >
-                  <h2
-                    class="font-heading text-xl md:text-2xl font-bold text-surface-900 dark:text-surface-50"
-                  >
-                    Cấu trúc lộ trình học tập
-                  </h2>
-                  <span
-                    class="text-sm font-bold text-brand-600 dark:text-brand-400"
-                  >
-                    Xem chi tiết 2 tuần đầu học thử
-                  </span>
-                </div>
+                  Cấu trúc lộ trình học tập
+                </h2>
+                <span
+                  class="text-sm font-bold text-brand-600 dark:text-brand-400"
+                >
+                  Xem chi tiết 2 tuần đầu học thử
+                </span>
+              </div>
 
-                <div class="space-y-4">
-                  <div
-                    class="bg-white dark:bg-surface-800 border-2 border-surface-200 dark:border-surface-700 rounded-2xl p-5 scroll-mt-24"
-                    v-for="week in program.weeks"
-                    :key="week.week_no"
-                    :id="`week-${week.week_no}`"
-                  >
+              <div class="space-y-4">
+                <div
+                  class="bg-white dark:bg-surface-800 border-2 border-surface-200 dark:border-surface-700 rounded-2xl p-5 scroll-mt-24"
+                  v-for="week in program.weeks"
+                  :key="week.week_no"
+                  :id="`week-${week.week_no}`"
+                >
                     <div
                       class="flex flex-col sm:flex-row sm:justify-between items-start gap-2 sm:gap-4"
                     >
@@ -379,7 +364,6 @@
                     </div>
                   </div>
                 </div>
-              </template>
             </div>
 
             <!-- Right Sidebar -->
@@ -390,8 +374,8 @@
                   Bắt đầu học ngay hôm nay
                 </h3>
                 <p class="text-sm text-surface-100 leading-relaxed mb-6">
-                  Trang bị nền tảng tư duy toán học vững chắc cho bé với phương
-                  pháp Kuno vật thật kết hợp tương tác sinh động.
+                  Trang bị nền tảng tư duy toán học vững chắc cho bé với hoạt
+                  động thực hành trực quan kết hợp tương tác sinh động.
                 </p>
 
                 <div class="flex flex-col gap-3">
@@ -507,14 +491,13 @@
     type ProgramAlternativeSuggestion,
     type ProgramDetailPublic,
     type ProgramWeekItemPublic,
+    type ProgramWeekPublic,
   } from "@mindkid/shared/client";
   import {
-    isKogumaProgramCode,
-    type KogumaMoetThemePublic,
+    type MoetPreschoolThemePublic,
     normalizeCurriculumRoadmapCode,
-    parseKogumaProgramMeta,
   } from "@mindkid/taxonomy";
-  import { computed, onMounted, ref, watch } from "vue";
+  import { computed, ref } from "vue";
   import {
     createError,
     definePageMeta,
@@ -522,18 +505,12 @@
     useHead,
     useRoute,
   } from "#imports";
-  import KogumaProgramBanner from "~/components/koguma-program-banner.vue";
-  import KogumaRoadmapView, {
-    type EnrichedProgramWeekInput,
-  } from "~/components/koguma-roadmap-view.vue";
   import { useApi } from "~/composables/use-api";
 
   interface EnrichedProgramDetailPublic extends ProgramDetailPublic {
-    is_koguma?: boolean;
-    koguma_track?: "core_12w" | "year_36w" | null;
     roadmap_code?: string;
-    moet_themes?: readonly KogumaMoetThemePublic[];
-    weeks: EnrichedProgramWeekInput[];
+    moet_themes?: readonly MoetPreschoolThemePublic[];
+    weeks: ProgramWeekPublic[];
   }
 
   // Trang này tự dựng chrome (PublicNavbar + <main id="main-content"> + PublicFooter)
@@ -541,25 +518,9 @@
 
   const route = useRoute();
   const api = useApi();
-  const WEEK_HASH_REGEX = /^#?week-(\d+)$/i;
   const programCode = computed(() => String(route.params.code || ""));
-  const hashWeekNo = ref<number | null>(null);
-  function parseRouteHashWeek(rawHash: string): number | null {
-    const match = WEEK_HASH_REGEX.exec(rawHash.trim());
-    const parsed = match?.[1] ? Number(match[1]) : 0;
-    return Number.isInteger(parsed) && parsed >= 1 ? parsed : null;
-  }
-  onMounted(() => {
-    hashWeekNo.value = parseRouteHashWeek(String(route.hash || ""));
-  });
-  watch(
-    () => route.hash,
-    (nextHash) => {
-      hashWeekNo.value = parseRouteHashWeek(String(nextHash || ""));
-    }
-  );
-  const isKogumaProgram = computed(() =>
-    isKogumaProgramCode(programCode.value)
+  const isToanDienProgram = computed(() =>
+    programCode.value.toLowerCase().includes("toan-dien")
   );
   const siteUrl = "https://mindkid.vn";
 
@@ -642,18 +603,11 @@
     });
   }
 
-  const kogumaTrackBadgeLabel = computed(() => {
-    const meta = parseKogumaProgramMeta(
-      programCode.value,
-      program.value?.duration_weeks
-    );
-    if (meta.koguma_track_label_vi) {
-      return `Koguma-kai · ${meta.koguma_track_label_vi}`;
-    }
-    if (meta.koguma_track === "year_36w") {
-      return "Koguma-kai · 36 tuần Năm học (10 chủ đề)";
-    }
-    return "Koguma-kai · 12 tuần Học kỳ";
+  const programTrackBadgeLabel = computed(() => {
+    const duration = program.value?.duration_weeks ?? 12;
+    return duration >= 30
+      ? "Toàn diện · 36 tuần Năm học (10 chủ đề)"
+      : "Chuyên sâu · 12 tuần 5 buổi/tuần";
   });
 
   const isArchived = computed(() =>

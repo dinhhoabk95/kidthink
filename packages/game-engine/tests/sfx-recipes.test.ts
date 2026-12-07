@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { SFX_RECIPES } from "#src/systems/sfx-engine";
+import { describe, expect, it, vi } from "vitest";
+import { SFX_RECIPES, SFXEngine } from "#src/systems/sfx-engine";
 
 /** Cue đặc trưng từng trò (Task #313 Phase 5A). */
 /** Tám âm nền của bề mặt chơi — có recipe riêng, không thuộc luật cue đặc trưng. */
@@ -65,5 +65,62 @@ describe("SFX_RECIPES — cue đặc trưng (BR-FBK-10, BR-ENG-16)", () => {
     expect(SFX_RECIPES.gift_rustle.length).toBeGreaterThan(0);
     expect(SFX_RECIPES.gift_pop.length).toBeGreaterThan(0);
     expect(SFX_RECIPES.mascot_giggle.length).toBeGreaterThan(0);
+  });
+
+  it("SFXEngine enforces per-type cooldown to prevent rapid double-fire", () => {
+    const createOsc = vi.fn(() => ({
+      type: "sine",
+      frequency: {
+        value: 440,
+        setValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+    }));
+    const createGain = vi.fn(() => ({
+      gain: {
+        setValueAtTime: vi.fn(),
+        linearRampToValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+    }));
+    vi.stubGlobal("window", {});
+    vi.stubGlobal(
+      "AudioContext",
+      class {
+        state = "running";
+        currentTime = 0;
+        destination = {};
+        createOscillator = createOsc;
+        createGain = createGain;
+        resume = vi.fn().mockResolvedValue(undefined);
+        close = vi.fn().mockResolvedValue(undefined);
+      }
+    );
+
+    const sfx = new SFXEngine();
+    let nowMs = 1000;
+    vi.spyOn(performance, "now").mockImplementation(() => nowMs);
+
+    sfx.play("amber_soft");
+    const firstCalls = createOsc.mock.calls.length;
+    expect(firstCalls).toBeGreaterThan(0);
+
+    // Within 180ms cooldown: suppressed
+    nowMs = 1100;
+    sfx.play("amber_soft");
+    expect(createOsc.mock.calls.length).toBe(firstCalls);
+
+    // After 180ms cooldown: plays again
+    nowMs = 1250;
+    sfx.play("amber_soft");
+    expect(createOsc.mock.calls.length).toBeGreaterThan(firstCalls);
+
+    sfx.dispose();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 });

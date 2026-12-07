@@ -2,14 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { repoPath } from "@mindkid/config/paths";
 import {
-  GT001_STORY_LINE,
-  GT001_THEME_STORIES,
-  GT002_ALL_STORY_LINES,
-  GT002_DEFAULT_STORY_LINE,
-  GT002_THEME_STORIES,
-} from "@mindkid/game-engine";
-import { ENGINE_STORY_LINES } from "@mindkid/game-engine/story-lines";
-import {
   COMPETENCY_CATALOG,
   CONTENT_THEMES,
   MASCOT_GEAR_CATALOG,
@@ -85,20 +77,6 @@ function collectSharedKidUiConstants(collector: VoiceCatalogSink): void {
   }
   for (const seed of collectSeedSpokenLabels()) {
     collector.add(seed.label, "kid_ui", `spoken_label:${seed.source}`);
-  }
-  collector.add(GT001_STORY_LINE, "kid_ui", "gt001:story:default");
-  for (const [themeCode, storyText] of Object.entries(GT001_THEME_STORIES)) {
-    collector.add(storyText, "kid_ui", `gt001:story:${themeCode}`);
-  }
-  collector.add(GT002_DEFAULT_STORY_LINE, "kid_ui", "gt002:story:default");
-  for (const [themeCode, storyText] of Object.entries(GT002_THEME_STORIES)) {
-    collector.add(storyText, "kid_ui", `gt002:story:${themeCode}`);
-  }
-  for (const [idx, storyText] of GT002_ALL_STORY_LINES.entries()) {
-    collector.add(storyText, "kid_ui", `gt002:story_line:${idx + 1}`);
-  }
-  for (const [idx, storyText] of ENGINE_STORY_LINES.entries()) {
-    collector.add(storyText, "kid_ui", `engine:story_line:${idx + 1}`);
   }
 }
 

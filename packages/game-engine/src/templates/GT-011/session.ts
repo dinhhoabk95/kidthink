@@ -314,7 +314,9 @@ export class GT011Session extends TemplateGameSession<
       const fIdx = this.hit(oSlots, g.fromX, g.fromY, "circle");
       const tIdx = this.hit(cSlots, g.toX, g.toY, "square");
       const opt = fIdx >= 0 ? this.displayOptions[fIdx] : undefined;
-      return opt && tIdx >= 0
+      const targetCell =
+        tIdx >= 0 ? this.content.matrix.cells[tIdx] : undefined;
+      return opt && targetCell?.asset === null
         ? { type: "select_item", data: { item_id: opt.option_id } }
         : null;
     }

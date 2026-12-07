@@ -10,7 +10,7 @@ import {
   type HintTarget,
   TemplateGameSession,
 } from "#src/game-session";
-import type { EngineView, Gesture } from "#src/interaction";
+import type { EngineView, Gesture, PlayVerb } from "#src/interaction";
 import type { KeywordAsset } from "#src/labels/spoken-keyword";
 import { resolveTouchFloor } from "#src/layout/constants";
 import { findHitSlotIndex, TAP_TOLERANCE_PX } from "#src/layout/hit-test";
@@ -134,6 +134,10 @@ export class BalanceScaleSession extends TemplateGameSession<
 
   getPanSink(): { left: number; right: number } {
     return { ...this.smoothSink };
+  }
+
+  override acceptedVerbs(): readonly PlayVerb[] {
+    return this.content.goal === "balance" ? ["drop", "tap"] : ["tap"];
   }
 
   override isAcceptingInput(): boolean {

@@ -239,8 +239,8 @@ export const RM_3_4_TOAN_DIEN_YEAR_01: RoadmapSeed = {
       [
         session(1, "introduce", "C1.NCOMP.10"),
         session(2, "practice", "C1.NCOMP.10"),
-        session(3, "introduce", "C5.PRN.03"),
-        session(4, "practice", "C5.PRN.03"),
+        session(3, "introduce", "C5.QUE.01"),
+        session(4, "review", "C5.QUE.01"),
         session(5, "offscreen", "C2.ORI.02"),
       ]
     ),
@@ -251,7 +251,7 @@ export const RM_3_4_TOAN_DIEN_YEAR_01: RoadmapSeed = {
         session(1, "introduce", "C4.ECO.01"),
         session(2, "practice", "C4.ECO.01"),
         session(3, "review", "C1.NCOMP.10"),
-        session(4, "review", "C5.PRN.03"),
+        session(4, "review", "C5.QUE.01"),
         session(5, "offscreen", "C5.WRT.01"),
       ]
     ),

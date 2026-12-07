@@ -221,127 +221,83 @@ export function validateTagVocabulary(
   };
 }
 
-/**
- * Evaluates full thinking coverage matrix over given content items (BR-TCM-01..11).
- */
-export function evaluateThinkingCoverage(
+const BASIC_TEMPLATE_CODES: ReadonlySet<string> = new Set([
+  "GT-001",
+  "GT-002",
+  "GT-003",
+  "GT-004",
+  "GT-005",
+  "GT-006",
+  "GT-007",
+  "GT-008",
+]);
+
+function checkTagAxis(
+  code: string,
+  tags: string[] | undefined,
+  axis: "what" | "thinking" | "mechanic" | "theme",
+  label: string,
+  violations: Violation[]
+): void {
+  if (!tags) {
+    return;
+  }
+  const { valid, invalidTags } = validateTagVocabulary(tags, axis);
+  if (!valid) {
+    violations.push({
+      ruleId: "BR-TCM-01",
+      type: "error",
+      message: `Item "${code}" chứa ${label} ngoài từ vựng đóng: ${invalidTags.join(", ")}`,
+    });
+  }
+}
+
+function validateItemTagVocabularies(
   items: ContentItem[],
-  config: ThinkingCoverageConfig = DEFAULT_CONFIG
-): CoverageMatrixResult {
-  const violations: Violation[] = [];
-  const competencies = config.activeCompetencies ?? [
-    "C1",
-    "C2",
-    "C3",
-    "C4",
-    "C5",
-    "C6",
-  ];
-  const ageBands: AgeBand[] = config.activeAgeBands ?? [...AGE_BANDS];
-
-  const BASIC_TEMPLATE_CODES = new Set([
-    "GT-001",
-    "GT-002",
-    "GT-003",
-    "GT-004",
-    "GT-005",
-    "GT-006",
-    "GT-007",
-    "GT-008",
-  ]);
-
-  // Initialize competency matrix
-  const competencyMatrix: Record<string, Record<string, CellCoverage>> = {};
-  for (const c of competencies) {
-    competencyMatrix[c] = {};
-    for (const b of ageBands) {
-      competencyMatrix[c][b] = { count: 0, mechanics: [], nonBasicCount: 0 };
-    }
-  }
-
-  // Initialize thinking matrix
-  const thinkingMatrix: Record<string, number> = {};
-  for (const t of CANONICAL_THINKING_TAGS) {
-    thinkingMatrix[t] = 0;
-  }
-
-  // 1. Tag vocabulary validation (BR-TCM-01) on ALL items
+  violations: Violation[]
+): void {
   for (const item of items) {
-    if (item.whatTags) {
-      const { valid, invalidTags } = validateTagVocabulary(
-        item.whatTags,
-        "what"
-      );
-      if (!valid) {
-        violations.push({
-          ruleId: "BR-TCM-01",
-          type: "error",
-          message: `Item "${item.code}" chứa what_tags ngoài từ vựng đóng: ${invalidTags.join(", ")}`,
-        });
-      }
-    }
-    if (item.thinkingTags) {
-      const { valid, invalidTags } = validateTagVocabulary(
-        item.thinkingTags,
-        "thinking"
-      );
-      if (!valid) {
-        violations.push({
-          ruleId: "BR-TCM-01",
-          type: "error",
-          message: `Item "${item.code}" chứa thinking_tags ngoài từ vựng đóng: ${invalidTags.join(", ")}`,
-        });
-      }
-    }
-    if (item.mechanicCode) {
-      const { valid, invalidTags } = validateTagVocabulary(
-        [item.mechanicCode],
-        "mechanic"
-      );
-      if (!valid) {
-        violations.push({
-          ruleId: "BR-TCM-01",
-          type: "error",
-          message: `Item "${item.code}" chứa mechanic ngoài từ vựng đóng: ${invalidTags.join(", ")}`,
-        });
-      }
-    }
-    if (item.themeTag) {
-      const { valid, invalidTags } = validateTagVocabulary(
-        [item.themeTag],
-        "theme"
-      );
-      if (!valid) {
-        violations.push({
-          ruleId: "BR-TCM-01",
-          type: "error",
-          message: `Item "${item.code}" chứa theme_tag ngoài từ vựng đóng: ${invalidTags.join(", ")}`,
-        });
-      }
-    }
+    checkTagAxis(item.code, item.whatTags, "what", "what_tags", violations);
+    checkTagAxis(
+      item.code,
+      item.thinkingTags,
+      "thinking",
+      "thinking_tags",
+      violations
+    );
+    checkTagAxis(
+      item.code,
+      item.mechanicCode ? [item.mechanicCode] : undefined,
+      "mechanic",
+      "mechanic",
+      violations
+    );
+    checkTagAxis(
+      item.code,
+      item.themeTag ? [item.themeTag] : undefined,
+      "theme",
+      "theme_tag",
+      violations
+    );
   }
+}
 
-  // 2. Count ONLY published content (BR-TCM-03)
-  const publishedItems = items.filter((i) => i.status === "published");
-  const publishedLevels = publishedItems.filter((i) => i.kind === "game_level");
-
+function populateCoverageMatrices(
+  publishedLevels: ContentItem[],
+  competencyMatrix: Record<string, Record<string, CellCoverage>>,
+  thinkingMatrix: Record<string, number>
+): void {
   for (const item of publishedLevels) {
-    const comp = item.competencyCode;
-    const band = item.ageBand;
-
-    if (competencyMatrix[comp]?.[band]) {
-      competencyMatrix[comp][band].count++;
-      if (
-        item.mechanicCode &&
-        !competencyMatrix[comp][band].mechanics.includes(item.mechanicCode)
-      ) {
-        competencyMatrix[comp][band].mechanics.push(item.mechanicCode);
+    const cell = competencyMatrix[item.competencyCode]?.[item.ageBand];
+    if (cell) {
+      cell.count++;
+      if (item.mechanicCode && !cell.mechanics.includes(item.mechanicCode)) {
+        cell.mechanics.push(item.mechanicCode);
       }
       if (item.templateCode && !BASIC_TEMPLATE_CODES.has(item.templateCode)) {
-        competencyMatrix[comp][band].nonBasicCount++;
+        cell.nonBasicCount++;
       }
     }
-
     if (item.thinkingTags) {
       for (const t of item.thinkingTags) {
         if (thinkingMatrix[t] !== undefined) {
@@ -350,52 +306,45 @@ export function evaluateThinkingCoverage(
       }
     }
   }
+}
 
-  // 3. Evaluate Competency x AgeBand Floor (BR-TCM-04)
+function evaluateCellFloors(
+  competencies: string[],
+  ageBands: AgeBand[],
+  competencyMatrix: Record<string, Record<string, CellCoverage>>,
+  config: ThinkingCoverageConfig,
+  violations: Violation[]
+): void {
   for (const c of competencies) {
     for (const b of ageBands) {
       const cell = competencyMatrix[c]?.[b];
       if (!cell) {
         continue;
       }
-      const floor = config.gameLevelPerCellFloor;
-      if (cell.count < floor) {
-        const missing = floor - cell.count;
+      if (cell.count < config.gameLevelPerCellFloor) {
+        const missing = config.gameLevelPerCellFloor - cell.count;
         violations.push({
           ruleId: "BR-TCM-04",
           type: config.enforceFloors ? "error" : "warning",
           message: `Ô ${c} ${b} có ${cell.count} game level (thiếu ${missing})`,
           cell: `${c} ${b}`,
-          expected: floor,
+          expected: config.gameLevelPerCellFloor,
           actual: cell.count,
           missing,
         });
       }
-    }
-  }
-
-  // 4. Evaluate Mechanics Diversity Floor (BR-TCM-05)
-  for (const c of competencies) {
-    for (const b of ageBands) {
-      const cell = competencyMatrix[c]?.[b];
-      if (!cell) {
-        continue;
-      }
-      const floor = config.mechanicPerCellFloor;
-      if (cell.mechanics.length < floor) {
-        const missing = floor - cell.mechanics.length;
+      if (cell.mechanics.length < config.mechanicPerCellFloor) {
+        const missing = config.mechanicPerCellFloor - cell.mechanics.length;
         violations.push({
           ruleId: "BR-TCM-05",
           type: config.enforceFloors ? "error" : "warning",
-          message: `Ô ${c} ${b} có ${cell.mechanics.length} mechanic (${cell.mechanics.join(", ") || "none"}), thiếu ${missing} cơ chế đa dạng (sàn ${floor})`,
+          message: `Ô ${c} ${b} có ${cell.mechanics.length} mechanic (${cell.mechanics.join(", ") || "none"}), thiếu ${missing} cơ chế đa dạng (sàn ${config.mechanicPerCellFloor})`,
           cell: `${c} ${b}`,
-          expected: floor,
+          expected: config.mechanicPerCellFloor,
           actual: cell.mechanics.length,
           missing,
         });
       }
-
-      // BR-TCL-04: Non-basic template requirement per 6x3 cell
       if (cell.nonBasicCount < 1) {
         violations.push({
           ruleId: "BR-TCL-04",
@@ -409,40 +358,50 @@ export function evaluateThinkingCoverage(
       }
     }
   }
+}
 
-  // 5. Evaluate Thinking Process Floor (BR-TCM-06)
+function evaluateThinkingTagFloors(
+  thinkingMatrix: Record<string, number>,
+  config: ThinkingCoverageConfig,
+  violations: Violation[]
+): void {
   for (const [tag, count] of Object.entries(thinkingMatrix)) {
     const floor = config.thinkingTagFloor;
-    if (count < floor) {
-      const missing = floor - count;
-      const isBlocking = config.phase === "P4" && config.enforceFloors;
-      violations.push({
-        ruleId: "BR-TCM-06",
-        type: isBlocking ? "error" : "warning",
-        message: `Tiến trình tư duy "${tag}" có ${count} game level (thiếu ${missing}${config.phase === "P3" ? ", cảnh báo P3, chặn từ P4" : ""})`,
-        cell: tag,
-        expected: floor,
-        actual: count,
-        missing,
-      });
+    if (count >= floor) {
+      continue;
     }
+    const missing = floor - count;
+    const isBlocking = config.phase === "P4" && config.enforceFloors;
+    violations.push({
+      ruleId: "BR-TCM-06",
+      type: isBlocking ? "error" : "warning",
+      message: `Tiến trình tư duy "${tag}" có ${count} game level (thiếu ${missing}${config.phase === "P3" ? ", cảnh báo P3, chặn từ P4" : ""})`,
+      cell: tag,
+      expected: floor,
+      actual: count,
+      missing,
+    });
   }
+}
 
-  // 6. Balance Law (BR-TCM-07)
-  const competencyTotals = competencies.map((c) => {
-    const total = ageBands.reduce(
+function evaluateCompetencyBalance(
+  competencies: string[],
+  ageBands: AgeBand[],
+  competencyMatrix: Record<string, Record<string, CellCoverage>>,
+  config: ThinkingCoverageConfig,
+  violations: Violation[]
+): CoverageMatrixResult["balanceRatio"] {
+  const totals = competencies.map((c) => ({
+    comp: c,
+    total: ageBands.reduce(
       (sum, b) => sum + (competencyMatrix[c]?.[b]?.count || 0),
       0
-    );
-    return { comp: c, total };
-  });
+    ),
+  }));
+  const sorted = [...totals].sort((a, b) => b.total - a.total);
+  const maxEntry = sorted[0] ?? { comp: "C1", total: 0 };
+  const minEntry = sorted.at(-1) ?? { comp: "C1", total: 0 };
 
-  const sortedTotals = [...competencyTotals].sort((a, b) => b.total - a.total);
-  const maxEntry = sortedTotals[0] || { comp: "C1", total: 0 };
-  const minEntry = sortedTotals.at(-1) || {
-    comp: "C1",
-    total: 0,
-  };
   let ratio = 1;
   if (minEntry.total > 0) {
     ratio = maxEntry.total / minEntry.total;
@@ -461,21 +420,76 @@ export function evaluateThinkingCoverage(
     });
   }
 
-  const hasErrors = violations.some((v) => v.type === "error");
+  return {
+    maxCompetency: maxEntry.comp,
+    minCompetency: minEntry.comp,
+    maxCount: maxEntry.total,
+    minCount: minEntry.total,
+    ratio: Number.isFinite(ratio) ? ratio : 0,
+  };
+}
+
+/**
+ * Evaluates full thinking coverage matrix over given content items (BR-TCM-01..11).
+ */
+export function evaluateThinkingCoverage(
+  items: ContentItem[],
+  config: ThinkingCoverageConfig = DEFAULT_CONFIG
+): CoverageMatrixResult {
+  const violations: Violation[] = [];
+  const competencies = config.activeCompetencies ?? [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+  ];
+  const ageBands: AgeBand[] = config.activeAgeBands ?? [...AGE_BANDS];
+
+  const competencyMatrix: Record<string, Record<string, CellCoverage>> = {};
+  for (const c of competencies) {
+    competencyMatrix[c] = {};
+    for (const b of ageBands) {
+      competencyMatrix[c][b] = { count: 0, mechanics: [], nonBasicCount: 0 };
+    }
+  }
+
+  const thinkingMatrix: Record<string, number> = {};
+  for (const t of CANONICAL_THINKING_TAGS) {
+    thinkingMatrix[t] = 0;
+  }
+
+  validateItemTagVocabularies(items, violations);
+
+  const publishedLevels = items.filter(
+    (i) => i.status === "published" && i.kind === "game_level"
+  );
+  populateCoverageMatrices(publishedLevels, competencyMatrix, thinkingMatrix);
+
+  evaluateCellFloors(
+    competencies,
+    ageBands,
+    competencyMatrix,
+    config,
+    violations
+  );
+  evaluateThinkingTagFloors(thinkingMatrix, config, violations);
+  const balanceRatio = evaluateCompetencyBalance(
+    competencies,
+    ageBands,
+    competencyMatrix,
+    config,
+    violations
+  );
 
   return {
     competencyMatrix,
     thinkingMatrix,
-    balanceRatio: {
-      maxCompetency: maxEntry.comp,
-      minCompetency: minEntry.comp,
-      maxCount: maxEntry.total,
-      minCount: minEntry.total,
-      ratio: Number.isFinite(ratio) ? ratio : 0,
-    },
+    balanceRatio,
     totalPublished: publishedLevels.length,
     violations,
-    passed: !hasErrors,
+    passed: !violations.some((v) => v.type === "error"),
   };
 }
 

@@ -4,8 +4,10 @@ import {
   type GameSession,
   type Gesture,
   type GestureTransitionFlight,
+  isPointInZone,
   type PlayVerb,
-  type TemplateGameSession,
+  type StageZones,
+  TemplateGameSession,
   toLogicPoint,
   type ViewEntity,
 } from "@mindkid/game-engine";
@@ -109,8 +111,23 @@ export function resolveReleaseTapGesture(
   session: GameSession | null | undefined,
   entities: readonly ViewEntity[],
   to: { x: number; y: number },
-  timeMs: number
+  timeMs: number,
+  zones?: StageZones | null
 ): Gesture | null {
+  if (zones) {
+    const start = { x: state.startLogicX, y: state.startLogicY };
+    const hitSpeaker =
+      isPointInZone(start.x, start.y, zones.promptSpeaker) &&
+      isPointInZone(to.x, to.y, zones.promptSpeaker);
+    const hitAction =
+      session instanceof TemplateGameSession &&
+      session.needsCommit &&
+      isPointInZone(start.x, start.y, zones.action) &&
+      isPointInZone(to.x, to.y, zones.action);
+    if (hitSpeaker || hitAction) {
+      return { type: "tap", x: start.x, y: start.y, timeMs };
+    }
+  }
   const pressed = state.activeDragEntity;
   if (!pressed) {
     return null;
@@ -182,7 +199,14 @@ export function buildDragGestureForSession(input: {
   if (tap) {
     return tap;
   }
-  return verbs.includes("drop") ? drop : null;
+  if (
+    verbs.includes("drop") &&
+    (state.activeDragEntity?.role === "source" ||
+      state.activeDragEntity?.draggable === true)
+  ) {
+    return drop;
+  }
+  return null;
 }
 
 export function computePostReleaseFlight(input: {
@@ -194,6 +218,7 @@ export function computePostReleaseFlight(input: {
   readonly endPt: { x: number; y: number };
   readonly valid: boolean;
   readonly startMs: number;
+  readonly acceptsDrop?: boolean;
 }): GestureTransitionFlight | null {
   const {
     wasTap,
@@ -204,6 +229,7 @@ export function computePostReleaseFlight(input: {
     endPt,
     valid,
     startMs,
+    acceptsDrop = true,
   } = input;
   return wasTap
     ? buildTapFlight(
@@ -218,6 +244,7 @@ export function computePostReleaseFlight(input: {
         state.hoveredTargetEntity,
         endPt,
         valid,
-        startMs
+        startMs,
+        acceptsDrop
       );
 }

@@ -153,36 +153,3 @@ export function buildTierLockedResponse(
     preview,
   };
 }
-
-/**
- * Cấm — NEVER dùng cho luồng chơi game. Dùng `allowedTiers` hoặc
- * `highestAllowedTier`, là nơi duy nhất ánh xạ entitlement sang bậc theo mục
- * 7.2 của `docs/specs/00-foundation/access-ladder.md`.
- *
- * Hàm này lệch spec ở nhánh `login`: nó trả `true` chỉ vì người gọi đã đăng
- * nhập, trong khi bậc `login` đòi **đã đăng nhập VÀ có `active_child_id` hợp
- * lệ**. Các call site còn lại nằm ở worksheet
- * (`apps/web/server/api/users/worksheets/[code]/pdf.get.ts`); sửa nhánh này là
- * đổi phân quyền của bề mặt đó nên phải đi bằng task riêng có review.
- */
-export function canAccessTier(
-  tier: string,
-  activeKeys: string[] = []
-): boolean {
-  if (tier === "free") {
-    return true;
-  }
-  if (tier === "login") {
-    return true;
-  }
-  if (tier === "standard") {
-    return (
-      activeKeys.includes("play_standard_games") ||
-      activeKeys.includes("play_premium_games")
-    );
-  }
-  if (tier === "premium") {
-    return activeKeys.includes("play_premium_games");
-  }
-  return false;
-}

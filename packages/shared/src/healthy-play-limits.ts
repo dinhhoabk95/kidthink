@@ -39,12 +39,6 @@ export function getPackagePlayCap(
   return PACKAGE_PLAY_CAPS[tier].maxCapMinutes;
 }
 
-export function getDefaultPlayCap(
-  tier: "guest" | "login" | "standard" | "premium"
-): number {
-  return PACKAGE_PLAY_CAPS[tier].defaultCapMinutes;
-}
-
 export function validateCustomPlayCap(
   requestedCapMinutes: number,
   tier: "guest" | "login" | "standard" | "premium"

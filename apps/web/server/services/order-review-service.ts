@@ -293,6 +293,85 @@ async function grantEntitlementsForOrder(
   return results;
 }
 
+async function recordOrderApprovalSideEffects(params: {
+  tx: Parameters<
+    Parameters<MindKidRepositories["orders"]["transaction"]>[0]
+  >[0];
+  txRepos: MindKidRepositories;
+  order: {
+    uuid: string;
+    userId: number;
+    packageCode: keyof typeof PACKAGE_CATALOG;
+    offerCode: string;
+  };
+  currentStatus: string;
+  input: ApproveManagerOrderInput;
+  now: Date;
+}): Promise<void> {
+  const { tx, txRepos, order, currentStatus, input, now } = params;
+  const pkg = PACKAGE_CATALOG[order.packageCode];
+  if (pkg?.credits_grant && pkg.credits_grant > 0) {
+    await txRepos.aiCredits.grantCreditsAtomic({
+      userId: order.userId,
+      delta: pkg.credits_grant,
+      reason: AI_CREDIT_REASON.PURCHASE,
+      refType: "payment_order",
+      refId: order.uuid,
+      idempotencyKey: `order-approve-credits-${order.uuid}`,
+      createdAt: now,
+    });
+  }
+
+  await writeAudit(tx, {
+    actor_type: "manager",
+    actor_id: input.managerId,
+    action: "order_approved",
+    entity_type: "payment_order",
+    entity_id: order.uuid,
+    before_data: { status: currentStatus },
+    after_data: {
+      status: "approved",
+      bonus_days: input.bonusDays,
+      checklist: input.checklist,
+    },
+    reason: input.adminNote,
+    ip_address: input.ipAddress,
+    user_agent: input.userAgent,
+  });
+
+  if (input.bonusDays > 0) {
+    await writeAudit(tx, {
+      actor_type: "manager",
+      actor_id: input.managerId,
+      action: "bonus_days_granted",
+      entity_type: "payment_order",
+      entity_id: order.uuid,
+      before_data: { bonus_days: 0 },
+      after_data: {
+        bonus_days: input.bonusDays,
+        user_id: order.userId,
+        package_code: order.packageCode,
+      },
+      reason: input.adminNote,
+      ip_address: input.ipAddress,
+      user_agent: input.userAgent,
+    });
+  }
+
+  await txRepos.notifications.createInAppNotification({
+    recipientType: RECIPIENT_TYPE.USER,
+    recipientId: order.userId,
+    templateCode: "order_approved",
+    payload: {
+      order_uuid: order.uuid,
+      package_code: order.packageCode,
+      offer_code: order.offerCode,
+      bonus_days: input.bonusDays,
+    },
+    createdAt: now,
+  });
+}
+
 export async function approveManagerOrder(input: ApproveManagerOrderInput) {
   const repos = useRepositories();
   const now = new Date();
@@ -302,7 +381,6 @@ export async function approveManagerOrder(input: ApproveManagerOrderInput) {
   await repos.orders.transaction(async (tx) => {
     const txRepos = createRepositories(tx);
     const order = await txRepos.orders.findByUuidForUpdate(input.orderUuid);
-
     if (!order) {
       throw new NotFoundError();
     }
@@ -330,7 +408,6 @@ export async function approveManagerOrder(input: ApproveManagerOrderInput) {
       structuredAdminNote,
       now
     );
-
     if (!approvedOrder) {
       throw new OrderAlreadyProcessedError({
         current_status: currentStatus,
@@ -350,66 +427,13 @@ export async function approveManagerOrder(input: ApproveManagerOrderInput) {
       now
     );
 
-    const pkg = PACKAGE_CATALOG[order.packageCode];
-    if (pkg?.credits_grant && pkg.credits_grant > 0) {
-      await txRepos.aiCredits.grantCreditsAtomic({
-        userId: order.userId,
-        delta: pkg.credits_grant,
-        reason: AI_CREDIT_REASON.PURCHASE,
-        refType: "payment_order",
-        refId: order.uuid,
-        idempotencyKey: `order-approve-credits-${order.uuid}`,
-        createdAt: now,
-      });
-    }
-
-    await writeAudit(tx, {
-      actor_type: "manager",
-      actor_id: input.managerId,
-      action: "order_approved",
-      entity_type: "payment_order",
-      entity_id: order.uuid,
-      before_data: { status: currentStatus },
-      after_data: {
-        status: "approved",
-        bonus_days: input.bonusDays,
-        checklist: input.checklist,
-      },
-      reason: input.adminNote,
-      ip_address: input.ipAddress,
-      user_agent: input.userAgent,
-    });
-
-    if (input.bonusDays > 0) {
-      await writeAudit(tx, {
-        actor_type: "manager",
-        actor_id: input.managerId,
-        action: "bonus_days_granted",
-        entity_type: "payment_order",
-        entity_id: order.uuid,
-        before_data: { bonus_days: 0 },
-        after_data: {
-          bonus_days: input.bonusDays,
-          user_id: order.userId,
-          package_code: order.packageCode,
-        },
-        reason: input.adminNote,
-        ip_address: input.ipAddress,
-        user_agent: input.userAgent,
-      });
-    }
-
-    await txRepos.notifications.createInAppNotification({
-      recipientType: RECIPIENT_TYPE.USER,
-      recipientId: order.userId,
-      templateCode: "order_approved",
-      payload: {
-        order_uuid: order.uuid,
-        package_code: order.packageCode,
-        offer_code: order.offerCode,
-        bonus_days: input.bonusDays,
-      },
-      createdAt: now,
+    await recordOrderApprovalSideEffects({
+      tx,
+      txRepos,
+      order,
+      currentStatus,
+      input,
+      now,
     });
   });
 

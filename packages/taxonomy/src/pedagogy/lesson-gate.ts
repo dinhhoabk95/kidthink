@@ -3,7 +3,7 @@ import {
   FOLK_CULTURE_TAG,
   type Lesson,
   parseLesson,
-} from "@mindkid/shared";
+} from "@mindkid/shared/client";
 import { type Domain, parseTaxonomyKey } from "../domains/keys.js";
 
 /**

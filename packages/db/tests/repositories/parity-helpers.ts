@@ -381,13 +381,13 @@ export async function seedLearningFixtures(
   const [curr] = await db
     .insert(curricula)
     .values({
-      code: "AGE-3-4-KOGUMA-01",
+      code: "AGE-3-4-MAM-01",
       programType: PROGRAM_TYPE.AGE_BASED,
       targetAgeMin: 3,
       targetAgeMax: 4,
       durationWeeks: 12,
       sessionsPerWeek: 3,
-      title: "Koguma Nền tảng 3–4 tuổi",
+      title: "Nền tảng Mầm 3–4 tuổi",
       description: "Lộ trình 12 tuần cho bé 3–4 tuổi",
       accessTier: ACCESS_TIER.FREE,
       createdAt: FIXED_T0,

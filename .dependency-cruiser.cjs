@@ -249,7 +249,7 @@ module.exports = {
       to: {
         couldNotResolve: true,
         pathNot:
-          "^(#imports$|#server/|#app/|#build/|~|vue$|vue-router$|nitropack$|cloudflare:workers$)",
+          "^(#imports$|#server/|#shared/|#app/|#build/|~|vue$|vue-router$|nitropack$|cloudflare:workers$)",
       },
     },
   ],

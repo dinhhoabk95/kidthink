@@ -110,6 +110,8 @@ export class GT024Session
     return this.roundClosedOnWrong;
   }
 
+  override readonly prefersTapSelection = true;
+
   override isAcceptingInput(): boolean {
     return !(this.isWon || this.roundClosedOnWrong);
   }

@@ -549,4 +549,21 @@ describe("GT-018: Nghe rồi làm — kiểm thử toàn diện UI/UX & cơ ch�
     expect(seqGen.content_pack.response_mode).toBe("sequence");
     expect(seqGen.content_pack.target_sequence?.length).toBe(3);
   });
+
+  it("getOpeningAudioText() deduplicates audio_prompt.text when it matches content_pack.prompt (BR-PNR-13)", () => {
+    const duplicateContent = {
+      ...SELECT_CONTENT,
+      prompt: "Nghe rồi chọn tiếng mèo kêu",
+      audio_prompt: {
+        ...SELECT_CONTENT.audio_prompt,
+        text: "  Nghe rồi chọn tiếng mèo kêu. ",
+      },
+    };
+    const session = new GT018Session(duplicateContent, {
+      ...BASE_DIFFICULTY,
+      auto_play_audio: true,
+    });
+    expect(session.getOpeningAudioText()).toBeNull();
+    session.destroy();
+  });
 });

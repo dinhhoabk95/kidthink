@@ -35,10 +35,6 @@ function monthKey(at: Date): string {
   return `${at.getUTCFullYear()}-${String(at.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-function dayKey(at: Date): string {
-  return at.toISOString().slice(0, 10);
-}
-
 /** Newest entry per bucket, at most `limit` buckets, newest buckets first. */
 function newestPerBucket(
   dumps: Dated[],
@@ -84,5 +80,3 @@ export function selectExpired(filenames: string[]): string[] {
     (name) => backupTimestamp(name) !== undefined && !keep.has(name)
   );
 }
-
-export const __testing = { isoWeekKey, monthKey, dayKey };

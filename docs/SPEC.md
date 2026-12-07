@@ -94,7 +94,7 @@ Nền tảng **khai phá tư duy qua trò chơi** cho trẻ mầm non Việt Nam
 
 Không dạy phép tính cơ học trước tuổi. Phát triển sáu năng lực tư duy nền tảng (`C1`–`C6`) qua trò chơi tương tác thao tác vật cụ thể, chương trình biên soạn sẵn, hoạt động đồ vật thật ngoài màn hình cùng cha mẹ, và báo cáo tiến bộ cho người lớn.
 
-Xương sống chương trình chuyển thể có cấu trúc **100 học phần tư duy gốc Koguma-kai / Kuno Method (Nhật Bản)** theo triết lý *Jibutsu Kyoiku* (sự vật thật trước ký hiệu) và *Taiwa Kyoiku* (đối thoại khơi gợi tư duy) trên 5 trụ cột Kuno (Vị trí–Không gian, Số lượng, Hình học, Ngôn ngữ tư duy, Logic–Phân loại–Quan sát & Điều hành), kết hợp chọn lọc Montessori, Dienes, Singapore Early Math (CPA), Froebel và Tools of the Mind. Toàn bộ học phần được bản địa hoá sâu vào **10 chủ đề Giáo dục Mầm non Việt Nam** cùng bản sắc giao diện **"Tuổi thơ Việt × Giấy Gỗ Mộc"** (tre ngà, chiếu cói, quạt nan, rối nước, âm sắc mộc cầm ngũ cung, lời khích lệ đồng dao ấm áp).
+Xương sống chương trình xây dựng theo 6 miền năng lực tư duy (Toán học, Không gian, Logic, Quan sát–Khám phá, Ngôn ngữ tư duy, Chức năng điều hành) theo triết lý sự vật thật trước ký hiệu và đối thoại khơi gợi tư duy, kết hợp chọn lọc Montessori, Dienes, Singapore Early Math (CPA), Froebel và Tools of the Mind. Toàn bộ nội dung được bản địa hoá sâu vào **10 chủ đề Giáo dục Mầm non Việt Nam** cùng bản sắc giao diện **"Tuổi thơ Việt × Giấy Gỗ Mộc"** (tre ngà, chiếu cói, quạt nan, rối nước, âm sắc mộc cầm ngũ cung, lời khích lệ đồng dao ấm áp).
 
 **Không phải** website AI sinh bài học tự động trong runtime. **Mà là** thư viện được biên soạn theo chuẩn học thuật và kiểm duyệt qua cổng tự động cùng PR review. Lợi thế cạnh tranh nằm ở dữ liệu kỹ năng bất biến đã cấu trúc và khả năng tái tổ hợp thành nhiều lộ trình (12 tuần cốt lõi, 36 tuần năm học mầm non) mà không phải làm lại kho nội dung.
 
@@ -225,10 +225,9 @@ quy mô sản phẩm mục tiêu sau khi MVP đạt, không phải cam kết pha
 
 Hiện trạng đo 2026-11-15 (đã vượt sàn MVP ở bốn lớp): **76** strand, **443** skill, **38** khuôn
 `GT-000`…`GT-037` (danh sách: [`specs/01-platform/engines/index.md`](specs/01-platform/engines/index.md)),
-và **15** lộ trình `RoadmapSeed` theo độ tuổi — gồm 9 lộ trình nền và bộ **6 lộ trình Koguma-VN**
-(12 tuần cốt lõi & 36 tuần năm học trên **100 học phần Koguma-kai / Kuno Method**, xem
-[`taxonomy/koguma-100-alignment.md`](taxonomy/koguma-100-alignment.md) và
-[`specs/05-content/koguma-curriculum-program.md`](specs/05-content/koguma-curriculum-program.md)).
+và **18** lộ trình `RoadmapSeed` theo độ tuổi — gồm 9 lộ trình nền và bộ **9 lộ trình Toàn diện / Chuyên sâu**
+(12 tuần chuyên sâu & 36 tuần năm học gắn 10 chủ đề Giáo dục Mầm non Việt Nam, xem
+[`specs/05-content/comprehensive-curriculum-program.md`](specs/05-content/comprehensive-curriculum-program.md)).
 
 ---
 
@@ -379,10 +378,8 @@ Không curriculum nào bắt buộc có đủ mọi tầng; DB hỗ trợ đủ.
 spatial_focus, custom}`.
 
 Cùng một thư viện `game_levels` sinh ra lộ trình 36–42 tuần, Fast Track, Logic Track, School
-Readiness và **chương trình 100 học phần Koguma-VN** (`RM-{3-4,4-5,5-6}-koguma-01` 12 tuần và
-`RM-{3-4,4-5,5-6}-koguma-year-01` 36 tuần gắn với 10 chủ đề Giáo dục Mầm non Việt Nam — contract
-tại [`specs/05-content/koguma-curriculum-program.md`](specs/05-content/koguma-curriculum-program.md),
-bảng đối chiếu 100 đơn vị tại [`taxonomy/koguma-100-alignment.md`](taxonomy/koguma-100-alignment.md))
+Readiness và **chương trình Toàn diện / Chuyên sâu** (`RM-{3-4,4-5,5-6}-toan-dien-*` 12 tuần và 36 tuần gắn với 10 chủ đề Giáo dục Mầm non Việt Nam — contract
+tại [`specs/05-content/comprehensive-curriculum-program.md`](specs/05-content/comprehensive-curriculum-program.md))
 — **không biên soạn lại mã kỹ năng hay khuôn chơi**.
 
 **Adaptive ≠ Curriculum.** Adaptive điều chỉnh _trong_ phạm vi bước hiện tại (chọn biến

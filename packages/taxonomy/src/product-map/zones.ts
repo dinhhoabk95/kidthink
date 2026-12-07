@@ -1,10 +1,10 @@
-import type { Lesson } from "@mindkid/shared";
 // Subpath hẹp: file này còn được web import ở client qua `@mindkid/taxonomy/zones`.
 import {
   AGE_PROFILE_YEARS,
   AGE_PROFILES,
   type AgeProfile,
 } from "@mindkid/shared/age-bands";
+import type { Lesson } from "@mindkid/shared/client";
 import { DOMAINS, type Domain, parseTaxonomyKey } from "../domains/keys.js";
 import { REQUIRED_STRANDS } from "../domains/required-strands.js";
 

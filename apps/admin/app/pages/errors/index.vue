@@ -360,6 +360,7 @@
   import ForbiddenState from "~/components/forbidden-state.vue";
   import { useAdminAuth } from "~/composables/use-admin-auth";
   import { apiFetch } from "~/composables/use-api-client";
+  import { formatDate } from "~/utils/formatters";
 
   definePageMeta({
     layout: "manager",
@@ -519,11 +520,4 @@
     }
   }
 
-  function formatDate(isoStr: string): string {
-    try {
-      return new Date(isoStr).toLocaleString("vi-VN");
-    } catch {
-      return isoStr;
-    }
-  }
 </script>

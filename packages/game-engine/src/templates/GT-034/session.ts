@@ -18,11 +18,11 @@ import {
 import type { Slot } from "#src/layout/types";
 import { spawnParticlesAtSlot, updateParticles } from "#src/render/index.js";
 import type { MascotPose } from "#src/render/mascot";
+import type { AudioController } from "#src/systems/audio-controller";
 import { type BeatInstrument, BeatSystem } from "#src/systems/beat-system";
 import type { DegradationState } from "#src/systems/degradation";
 import { MoodPulse } from "#src/systems/mood-pulse";
 import type { Particle, RenderSystem } from "#src/systems/render-system";
-import { SFXEngine } from "#src/systems/sfx-engine";
 import {
   buildGT034View,
   deleteGT034Clock,
@@ -79,7 +79,7 @@ export class GT034Session extends TemplateGameSession<
   private particles: Particle[] = [];
   private readonly mood = new MoodPulse();
   private readonly beatSystem: BeatSystem;
-  private readonly sfxEngine: SFXEngine;
+  private sharedAudio: AudioController | null = null;
 
   constructor(
     content: GT034Content,
@@ -99,7 +99,10 @@ export class GT034Session extends TemplateGameSession<
       instruments,
       age_band: "5-6",
     });
-    this.sfxEngine = new SFXEngine();
+  }
+
+  setSharedAudio(audio: AudioController): void {
+    this.sharedAudio = audio;
   }
 
   get tempoBpm(): number {
@@ -181,7 +184,7 @@ export class GT034Session extends TemplateGameSession<
   }
 
   override destroy(): void {
-    this.sfxEngine.dispose();
+    this.sharedAudio = null;
     deleteGT034Clock(this);
     super.destroy();
   }
@@ -252,13 +255,15 @@ export class GT034Session extends TemplateGameSession<
     const recipes = this.beatSystem.buildNoteRecipes(
       this.activeContent.target_pattern
     );
-    this.sfxEngine.playSequence(
-      recipes.map((r) => ({
-        ...r,
-        delaySec: r.delaySec * 2,
-        durationSec: r.durationSec * 2,
-      }))
-    );
+    if (this.isAudioEnabled()) {
+      this.sharedAudio?.playSequence(
+        recipes.map((r) => ({
+          ...r,
+          delaySec: r.delaySec * 2,
+          durationSec: r.durationSec * 2,
+        }))
+      );
+    }
   }
 
   override onScaffoldEscalated(level: HintLevel): void {
@@ -443,7 +448,7 @@ export class GT034Session extends TemplateGameSession<
       case "undo_beat":
       case "undo_step":
       case "undo":
-        return this.userSteps.length > 0 ? ACTION_CORRECT : ACTION_IGNORED;
+        return this.userSteps.length > 0 ? QUIET_OK : ACTION_IGNORED;
       case "submit_sequence":
       case "submit":
         return this.judgeCurrent();
@@ -538,9 +543,11 @@ export class GT034Session extends TemplateGameSession<
     this.isPlayingPattern = true;
     this.playbackElapsedSec = 0;
     this.activePlayingIndex = 0;
-    this.sfxEngine.playSequence(
-      this.beatSystem.buildNoteRecipes(this.activeContent.target_pattern)
-    );
+    if (this.isAudioEnabled()) {
+      this.sharedAudio?.playSequence(
+        this.beatSystem.buildNoteRecipes(this.activeContent.target_pattern)
+      );
+    }
     this.recordEvent("pattern_played", {
       tempo_bpm: this.tempoBpm,
       pattern_length: this.activeContent.target_pattern.length,
@@ -591,8 +598,8 @@ export class GT034Session extends TemplateGameSession<
       this.queueSfx("wood_beat");
     } else {
       const recipe = this.beatSystem.buildNoteRecipes([instrumentId])[0];
-      if (recipe) {
-        this.sfxEngine.playSequence([recipe]);
+      if (recipe && this.isAudioEnabled()) {
+        this.sharedAudio?.playSequence([recipe]);
       }
     }
     this.mood.set("happy", GT034_HAPPY_MS);
@@ -621,12 +628,13 @@ export class GT034Session extends TemplateGameSession<
         rounds_total: 1,
         rounds_correct: 1,
       });
-      this.sfxEngine.play("pop_celebrate");
-      this.sfxEngine.playSequence(
-        this.beatSystem
-          .buildNoteRecipes(this.userSteps)
-          .map((r) => ({ ...r, delaySec: r.delaySec + 0.18 }))
-      );
+      if (this.isAudioEnabled()) {
+        this.sharedAudio?.playSequence(
+          this.beatSystem
+            .buildNoteRecipes(this.userSteps)
+            .map((r) => ({ ...r, delaySec: r.delaySec + 0.18 }))
+        );
+      }
       const lastSlot = this.slots[stepIndex];
       if (lastSlot && this.degradation?.particles_enabled !== false) {
         this.particles.push(...spawnParticlesAtSlot(lastSlot, 20));
@@ -634,7 +642,6 @@ export class GT034Session extends TemplateGameSession<
       this.winSession();
       return;
     }
-    this.sfxEngine.play("amber_soft");
     this.mood.set("wonder", GT034_WONDER_MS);
     clock.wrongFlashKind = outcome === "timing" ? "timing" : "content";
     clock.wrongFlashStartMs = clock.elapsedMs;

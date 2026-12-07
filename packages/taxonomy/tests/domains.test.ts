@@ -38,7 +38,7 @@ describe("parseTaxonomyKey", () => {
   it.each([
     "c3.s12",
     "gt-001",
-    "kgm-001",
+    "lv-001",
     "C1.ADD.01",
     "mathematics.counting.count-to-5",
   ])("từ chối khóa mã số %s", (raw) => {

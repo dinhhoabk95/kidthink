@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { DbExecutor } from "#src/client";
 import { RECIPIENT_TYPE } from "#src/constants/billing-ops-enums";
 import { CHILD_STATUS, USER_STATUS } from "#src/constants/identity-enums";
@@ -144,11 +144,16 @@ export async function hardPurgeUser(
     await tx.delete(userSessions).where(eq(userSessions.userId, userId));
     await tx.delete(userTwoFactors).where(eq(userTwoFactors.userId, userId));
     await tx.delete(userPasskeys).where(eq(userPasskeys.userId, userId));
+    const verificationConditions = [
+      eq(userVerifications.value, String(userId)),
+      sql`${userVerifications.identifier} LIKE 'email_change:%' AND ${userVerifications.value} LIKE ${`%"userId":${userId}%`}`,
+    ];
     if (targetUser?.email) {
-      await tx
-        .delete(userVerifications)
-        .where(eq(userVerifications.identifier, targetUser.email));
+      verificationConditions.push(
+        eq(userVerifications.identifier, targetUser.email)
+      );
     }
+    await tx.delete(userVerifications).where(or(...verificationConditions));
     await tx
       .delete(notifications)
       .where(
@@ -188,6 +193,7 @@ export async function hardPurgeUser(
         image: null,
         status: USER_STATUS.DELETED,
         purgeAt: null,
+        sessionVersion: sql`${users.sessionVersion} + 1`,
         updatedAt: currentDate,
       })
       .where(eq(users.id, userId));

@@ -18,7 +18,7 @@
     "@mindkid/local-runtime": "workspace:*",
     "@types/mjml": "^5.4.2",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "exports": {
     ".": "./src/index.ts"

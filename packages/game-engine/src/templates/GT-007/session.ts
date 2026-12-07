@@ -80,7 +80,6 @@ import type {
 type Opt = GT007Content["options"][number];
 type Part = GT007Content["parts"][number];
 
-export const FIBONACCI_SEQUENCE = [1, 1, 2, 3, 5, 8, 13, 21] as const;
 export const GT007_STORY_LINE =
   "Khỉ Nhỏ chia kẹo cho hai bạn. Một bạn đã có phần rồi, bé chọn phần kẹo còn lại cho bạn kia nhé!";
 export const GT007_CHEER_MS = 1000;
@@ -210,7 +209,7 @@ export class GT007Session extends TemplateGameSession<
   }
 
   override isAcceptingInput(): boolean {
-    return super.isAcceptingInput() && !this.isRoundClosed;
+    return super.isAcceptingInput() && !(this.isWon || this.isRoundClosed);
   }
 
   override dispatch(gesture: Gesture): ActionResult | undefined {

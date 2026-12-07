@@ -283,4 +283,62 @@ describe("Task #87 — Audio Runtime Delivery & Fallback (BR-ENG-10, BR-ENG-16, 
       scanDir(srcDir);
     });
   });
+
+  describe("voiceGeneration anti-overlap guard (BR-PNR-13)", () => {
+    it("stale async callbacks from an interrupted clip cannot clobber a newer voice turn", async () => {
+      interface FakeAudio {
+        onended: (() => void) | null;
+        onerror: (() => void) | null;
+        pause: ReturnType<typeof vi.fn>;
+        play: () => Promise<void>;
+      }
+      const created: FakeAudio[] = [];
+      let rejectFirstPlay: ((err: Error) => void) | undefined;
+      vi.stubGlobal(
+        "Audio",
+        class {
+          volume = 1;
+          currentTime = 0;
+          onended: (() => void) | null = null;
+          onerror: (() => void) | null = null;
+          readonly pause = vi.fn();
+          play(): Promise<void> {
+            const idx = created.length - 1;
+            if (idx === 0) {
+              return new Promise((_res, rej) => {
+                rejectFirstPlay = rej;
+              });
+            }
+            return Promise.resolve();
+          }
+          constructor() {
+            created.push(this);
+          }
+        }
+      );
+
+      const audio = new AudioController(true);
+      const firstEnd = vi.fn();
+      const firstCue = vi.fn();
+      const secondEnd = vi.fn();
+
+      audio.speakPrompt("Câu thứ nhất", firstEnd, firstCue);
+      audio.speakPrompt("Câu thứ hai", secondEnd);
+
+      expect(firstEnd).toHaveBeenCalledTimes(1);
+      expect(secondEnd).not.toHaveBeenCalled();
+
+      // Stale rejection from first clip must not trigger cue or secondEnd
+      rejectFirstPlay?.(new Error("AbortError"));
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(firstCue).not.toHaveBeenCalled();
+      expect(secondEnd).not.toHaveBeenCalled();
+
+      created[1]?.onended?.();
+      expect(secondEnd).toHaveBeenCalledTimes(1);
+      vi.unstubAllGlobals();
+    });
+  });
 });

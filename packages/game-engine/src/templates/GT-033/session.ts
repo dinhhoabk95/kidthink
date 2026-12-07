@@ -2,6 +2,7 @@ import type { AgeBand } from "#src/contracts/types";
 import {
   ACTION_CORRECT,
   ACTION_IGNORED,
+  ACTION_QUIET_OK,
   ACTION_RETRY,
   type ActionResult,
   type GameAction,
@@ -93,6 +94,7 @@ export class GT033Session extends TemplateGameSession<
   }
 
   override readonly usesPromptZone = true;
+  override readonly suppressDragOverlay = true;
 
   degradation: DegradationState | null = null;
   placedCells: (string | null)[] = [];
@@ -207,6 +209,10 @@ export class GT033Session extends TemplateGameSession<
   override onPointerRelease(): void {
     if (this.thread && this.thread.retractedMs === null) {
       this.thread.retractedMs = 0;
+    }
+    const clock = peekGT033Clock(this);
+    if (clock) {
+      clock.hoveredEntityId = null;
     }
   }
 
@@ -455,7 +461,7 @@ export class GT033Session extends TemplateGameSession<
     if (this.isSelectType(type)) {
       const id = this.resolveSelectColorId(action);
       return id && this.content.palette.some((p) => p.color_id === id)
-        ? ACTION_CORRECT
+        ? ACTION_QUIET_OK
         : ACTION_IGNORED;
     }
     if (this.isPlaceType(type)) {
@@ -467,7 +473,7 @@ export class GT033Session extends TemplateGameSession<
     if (type === "remove_yarn" || type === "undo_yarn") {
       return this.isEditableCell(payload.cellIndex) &&
         this.placedCells[payload.cellIndex]
-        ? ACTION_CORRECT
+        ? ACTION_QUIET_OK
         : ACTION_IGNORED;
     }
     return ACTION_IGNORED;

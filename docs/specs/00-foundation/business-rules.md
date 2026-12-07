@@ -181,7 +181,6 @@ tham chiếu — cấm — NEVER còn lệnh nào đo tự động; reviewer tra
 | `BR-SAP` | [`skill-age-progression.md`](../05-content/skill-age-progression.md) | | `BR-LDC` | [`level-difficulty-contract.md`](../05-content/level-difficulty-contract.md) |
 | `BR-SVI` | [`skill-value-inventory.md`](../05-content/skill-value-inventory.md) | | `BR-NRL` | [`numeracy-representation-ladder.md`](../05-content/numeracy-representation-ladder.md) |
 | `BR-STS` | [`skill-thinking-structure.md`](../05-content/skill-thinking-structure.md) | | `BR-LRM` | [`learning-roadmap-model.md`](../05-content/learning-roadmap-model.md) |
-| `BR-KGM` | [`koguma-curriculum-program.md`](../05-content/koguma-curriculum-program.md) | | | |
 
 **Prefix chia nhiều spec** — luật bền của các đợt dựng khuôn và nạp nội dung (kế hoạch đợt nằm
 ở `docs/tasks/`, không là spec — mục 2 của [`CONVENTIONS.md`](../CONVENTIONS.md)). Mỗi mã giữ
@@ -252,6 +251,7 @@ còn trích mã ngưng thì task ghi ở cột cuối đổi chỗ trích.
 | `BR-LVC-06` | Mới | Cấm lưu `legacy_v1_ref` trong `content_pack` — luật có từ trước, nay mới đánh số | 2026-10-18 |
 | `BR-AUT-02`, `BR-AUT-29`, `BR-AUT-35`, `BR-SIB-04` | Ngưng | Chuyển sang chuẩn Better Auth 2-instance (`Task #319`): guard gọi bất đồng bộ `auth.api.getSession`, gỡ `nuxt-auth-utils` và thay 4 bảng đa hình bằng 10 bảng FK tường minh | 2026-11-21 |
 | `BR-AUT-39`..`BR-AUT-45` | Mới | Quy tắc cô lập 2 instance Better Auth (`userAuth`/`managerAuth`), driver `@mindkid/auth`, Valkey `secondaryStorage` fail-closed, tắt implicit linking/signup, xoá rỗng OAuth token, bật `twoFactor` + `passkey` | 2026-11-21 |
+| `BR-FBK-13`, `BR-FBK-16`, `BR-PNR-13` | Cập nhật | Hợp nhất một kênh giọng `AudioController` duy nhất (anti-overlap), tắt tự động phát `storyLine()`, lọc nhãn cấu trúc/toạ độ, tắt đọc lại L3 và thu gọn lời khích lệ tối giản | 2026-12-06 |
 
 ### 7.2a Thống kê
 

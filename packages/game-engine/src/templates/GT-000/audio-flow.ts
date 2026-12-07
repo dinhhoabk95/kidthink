@@ -508,27 +508,6 @@ export function getStepPromptText(
     : "Đây là gì?";
 }
 
-function resolveCardChainedSpeech(
-  step: GT000Step & { action: "present" | "echo" },
-  asset: GT000Asset,
-  speakAlong: SpeakAlongMode,
-  leadInPrefix: readonly string[] | undefined
-): TeacherVoiceText | undefined {
-  if (step.action === "present") {
-    const explicit = step.narration_line?.trim();
-    if (leadInPrefix && explicit) {
-      return [...leadInPrefix, explicit];
-    }
-    if (leadInPrefix) {
-      return [...leadInPrefix, getStepPromptText(step, asset, speakAlong)];
-    }
-    return explicit || undefined;
-  }
-  return leadInPrefix
-    ? [...leadInPrefix, getStepPromptText(step, asset, speakAlong)]
-    : undefined;
-}
-
 /**
  * Phát âm bước `present` / `echo` (`BR-E000-14`, `BR-E000-15`):
  * - Nếu có lời dẫn chuyện (`leadInPrefix` mở bài/phân đoạn hoặc `step.narration_line`),
@@ -540,26 +519,23 @@ function resolveCardChainedSpeech(
  */
 export function playGT000CardAudioWithFallback(
   audio: AudioController,
-  step: GT000Step & { action: "present" | "echo" },
+  _step: GT000Step & { action: "present" | "echo" },
   asset: GT000Asset,
-  speakAlong: SpeakAlongMode,
-  leadInPrefix: readonly string[] | undefined,
+  _speakAlong: SpeakAlongMode,
+  _leadInPrefix: readonly string[] | undefined,
   onSpeaking: () => void,
   onSpokeChange: (spoke: boolean) => void,
   onTtsUnavailable: (assetId: string) => void,
-  isStillActiveStep: () => boolean = () => true,
+  _isStillActiveStep: () => boolean = () => true,
   onHeard: () => void = () => undefined
 ): void {
-  const chainedSpeech = resolveCardChainedSpeech(
-    step,
-    asset,
-    speakAlong,
-    leadInPrefix
-  );
+  const keyword = formatSpokenLabel(asset.label, {
+    value: asset.value,
+    glyph: asset.glyph,
+  });
 
   const speakFallback = (): void => {
-    const text = chainedSpeech ?? getStepPromptText(step, asset, speakAlong);
-    const spoke = audio.speakPrompt(text, onHeard, onSpeaking);
+    const spoke = audio.speakPrompt(keyword, onHeard, onSpeaking);
     onSpokeChange(spoke);
     if (!spoke) {
       onTtsUnavailable(asset.asset_id);
@@ -567,28 +543,6 @@ export function playGT000CardAudioWithFallback(
   };
 
   if (asset.audio_path) {
-    if (chainedSpeech) {
-      const audioRef = asset.audio_path;
-      let chainedDone = false;
-      const spoke = audio.speakPrompt(
-        chainedSpeech,
-        () => {
-          if (!chainedDone && isStillActiveStep()) {
-            chainedDone = true;
-            audio.playPromptAudio(audioRef, onHeard);
-          }
-        },
-        onSpeaking
-      );
-      onSpokeChange(spoke);
-      if (!spoke) {
-        chainedDone = true;
-        audio.playPromptAudio(audioRef, onHeard, () =>
-          onTtsUnavailable(asset.asset_id)
-        );
-      }
-      return;
-    }
     onSpokeChange(false);
     let fellBack = false;
     audio.playPromptAudio(

@@ -73,6 +73,7 @@ function buildHarness(
     acceptingInput: true,
     audio: {
       playSnapSound: vi.fn(),
+      stopVoice: vi.fn(),
       playPopCelebrateSound: vi.fn(),
       playSoftFeedbackSound: vi.fn(),
       playPromptAudio: vi.fn(),

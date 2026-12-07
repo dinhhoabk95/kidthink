@@ -97,7 +97,7 @@ export interface PermissionsPolicyRouteRule {
 }
 
 /** Phần còn lại của chính sách toàn site (`nuxt.config.ts`), giữ nguyên ở mọi route. */
-export const BASE_PAGE_PERMISSIONS: Record<string, readonly string[]> = {
+const BASE_PAGE_PERMISSIONS: Record<string, readonly string[]> = {
   "display-capture": [],
   fullscreen: ["self"],
   payment: [],

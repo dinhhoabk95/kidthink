@@ -1,6 +1,6 @@
 # C1 — Mathematical Thinking
 
-> Xương sống: Kogumakai. Bổ trợ: Dienes (vật liệu logic), Singapore Early Math
+> Xương sống: Sư phạm trực quan. Bổ trợ: Dienes (vật liệu logic), Singapore Early Math
 > (number bond, CPA), Montessori (giáo cụ cảm quan số lượng).
 > Legend + quy ước mã: [`index.md`](index.md).
 
@@ -218,4 +218,4 @@ Số thứ tự — vị trí trong một dãy. Đóng chỉ số 106 Bộ chu�
 | C1.PAT | +2 | Pattern hai thuộc tính đồng thời · pattern xoay vòng |
 
 Nguồn tham khảo: `../reference/lesson-source/` (workbook 1–21 đã scan) và bộ
-PDF Kogumakai (xem).
+Tài liệu tham khảo nội bộ.

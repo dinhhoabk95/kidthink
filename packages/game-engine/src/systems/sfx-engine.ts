@@ -37,10 +37,18 @@ export const SFX_RECIPES: Record<SFXType, NoteRecipe[]> = {
   ...FOLK_SFX_RECIPES,
 };
 
+const DEFAULT_SFX_COOLDOWN_MS = 60;
+const SFX_COOLDOWN_MS: Partial<Record<SFXType, number>> = {
+  wood_clack_snap: 150,
+  amber_soft: 180,
+  tap: 50,
+};
+
 export class SFXEngine {
   private ctx: AudioContext | null = null;
   private masterOutput: AudioNode | null = null;
   private isMuted = false;
+  private readonly lastPlayedAt = new Map<SFXType, number>();
 
   private getCtx(): AudioContext | null {
     if (this.isMuted) {
@@ -72,6 +80,7 @@ export class SFXEngine {
    * session tạo engine riêng mà không đóng thì tới vòng thứ vài chục mất tiếng.
    */
   dispose(): void {
+    this.lastPlayedAt.clear();
     const ctx = this.ctx;
     this.ctx = null;
     this.masterOutput = null;
@@ -83,10 +92,21 @@ export class SFXEngine {
   }
 
   play(type: SFXType): void {
+    const now =
+      typeof performance !== "undefined" &&
+      typeof performance.now === "function"
+        ? performance.now()
+        : Date.now();
+    const cooldownMs = SFX_COOLDOWN_MS[type] ?? DEFAULT_SFX_COOLDOWN_MS;
+    const lastAt = this.lastPlayedAt.get(type);
+    if (lastAt !== undefined && now - lastAt < cooldownMs) {
+      return;
+    }
     const ctx = this.getCtx();
     if (!ctx) {
       return;
     }
+    this.lastPlayedAt.set(type, now);
     const destination = this.masterOutput ?? ctx.destination;
     for (const note of SFX_RECIPES[type]) {
       playNote(ctx, destination, note, ctx.currentTime + note.delaySec);

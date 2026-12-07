@@ -51,6 +51,7 @@ import {
   handleTwoFactorVerifyBeforeHook,
   issueTwoFactorChallengeAndRevokeSession,
   resolvePendingTwoFactorAccountId,
+  stripTrustDeviceCookieFromHeaders,
 } from "./user-auth-mfa-hooks.js";
 import {
   clearPending2faAccountByCookie,
@@ -316,7 +317,7 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
       path === "/two-factor/verify-totp" ||
       path === "/two-factor/verify-backup-code"
     ) {
-      await handleTwoFactorVerifyBeforeHook({
+      return await handleTwoFactorVerifyBeforeHook({
         ctx,
         path,
         namespace: "user",
@@ -334,7 +335,6 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
             });
           }),
       });
-      return undefined;
     }
 
     if (
@@ -410,6 +410,8 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
       "/delete-user",
       "/delete-user/callback",
       "/two-factor/get-totp-uri",
+      "/two-factor/send-otp",
+      "/two-factor/verify-otp",
       "/unlink-account",
       "/list-accounts",
       "/get-access-token",
@@ -561,11 +563,18 @@ export function createMindKidUserAuth(deps: CreateMindKidUserAuthDeps) {
         const userAgent = extractUserAgent(ctx.headers);
         const path = ctx.path ?? "";
 
-        if (path === "/two-factor/get-totp-uri") {
+        if (
+          path === "/two-factor/get-totp-uri" ||
+          path === "/two-factor/send-otp" ||
+          path === "/two-factor/verify-otp"
+        ) {
           throw new APIError("FORBIDDEN", {
             code: "FORBIDDEN",
             message: "Đường dẫn này đã bị vô hiệu hoá.",
           });
+        }
+        if (path.startsWith("/sign-in/")) {
+          stripTrustDeviceCookieFromHeaders(ctx.headers, "mindkid-user");
         }
         if (path === "/sign-in/email") {
           return handleUserSignInBefore(

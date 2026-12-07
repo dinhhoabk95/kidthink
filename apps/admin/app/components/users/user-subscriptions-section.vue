@@ -314,6 +314,10 @@
   import { isApiError, normalizeApiError } from "@mindkid/errors/client";
   import { computed, onMounted, reactive, ref, watch } from "vue";
   import { useApiClient } from "~/composables/use-api-client";
+  import {
+    formatDateShort as formatDate,
+    formatVnd,
+  } from "~/utils/formatters";
 
   export type SubscriptionCancelReason =
     | "user_request_zalo"
@@ -524,22 +528,6 @@
         return "bg-danger-100 dark:bg-danger-950/60 text-danger-800 dark:text-danger-300 border border-danger-300 dark:border-danger-800";
       default:
         return "bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-300 dark:border-surface-700";
-    }
-  }
-
-  function formatVnd(amount: number): string {
-    return `${Number(amount).toLocaleString("vi-VN")} ₫`;
-  }
-
-  function formatDate(isoDate: string): string {
-    try {
-      return new Date(isoDate).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    } catch {
-      return isoDate;
     }
   }
 

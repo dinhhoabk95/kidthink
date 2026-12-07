@@ -1,6 +1,6 @@
 ## Context
 
-Taxonomy hiện tại có 5 tầng `Competency → Strand → Skill → LO → Lesson` với 6 competency tư duy (C1-C6), 76 strand, 443 skill (số đếm thực tế từ `packages/content/src/skills`; một số tài liệu ghi 444), 100 học phần Koguma (`packages/taxonomy`, `packages/content/src/skills`).
+Taxonomy hiện tại có 5 tầng `Competency → Strand → Skill → LO → Lesson` với 6 competency tư duy (C1-C6), 76 strand, 443 skill (số đếm thực tế từ `packages/content/src/skills`; một số tài liệu ghi 444) (`packages/taxonomy`, `packages/content/src/skills`).
 `AGE_BANDS = 3-4 | 4-5 | 5-6` ở `packages/shared/src/age-bands.ts`; sàn chạm ở `touch-floors.ts`; `child_profiles` chỉ nhận tuổi 3-6 (spec `child-profile-crud`, BR-CPC-08 suy age band từ `birth_year`).
 Nội dung hiện chủ yếu ở các nhóm tư duy, toán, ngôn ngữ, khám phá; thiếu `physical`, `arts`, `life-skills`, và rất ít `social-emotional` (7 skill).
 
@@ -25,7 +25,7 @@ Nội dung hiện chủ yếu ở các nhóm tư duy, toán, ngôn ngữ, khám 
 - **Giữ năm cấp** (domain → strand → skill → objective → lesson) để tái dùng bảng `skills`, `learning_objectives`, `content_skill_map`; đổi tên cột/khóa bằng codemod.
 - **Chưa có người dùng thật:** đổi khóa và schema trực tiếp, không viết migration dữ liệu (memory dự án `no-real-users-yet`).
 
-Phần tái dùng từ hệ cũ: `packages/taxonomy` (Koguma-100), `skills` seed (444 skill), pipeline gate nội dung. Phần viết lại: khóa, danh sách domain/strand, gate `age-band-fit` (thêm `toddler`), `thinking-coverage` (đổi thành độ phủ domain × hồ sơ tuổi).
+Phần tái dùng từ hệ cũ: `packages/taxonomy`, `skills` seed (444 skill), pipeline gate nội dung. Phần viết lại: khóa, danh sách domain/strand, gate `age-band-fit` (thêm `toddler`), `thinking-coverage` (đổi thành độ phủ domain × hồ sơ tuổi).
 
 ## Risks / Trade-offs
 
@@ -42,7 +42,7 @@ Phần tái dùng từ hệ cũ: `packages/taxonomy` (Koguma-100), `skills` seed
 
 ## Ghi chú đợt 1 (ánh xạ legacy, `packages/taxonomy/src/domains/legacy-map.json`)
 
-Bảng sinh bằng script, gồm 6 competency, 76 strand, 443 skill, 100 học phần Koguma (qua skill chính). Quy ước: khóa skill = `<strand mới>.<tiền tố strand cũ>-<ý>`, không chữ số (số viết bằng chữ: `five`, `ten`).
+Bảng sinh bằng script, gồm 6 competency, 76 strand, 443 skill. Quy ước: khóa skill = `<strand mới>.<tiền tố strand cũ>-<ý>`, không chữ số (số viết bằng chữ: `five`, `ten`).
 Các quyết định ánh xạ cần chuyên gia duyệt (task 1.2):
 - C4 theo spec là `discovery`, nhưng strand chú ý/trí nhớ/giác quan (`VIS`, `DET`, `MEM`, `SEN`, `AUD`, `TAC`) hiện nằm ở `discovery.science`; có thể hợp hơn ở `cognition.attention-memory`.
 - `C4.SAF` (an toàn, giao thông) sang `social-emotional.safety-boundaries`; `C4.SOC.01`, `C4.SOC.07` sang `social-emotional.identity-belonging`; phần còn lại của `C4.SOC` sang `discovery.community-culture`.
@@ -52,7 +52,7 @@ Các quyết định ánh xạ cần chuyên gia duyệt (task 1.2):
 ## Ghi chú đợt 2 (áp dụng)
 
 - **Hồ sơ tuổi** (`packages/shared/src/age-bands.ts`, `age-profile-defaults.ts`, `touch-floors.ts`): thêm `AgeProfile`, `deriveAgeProfile`, bảng mặc định; `AgeBand` legacy (`3-4|4-5|5-6`) được GIỮ NGUYÊN vì engine và nội dung còn dùng, nối với hồ sơ mới qua `AGE_PROFILE_TO_LEGACY_BAND`. `toddler` dùng chung band legacy `3-4` ở tầng engine (lệch spec, xử lý ở change `engine-kernel`).
-- **Khóa slug (4.2) làm theo hướng CỘNG THÊM**, chưa thay thế: `taxonomy_key` cạnh mã legacy ở `SkillIdentity` (443), `STRANDS_CATALOG` (76), `COMPETENCY_CATALOG` (6) và `primary_skill_key` ở học phần Koguma (100). Mã C1-C6 vẫn là khóa chạy ở engine, DB seed và API; thay hoàn toàn cần đổi `SkillCode` trên toàn engine/DB và không giữ được parity test. Cột DB chưa đổi.
+- **Khóa slug (4.2) làm theo hướng CỘNG THÊM**, chưa thay thế: `taxonomy_key` cạnh mã legacy ở `SkillIdentity` (443), `STRANDS_CATALOG` (76) và `COMPETENCY_CATALOG` (6). Mã C1-C6 vẫn là khóa chạy ở engine, DB seed và API; thay hoàn toàn cần đổi `SkillCode` trên toàn engine/DB và không giữ được parity test. Cột DB chưa đổi.
 - **Lesson corpus mới** nằm ở `packages/content/src/lessons/<kind>/*.json` (chưa có file nào); cổng quét thư mục này, ca âm dùng fixture `packages/shared/tests/fixtures/lessons/`.
 - **Skill khung (6.1)** ở `packages/taxonomy/src/domains/foundation-skills.ts`: 33 skill cho 16 strand bắt buộc trước đó chưa có skill (gồm cả `cognition.attention-memory`, `cognition.spatial`).
 - **Mốc quan sát (5.3)**: kiểu, ba trạng thái, purge qua kho trừu tượng; chưa có bảng DB nên chưa nối vào `purge-scope`.

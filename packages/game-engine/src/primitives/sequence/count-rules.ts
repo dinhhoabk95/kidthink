@@ -1,6 +1,7 @@
 import {
   ACTION_CORRECT,
   ACTION_IGNORED,
+  ACTION_QUIET_OK,
   ACTION_RETRY,
   type ActionResult,
   type GameAction,
@@ -125,7 +126,7 @@ export class CountRules implements SequenceRules {
       }
       return this.selected.includes(id) && !this.params.allowUndo
         ? ACTION_IGNORED
-        : ACTION_CORRECT;
+        : ACTION_QUIET_OK;
     }
     if (SUBMIT_ACTIONS.has(action.type)) {
       return this.getCurrentCount() === this.params.targetTotal

@@ -19,6 +19,7 @@ import {
   curriculumItems,
   curriculumWeeks,
 } from "./curriculum.ts";
+import { childActivityProgress, childProgramPlans } from "./curriculum-v2.ts";
 import { customGames } from "./custom-game.ts";
 import { exportJobs } from "./exports.ts";
 import { gameLevelRounds, gameLevels } from "./game.ts";
@@ -93,6 +94,8 @@ export const dbTables = {
   curriculumItemProgress,
   curriculumItems,
   curriculumWeeks,
+  childProgramPlans,
+  childActivityProgress,
   customGames,
   exportJobs,
   gameLevelRounds,

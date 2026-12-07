@@ -384,9 +384,7 @@ describe("GT-000 — Audio Fallback, PointerHover (x, y) & Bước Link", () => 
       y: wrongEntity?.y ?? 0,
       timeMs: 10,
     });
-    expect(spokenTexts).toHaveLength(2);
-    expect(spokenTexts[0]).toContain("số một");
-    expect(spokenTexts[1]).toBe("Chỉ cho cô số một!");
+    expect(spokenTexts).toHaveLength(0);
     expect(session.isAcceptingInput()).toBe(true);
   });
 

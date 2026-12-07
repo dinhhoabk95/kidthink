@@ -1,7 +1,7 @@
 import { EntitlementRequiredError } from "@mindkid/errors/billing";
 import { ValidationError } from "@mindkid/errors/common";
 
-import { defineEventHandler, getRouterParam } from "h3";
+import { defineEventHandler, getRouterParam, setHeader } from "h3";
 import { z } from "zod";
 import { generateOfflineCurriculumPackManifest } from "#server/services/index.js";
 import { requireWebUserSession } from "#server/utils/auth-runtime";
@@ -47,5 +47,6 @@ export default defineEventHandler(async (event) => {
     weekNo
   );
 
+  setHeader(event, "Cache-Control", "private, no-store");
   return manifest;
 });

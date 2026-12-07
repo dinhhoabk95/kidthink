@@ -44,7 +44,7 @@ function renderEngineSummaryCard(
       <div><span>Ước tính ${catalogTotal.toLocaleString("vi-VN")} câu:</span> <strong class="highlight">${formatEstimateLabel(engine.estimated_catalog_minutes)}</strong></div>
     </div>
     <div class="cmd-box"><code>pnpm --filter @mindkid/content-build voice:generate --engine=${escapeHtml(engine.engine_id)} --concurrency=${engine.recommended_concurrency}</code></div>
-    <button type="button" class="seq-btn" data-seq-engine="${escapeHtml(engine.engine_id)}">▶ Nghe trọn bộ 12 câu của giọng này</button>
+    <button class="seq-btn" data-seq-engine="${escapeHtml(engine.engine_id)}" type="button">▶ Nghe trọn bộ 12 câu của giọng này</button>
   </div>`;
 }
 
@@ -65,7 +65,7 @@ export function renderAuditionHtmlPage(report: AuditionReportDocument): string {
           const relSrc = `./${engine.engine_id}/${sample.id}.mp3`;
           const shortName =
             engine.label_vi.split("·")[1]?.trim() ?? engine.label_vi;
-          return `<button type="button" class="play-btn" data-src="${escapeHtml(relSrc)}" data-engine="${escapeHtml(engine.engine_id)}" data-sample="${escapeHtml(sample.id)}">
+          return `<button class="play-btn" data-engine="${escapeHtml(engine.engine_id)}" data-sample="${escapeHtml(sample.id)}" data-src="${escapeHtml(relSrc)}" type="button">
             <span class="icon">▶</span>
             <span class="btn-meta">
               <strong>${escapeHtml(shortName)}</strong>
@@ -96,7 +96,7 @@ export function renderAuditionHtmlPage(report: AuditionReportDocument): string {
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>MindKid · Phòng Nghe Thử Giọng Cô Giáo Mầm Non (Pha 0 Audition)</title>
   <style>
     :root {
@@ -247,9 +247,9 @@ export function renderAuditionHtmlPage(report: AuditionReportDocument): string {
     </table>
   </div>
 
-  <audio id="shared-audio" preload="none"></audio>
+  <audio id="shared-audio" preload="none"><track kind="captions" /></audio>
   <script>
-    (function () {
+    (() => {
       const audio = document.getElementById("shared-audio");
       let activeBtn = null;
       let seqQueue = [];
@@ -258,14 +258,18 @@ export function renderAuditionHtmlPage(report: AuditionReportDocument): string {
         if (activeBtn) {
           activeBtn.classList.remove("playing");
           const icon = activeBtn.querySelector(".icon");
-          if (icon) icon.textContent = "▶";
+          if (icon) {
+            icon.textContent = "▶";
+          }
           activeBtn = null;
         }
       }
 
       function playButton(btn, onDone) {
         const src = btn.getAttribute("data-src");
-        if (!src) return;
+        if (!src) {
+          return;
+        }
         if (activeBtn === btn && !audio.paused) {
           seqQueue = [];
           audio.pause();
@@ -277,44 +281,52 @@ export function renderAuditionHtmlPage(report: AuditionReportDocument): string {
         activeBtn = btn;
         btn.classList.add("playing");
         const icon = btn.querySelector(".icon");
-        if (icon) icon.textContent = "⏸";
+        if (icon) {
+          icon.textContent = "⏸";
+        }
         audio.src = src;
-        audio.onended = function () {
+        audio.onended = () => {
           resetActive();
-          if (onDone) onDone();
+          if (onDone) {
+            onDone();
+          }
         };
-        audio.onerror = function () {
+        audio.onerror = () => {
           resetActive();
-          if (onDone) onDone();
+          if (onDone) {
+            onDone();
+          }
         };
-        audio.play().catch(function () {
+        audio.play().catch(() => {
           resetActive();
         });
       }
 
-      document.querySelectorAll(".play-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
+      for (const btn of document.querySelectorAll(".play-btn")) {
+        btn.addEventListener("click", () => {
           seqQueue = [];
           playButton(btn, null);
         });
-      });
+      }
 
       function playNextInQueue() {
-        if (seqQueue.length === 0) return;
+        if (seqQueue.length === 0) {
+          return;
+        }
         const nextBtn = seqQueue.shift();
         nextBtn.scrollIntoView({ behavior: "smooth", block: "nearest" });
         playButton(nextBtn, playNextInQueue);
       }
 
-      document.querySelectorAll(".seq-btn").forEach(function (seqBtn) {
-        seqBtn.addEventListener("click", function () {
+      for (const seqBtn of document.querySelectorAll(".seq-btn")) {
+        seqBtn.addEventListener("click", () => {
           const engineId = seqBtn.getAttribute("data-seq-engine");
           seqQueue = Array.from(
-            document.querySelectorAll('.play-btn[data-engine="' + engineId + '"]')
+            document.querySelectorAll(\`.play-btn[data-engine="\${engineId}"]\`)
           );
           playNextInQueue();
         });
-      });
+      }
     })();
   </script>
 </body>

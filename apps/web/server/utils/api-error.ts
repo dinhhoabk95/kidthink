@@ -15,7 +15,7 @@ import type { ZodError } from "zod";
  * `details.fields[]`, và `message` trơn) nên client phải đoán; §7.7 chỉ công
  * nhận một hình dạng.
  */
-export function toValidationFields(error: ZodError): ValidationFieldError[] {
+function toValidationFields(error: ZodError): ValidationFieldError[] {
   return error.issues.map((issue) => ({
     path: issue.path.join("."),
     message: issue.message,

@@ -16,6 +16,7 @@
     "./skill-dataset-types": "./src/skill-dataset-types.ts",
     "./taxonomy-types": "./src/taxonomy-types.ts",
     "./voice-path": "./src/voice-path.ts",
+    "./voice-segments": "./src/voice-segments.ts",
     "./offscreen-activities": "./src/offscreen-activities.ts"
   },
   "scripts": {
@@ -35,7 +36,7 @@
     "@mindkid/local-runtime": "workspace:*",
     "fast-check": "^4.10.2",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "imports": {
     "#src/*": "./src/*.ts",

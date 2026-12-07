@@ -69,15 +69,28 @@ export interface RoundRunnerOptions
   cssPerLogic?: number;
 }
 
+export interface SharedAudioSession {
+  setSharedAudio(audio: AudioController): void;
+}
+
+function hasSharedAudioSession(
+  session: GameSession
+): session is GameSession & SharedAudioSession {
+  return (
+    typeof (session as GameSession & Partial<SharedAudioSession>)
+      .setSharedAudio === "function"
+  );
+}
+
 /**
- * Ghép khung chuyện trước câu dẫn trong cùng một lượt phát. Hai câu là hai clip
- * mp3 riêng trong kho giọng cô (`BR-PNR-05`), nên trả các đoạn phát nối tiếp.
+ * Giữ lại `withStoryLine` cho tương thích export cũ; `BR-FBK-16` tắt tự động
+ * phát khung chuyện trước câu dẫn.
  */
 export function withStoryLine(
-  story: string | null | undefined,
+  _story: string | null | undefined,
   prompt: string
 ): TeacherVoiceText {
-  return story ? [story, prompt] : prompt;
+  return prompt;
 }
 
 export class RoundRunner extends KernelRoundRunner<GameSession> {
@@ -122,15 +135,14 @@ export class RoundRunner extends KernelRoundRunner<GameSession> {
   }
 
   /**
-   * Lời đọc của một lượt phát câu dẫn: ở vòng đầu và nhịp `round_open`, khung
-   * chuyện của session (`storyLine()`) đứng trước câu dẫn trong cùng một lượt
-   * phát; "nghe lại" và các vòng sau chỉ đọc câu dẫn (`BR-FBK-16`).
+   * Lời đọc của một lượt phát câu dẫn (`BR-FBK-16` — chỉ phát trực tiếp câu
+   * dẫn ngắn gọn, không ghép khung chuyện).
    */
-  spokenPromptFor(prompt: string, trigger: NarrationTrigger): TeacherVoiceText {
-    if (trigger !== "round_open" || this.currentRoundIndex !== 0) {
-      return prompt;
-    }
-    return withStoryLine(this.currentSession?.storyLine?.(), prompt);
+  spokenPromptFor(
+    prompt: string,
+    _trigger: NarrationTrigger
+  ): TeacherVoiceText {
+    return prompt;
   }
 
   /** Đổi không gian logic (và vùng shell cấp) cho session đang chạy và mọi vòng sau. */
@@ -226,6 +238,9 @@ export class RoundRunner extends KernelRoundRunner<GameSession> {
     // `setupEntities` cũng theo đồng hồ inject (phát lại tất định).
     if (session instanceof BaseGameSession) {
       session.setTimeSource(this.clock);
+    }
+    if (hasSharedAudioSession(session)) {
+      session.setSharedAudio(this.audioController);
     }
     if (session instanceof TemplateGameSession) {
       session.prepareRound(

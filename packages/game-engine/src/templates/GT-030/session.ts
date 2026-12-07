@@ -11,7 +11,7 @@ import {
   type HintTarget,
   TemplateGameSession,
 } from "#src/game-session";
-import type { EngineView, Gesture } from "#src/interaction";
+import type { EngineView, Gesture, PlayVerb } from "#src/interaction";
 import {
   findHitSlotIndex,
   isPointInSlot,
@@ -129,6 +129,14 @@ export class GT030Session
   /** Chỉ phản ứng sau khi đặt hoặc chọn số đo, không báo trước (`BR-E030-07`). */
   override mascotMood(): MascotPose | null {
     return this.isWon ? null : this.mood.current();
+  }
+
+  override readonly prefersTapSelection = true;
+
+  override acceptedVerbs(): readonly PlayVerb[] {
+    return this.placedUnitsCount >= this.content.object.length_in_units
+      ? ["tap"]
+      : ["drop", "tap"];
   }
 
   override isAcceptingInput(): boolean {
@@ -561,6 +569,9 @@ export class GT030Session
     if (this.placedUnitsCount > 0 && gesture.x < placedEdgeX) {
       return { type: "remove_unit", data: {} };
     }
+    if (this.placedUnitsCount >= this.content.object.length_in_units) {
+      return null;
+    }
     return { type: "place_unit", data: {} };
   }
 
@@ -603,7 +614,7 @@ export class GT030Session
       return null;
     }
     if (this.placedUnitsCount >= this.content.object.length_in_units) {
-      return { type: "place_unit", data: {} };
+      return null;
     }
     const stagedTap =
       gesture.fromX === source.x &&

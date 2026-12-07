@@ -103,21 +103,6 @@
           </button>
         </div>
 
-        <!-- Góc Ba Mẹ Koguma (Jibutsu vật thật & Taiwa đối thoại tại nhà) -->
-        <div class="parent-corner-slot" v-if="hasKogumaContext">
-          <KidKogumaParentCorner
-            :age-band="ageBand"
-            :koguma-unit="kogumaUnit"
-            :koguma-unit-code="kogumaUnitCode"
-            :level-code="levelCode"
-            :moet-theme-id="moetThemeId"
-            :skill-code="skillCode"
-            :template-code="templateCode"
-            :theme-id="themeId"
-            @announce="(phrase) => emit('announce', phrase)"
-          />
-        </div>
-
         <!-- Lời mời đăng ký cho guest sau khi chơi xong, qua Parent Gate (`BR-PEN-05`). -->
         <div class="guest-register-section" v-if="isGuest">
           <button
@@ -145,10 +130,8 @@
 
 <script lang="ts" setup>
   import { FeedbackSystem } from "@mindkid/game-engine";
-  import type { KogumaUnitSummary } from "@mindkid/taxonomy";
   import { computed, ref, toRef, watch } from "vue";
   import KidGiftUnboxStage from "~/components/kid/gift-unbox-stage.vue";
-  import KidKogumaParentCorner from "~/components/kid/koguma-parent-corner.vue";
   import KidMascot from "~/components/kid/mascot.vue";
   import ParentGateModal from "~/components/parent-gate-modal.vue";
   import { useFocusTrap } from "~/composables/play/use-focus-trap";
@@ -173,8 +156,6 @@
       celebration?: CelebrationTier;
       sticker?: VictorySticker | null;
       progressUnsaved?: boolean;
-      kogumaUnit?: KogumaUnitSummary | null;
-      kogumaUnitCode?: string;
       skillCode?: string;
       levelCode?: string;
       templateCode?: string;
@@ -189,18 +170,7 @@
       celebration: "great",
       sticker: null,
       progressUnsaved: false,
-      kogumaUnit: null,
     }
-  );
-
-  const hasKogumaContext = computed(() =>
-    Boolean(
-      props.kogumaUnit ||
-        props.kogumaUnitCode ||
-        props.skillCode ||
-        props.levelCode ||
-        props.moetThemeId
-    )
   );
 
   const emit = defineEmits<{
@@ -536,10 +506,6 @@
     justify-content: center;
   }
 
-  .parent-corner-slot {
-    width: 100%;
-  }
-
   .btn-guest-register {
     min-height: 4rem;
     padding: 0.75rem 1.25rem;
@@ -692,7 +658,6 @@
       gap: 0.75rem;
     }
 
-    .parent-corner-slot,
     .guest-register-section {
       grid-column: 1 / -1;
       width: 100%;

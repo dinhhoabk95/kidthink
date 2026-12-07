@@ -1,7 +1,7 @@
 # C2 — Spatial Thinking
 
 > Nguồn: Froebel (Gifts — khối xây dựng), Montessori (giáo cụ hình học),
-> Kogumakai (mê cung, phối cảnh), Dienes (biến đổi hình).
+> Tư duy không gian (mê cung, phối cảnh), Dienes (biến đổi hình).
 > Legend + quy ước mã: [`index.md`](index.md).
 
 **Strand:** 10 · **Skill đã đặt tên:** 56 · **Mục tiêu:** ~80 · **Còn thiếu:** 24

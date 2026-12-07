@@ -115,6 +115,7 @@ export interface ViewEntity {
   readonly h: number;
   readonly hitW?: number;
   readonly hitH?: number;
+  readonly draggable?: boolean;
   readonly label?: string;
   /**
    * Hình vùng chạm của entity trên bề mặt — phải khớp hình đang vẽ. Mặc định

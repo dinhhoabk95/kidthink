@@ -231,6 +231,37 @@ export async function enforcePendingTwoFactorGuard(input: {
   return targetAccountId;
 }
 
+export function stripTrustDeviceCookieFromHeaders(
+  headers: Headers | undefined,
+  cookiePrefix: string
+): void {
+  if (!headers) {
+    return;
+  }
+  const rawCookie = headers.get("cookie");
+  if (!rawCookie) {
+    return;
+  }
+  const exactName = `${cookiePrefix}.trust_device`;
+  const secureName = `__Secure-${exactName}`;
+  const kept = rawCookie
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => {
+      if (!part) {
+        return false;
+      }
+      const eqIdx = part.indexOf("=");
+      const name = (eqIdx === -1 ? part : part.slice(0, eqIdx)).trim();
+      return name !== exactName && name !== secureName;
+    });
+  if (kept.length === 0) {
+    headers.delete("cookie");
+  } else {
+    headers.set("cookie", kept.join("; "));
+  }
+}
+
 export async function handleTwoFactorVerifyBeforeHook(input: {
   readonly ctx: GenericEndpointContext;
   readonly path: string;
@@ -244,7 +275,17 @@ export async function handleTwoFactorVerifyBeforeHook(input: {
    * một IP đổi liên tục vẫn dò được mã TOTP của một tài khoản.
    */
   readonly enforceAccountRateLimit?: (accountId: number) => Promise<void>;
-}): Promise<void> {
+}): Promise<
+  | {
+      readonly context: {
+        readonly body: Record<
+          string,
+          string | number | boolean | null | undefined
+        >;
+      };
+    }
+  | undefined
+> {
   const {
     ctx,
     path,
@@ -270,14 +311,14 @@ export async function handleTwoFactorVerifyBeforeHook(input: {
     if (pendingAccountId !== undefined) {
       await enforceAccountRateLimit?.(pendingAccountId);
     }
-    return;
+    return forceDisableTrustDevice(ctx);
   }
 
   const activeSession = await getSessionFromCtx(ctx, {
     disableCookieCache: true,
   });
   if (!(activeSession?.session && activeSession.user?.id)) {
-    return;
+    return forceDisableTrustDevice(ctx);
   }
   const accountId = Number(activeSession.user.id);
   pendingAuthAccountByCtx.set(ctx.context, accountId);
@@ -296,6 +337,36 @@ export async function handleTwoFactorVerifyBeforeHook(input: {
   ) {
     pendingMfaActivationByCtx.set(ctx.context, accountId);
   }
+  return forceDisableTrustDevice(ctx);
+}
+
+function forceDisableTrustDevice(ctx: GenericEndpointContext):
+  | {
+      readonly context: {
+        readonly body: Record<
+          string,
+          string | number | boolean | null | undefined
+        >;
+      };
+    }
+  | undefined {
+  if (ctx.body && typeof ctx.body === "object" && !Array.isArray(ctx.body)) {
+    const bodyObj = ctx.body as Record<
+      string,
+      string | number | boolean | null | undefined
+    >;
+    if ("trustDevice" in bodyObj) {
+      return {
+        context: {
+          body: {
+            ...bodyObj,
+            trustDevice: false,
+          },
+        },
+      };
+    }
+  }
+  return undefined;
 }
 
 export async function resolvePendingTwoFactorAccountId(input: {

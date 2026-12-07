@@ -124,7 +124,7 @@ Valkey/Redis/BullMQ/`ioredis` đã gỡ khỏi baseline (`D15`): queue, rate lim
 | Dependency-boundary | `dependency-cruiser` `18.8.0-beta-2` | | Duy nhất trong 4 lựa chọn khảo sát hỗ trợ cấm **thư viện ngoài cụ thể** theo từng zone (quy tắc `BR-MPA-01` của [`monorepo-package-architecture.md`](monorepo-package-architecture.md) — app không được import trực tiếp thư viện nền cho capability dùng chung từ ít nhất 2 app, phải qua package driver), không chỉ graph nội bộ |
 | Gate chất lượng | **`lefthook` `^2.2.2`** (git hook local) | — | **Không cổng remote** — không GitHub Actions, GitLab CI hay Jenkins (quyết định người dùng 2026-08-06, xem §11 Q5). pnpm: khai **`allowBuilds: {lefthook: false}`** ở `pnpm-workspace.yaml` |
 | Lint/format | `ultracite@~8.2.1` (**preset `ultracite/biome/core` + `ultracite/biome/vue`**) + `@biomejs/biome@~2.6.8` (**CLI chạy thật**) | Script `lint` gọi thẳng `biome check .`; `biome.jsonc` giữ nguyên tập rule baseline đã chốt (không bật các rule ngoài contract `BR-*` mà `ultracite` 8 mới thêm) |
-| Test | Vitest `^5.1.0` · Playwright `1.65.1` · `fast-check` `^4.10.2` · `@axe-core/playwright` `^4.14.0` | | `@vitest/coverage-v8` ghim cứng cùng bản `5.1.0` với `vitest` |
+| Test | Vitest `^5.1.0` · Playwright `1.65.1` · `fast-check` `^4.10.2` · `@axe-core/playwright` `^4.14.0` | | `@vitest/coverage-v8` ghim cứng cùng bản `5.1.2` với `vitest` |
 | Storage | S3 SDK | giữ nguyên | |
 | Deploy | Cloudflare Workers + D1 + Durable Objects (`D14`); không có Docker/dịch vụ ngoài cho dev (`D15`) | đổi theo `D14` | |
 
@@ -139,7 +139,7 @@ khác link tới, không copy).
 
 | Khối | Dùng cho | Ghi chú |
 |---|---|---|
-| `overrides:` | Ép về **một** bản khi hai phụ thuộc kéo hai version | `BR-RBS-09`. Hiện có: `unhead`/`@unhead/vue` chốt `3.4.3`, `vue`/`@vue/shared` chốt `3.6.0-rc.15`, `@biomejs/biome` chốt `2.6.8` |
+| `overrides:` | Ép về **một** bản khi hai phụ thuộc kéo hai version | `BR-RBS-09`. Hiện có: `unhead`/`@unhead/vue` chốt `3.5.5`, `vue`/`@vue/shared` chốt `3.6.0-rc.15`, `@biomejs/biome` chốt `2.6.8` |
 | `allowBuilds:` | Cho phép postinstall của native package | `lefthook: false` (§7.1 dòng "Gate chất lượng") |
 
 Bộ icon local của kit khai trực tiếp trong `packages/ui/package.json` (`@iconify-json/lucide`) chứ không để Nuxt Icon gọi

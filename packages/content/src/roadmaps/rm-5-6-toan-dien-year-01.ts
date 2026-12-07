@@ -52,8 +52,8 @@ export const RM_5_6_TOAN_DIEN_YEAR_01: RoadmapSeed = {
       [
         session(1, "introduce", "C5.LET.05"),
         session(2, "practice", "C5.LET.05"),
-        session(3, "introduce", "C1.DAT.03"),
-        session(4, "practice", "C1.DAT.03"),
+        session(3, "introduce", "C1.PROB.03"),
+        session(4, "practice", "C1.PROB.03"),
         session(5, "offscreen", "C3.ALG.02"),
       ]
     ),
@@ -64,7 +64,7 @@ export const RM_5_6_TOAN_DIEN_YEAR_01: RoadmapSeed = {
         session(1, "introduce", "C5.ONS.01"),
         session(2, "practice", "C5.ONS.01"),
         session(3, "review", "C5.TMK.01"),
-        session(4, "review", "C1.DAT.03"),
+        session(4, "review", "C1.PROB.03"),
         session(5, "offscreen", "C5.LET.05"),
       ]
     ),
@@ -182,8 +182,8 @@ export const RM_5_6_TOAN_DIEN_YEAR_01: RoadmapSeed = {
       16,
       'Chủ đề «Thế giới thực vật»: bé làm quen «Ảnh gương» và «Loại trừ để tìm đáp án» qua thao tác trực quan, kết hợp hoạt động cùng ba mẹ (hai vòng mây đan nhau: tìm sinh vật "vừa màu đỏ vừa có càng").',
       [
-        session(1, "introduce", "C2.MIR.02"),
-        session(2, "practice", "C2.MIR.02"),
+        session(1, "introduce", "C2.PER.03"),
+        session(2, "practice", "C2.PER.03"),
         session(3, "introduce", "C3.DED.01"),
         session(4, "practice", "C3.DED.01"),
         session(5, "offscreen", "C3.CLS.06"),
@@ -196,7 +196,7 @@ export const RM_5_6_TOAN_DIEN_YEAR_01: RoadmapSeed = {
         session(1, "introduce", "C5.GRM.04"),
         session(2, "practice", "C5.GRM.04"),
         session(3, "review", "C5.ALP.04"),
-        session(4, "review", "C2.MIR.02"),
+        session(4, "review", "C2.PER.03"),
         session(5, "offscreen", "C3.DED.01"),
       ]
     ),
@@ -303,8 +303,8 @@ export const RM_5_6_TOAN_DIEN_YEAR_01: RoadmapSeed = {
       27,
       "Chủ đề «Nước & Hiện tượng tự nhiên»: bé làm quen «Nhóm con trong nhóm lớn» và «Đoán vật trong túi bí mật» qua thao tác trực quan, kết hợp hoạt động cùng ba mẹ (đang phân loại theo màu chuyển sang theo hình; tự rà lại khay gỗ trước khi hoàn tất).",
       [
-        session(1, "introduce", "C3.SET.03"),
-        session(2, "practice", "C3.SET.03"),
+        session(1, "introduce", "C3.SEQ.04"),
+        session(2, "practice", "C3.SEQ.04"),
         session(3, "introduce", "C4.TAC.05"),
         session(4, "practice", "C4.TAC.05"),
         session(5, "offscreen", "C6.INI.02"),
@@ -323,11 +323,11 @@ export const RM_5_6_TOAN_DIEN_YEAR_01: RoadmapSeed = {
     ),
     week(
       29,
-      "Chủ đề «Nước & Hiện tượng tự nhiên»: bé làm quen «Tách số 10» qua thao tác trực quan, kết hợp hoạt động cùng ba mẹ (tập giải thích mạch lạc lý do chọn phương án (đối thoại kuno)).",
+      "Chủ đề «Nước & Hiện tượng tự nhiên»: bé làm quen «Tách số 10» qua thao tác trực quan, kết hợp hoạt động cùng ba mẹ (tập giải thích mạch lạc lý do chọn phương án).",
       [
         session(1, "introduce", "C1.NCOMP.09"),
         session(2, "practice", "C1.NCOMP.09"),
-        session(3, "review", "C3.SET.03"),
+        session(3, "review", "C3.SEQ.04"),
         session(4, "review", "C1.NCOMP.08"),
         session(5, "offscreen", "C5.PRA.03"),
       ]

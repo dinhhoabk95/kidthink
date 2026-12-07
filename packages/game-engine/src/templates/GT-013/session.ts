@@ -10,7 +10,7 @@ import {
   type HintTarget,
   TemplateGameSession,
 } from "#src/game-session";
-import type { EngineView, Gesture } from "#src/interaction";
+import type { EngineView, Gesture, PlayVerb } from "#src/interaction";
 import { resolveTouchFloor } from "#src/layout/constants";
 import { findHitSlotIndex, TAP_TOLERANCE_PX } from "#src/layout/hit-test";
 import type { Slot } from "#src/layout/types";
@@ -404,11 +404,22 @@ export class GT013Session extends TemplateGameSession<
     return this.toStrokeAction({ type: "stroke", points, timeMs: g.timeMs });
   }
 
+  override readonly prefersTapSelection = true;
+
+  override acceptedVerbs(): readonly PlayVerb[] {
+    return this.content.input_mode === "arrows"
+      ? ["tap"]
+      : ["stroke", "tap", "drop"];
+  }
+
   override toAction(g: Gesture): GameAction | null {
     if (!this.isAcceptingInput()) {
       return null;
     }
     if (g.type === "stroke" || g.type === "drop") {
+      if (this.content.input_mode === "arrows") {
+        return null;
+      }
       return g.type === "stroke"
         ? this.toStrokeAction(g)
         : this.toDropAction(g);

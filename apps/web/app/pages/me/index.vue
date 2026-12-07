@@ -326,7 +326,7 @@
         </div>
       </section>
 
-      <!-- Khối 4: Chương trình đang học & Vật thật Kuno hôm nay -->
+      <!-- Khối 4: Chương trình đang học -->
       <section class="space-y-4" data-testid="dashboard-curriculum-section">
         <div class="flex flex-wrap items-center justify-between gap-2 print:hidden">
           <h2
@@ -370,12 +370,6 @@
                 >
                   Tuần {{ dashboardData.curriculum.current_week }} /
                   {{ dashboardData.curriculum.duration_weeks }}
-                </span>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-warning-100 dark:bg-warning-900/50 text-warning-900 dark:text-warning-200 text-sm font-bold tabular-nums"
-                  v-if="enrolledKogumaTrackLabel"
-                >
-                  {{ enrolledKogumaTrackLabel }}
                 </span>
                 <NuxtLink
                   class="text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline min-h-11 inline-flex items-center tabular-nums"
@@ -477,14 +471,13 @@
           <h3
             class="font-bold text-base text-surface-900 dark:text-surface-50 leading-relaxed"
           >
-            Gợi ý: Chương trình Tư duy Koguma-kai / Kuno 100 Học phần (Mầm ·
-            Chồi · Lá)
+            Gợi ý: Lộ trình học tư duy cho bé (Mầm · Chồi · Lá)
           </h3>
           <p
             class="text-base text-surface-600 dark:text-surface-300 max-w-xl mx-auto leading-relaxed"
           >
-            Chọn lộ trình 5 trụ cột Kuno bản địa hoá 10 chủ đề mầm non Việt Nam
-            phù hợp độ tuổi của bé (3–4 tuổi Mầm, 4–5 tuổi Chồi, 5–6 tuổi Lá).
+            Chọn lộ trình 6 miền năng lực gắn với 10 chủ đề mầm non Việt Nam phù
+            hợp độ tuổi của bé (3–4 tuổi Mầm, 4–5 tuổi Chồi, 5–6 tuổi Lá).
           </p>
           <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
             <NuxtLink
@@ -499,34 +492,10 @@
               class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2 bg-warning-50 dark:bg-warning-950/40 border-2 border-warning-300 dark:border-warning-700 text-warning-900 dark:text-warning-200 font-bold font-heading rounded-2xl hover:bg-warning-100 transition-colors text-sm"
               to="/programs"
             >
-              <span>Xem 100 học phần Koguma-kai</span>
+              <span>Xem tất cả chương trình</span>
             </NuxtLink>
           </div>
         </div>
-
-        <!-- Hoạt động Vật thật hôm nay cùng Con (Phương pháp Kuno) + Quick 12w/36w Switch -->
-        <KogumaMeCompanionPanel
-          :active-child-birth-year="viewedChild?.birth_year ?? null"
-          :active-child-uuid="viewedChild?.uuid ?? null"
-          :api-koguma-unit="
-            dashboardData.curriculum?.current_koguma_unit ??
-            dashboardData.curriculum?.next_item?.koguma_unit ??
-            null
-          "
-          :children-list="dashboardData.children"
-          :current-curriculum-code="
-            dashboardData.curriculum?.curriculum_code ?? null
-          "
-          :current-curriculum-title="dashboardData.curriculum?.title ?? null"
-          :current-week="dashboardData.curriculum?.current_week ?? 1"
-          :is-enrolled="Boolean(dashboardData.curriculum?.enrolled)"
-          :next-entity-code="
-            dashboardData.curriculum?.next_item?.entity_code ??
-            viewedChild?.latest_level ??
-            null
-          "
-          @enrolled="() => refresh()"
-        />
       </section>
 
       <!-- Khối 5: Gói của bạn -->
@@ -621,19 +590,96 @@
 
 <script lang="ts" setup>
   import { isApiError, normalizeApiError } from "@mindkid/errors/client";
-  import { parseKogumaProgramMeta } from "@mindkid/taxonomy";
+  import { normalizeCurriculumRoadmapCode } from "@mindkid/taxonomy";
   import BrandEmoji from "@mindkid/ui/brand-emoji";
   import { computed, ref } from "vue";
   import { useRoute, useRouter } from "vue-router";
   import { definePageMeta, useFetch } from "#imports";
-  import KogumaMeCompanionPanel, {
-    type MeDashboardChild,
-    type MeDashboardResponse,
-  } from "~/components/koguma-me-companion-panel.vue";
   import ParentGateModal from "~/components/parent-gate-modal.vue";
   import { useApi } from "~/composables/use-api";
   import { useCsrfHeaders } from "~/composables/use-csrf-fetch";
   import { resolveAvatarEmoji } from "~/utils/child-avatar";
+  import { formatViDate as formatDate } from "~/utils/formatters";
+
+  interface MeDashboardChild {
+    id: number;
+    uuid: string;
+    display_name: string;
+    birth_year: number;
+    avatar_id: string;
+    relationship: string | null;
+    days_played_7d?: number;
+    latest_level?: string | null;
+  }
+
+  interface MeDashboardRecentProgress {
+    child_id: number;
+    child_uuid: string;
+    display_name: string;
+    days_played_7d: number;
+    total_play_time_minutes_7d: number;
+    levels_completed_7d: number;
+    report_url: string;
+  }
+
+  interface MeDashboardCurriculum {
+    enrolled: boolean;
+    enrollment_id?: number;
+    curriculum_id?: number;
+    curriculum_code?: string;
+    title?: string;
+    duration_weeks?: number;
+    current_week?: number;
+    current_session?: number;
+    progress?: number;
+    week_progress?: number;
+    week_blocked_by_tier?: boolean;
+    is_completed?: boolean;
+    next_item?: {
+      entity_type: string;
+      entity_code: string;
+      title: string;
+      instruction?: string;
+      locked?: boolean;
+    } | null;
+  }
+
+  interface MeDashboardResponse {
+    active_child_id: number | null;
+    children: MeDashboardChild[];
+    recent_progress: MeDashboardRecentProgress[];
+    curriculum?: MeDashboardCurriculum;
+    subscription?: {
+      has_active: boolean;
+      status?: string;
+      plan_code?: string | null;
+      package_code?: string | null;
+      package_name?: string | null;
+      expires_at?: string | null;
+      days_left?: number | null;
+      upgrade_cta?: {
+        label: string;
+        target_package?: string;
+      } | null;
+      quota?: {
+        show_quota_indicator: boolean;
+        children_count: number;
+        max_children: number;
+        usage_ratio: number;
+      } | null;
+    } | null;
+    todo?: {
+      title: string;
+      message: string;
+      cta: string;
+    }[];
+    action_required: {
+      code: string;
+      severity: string;
+      message: string;
+      cta: string;
+    }[];
+  }
 
   definePageMeta({ middleware: ["user-auth"] });
 
@@ -677,24 +723,14 @@
     () => viewedChild.value?.display_name || null
   );
 
-  const enrolledKogumaMeta = computed(() =>
-    parseKogumaProgramMeta(
-      dashboardData.value?.curriculum?.curriculum_code || "",
-      dashboardData.value?.curriculum?.duration_weeks
-    )
-  );
-
-  const enrolledKogumaTrackLabel = computed<string | null>(
-    () => enrolledKogumaMeta.value.koguma_track_label_vi
-  );
-
   const enrolledWeekHref = computed<string | null>(() => {
-    const code = enrolledKogumaMeta.value.roadmap_code;
-    if (!code.startsWith("RM-")) {
+    const rawCode = dashboardData.value?.curriculum?.curriculum_code || "";
+    const { roadmap_code } = normalizeCurriculumRoadmapCode(rawCode);
+    if (!roadmap_code.startsWith("RM-")) {
       return null;
     }
     const wk = dashboardData.value?.curriculum?.current_week || 1;
-    return `/programs/${code}#week-${wk}`;
+    return `/programs/${roadmap_code}#week-${wk}`;
   });
 
   function selectChild(childId?: number | null) {
@@ -766,18 +802,6 @@
     return Math.max(1, currentYear - birthYear);
   }
 
-  function formatDate(dateStr: string): string {
-    try {
-      const date = new Date(dateStr);
-      return date.toLocaleDateString("vi-VN", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      });
-    } catch (_e) {
-      return dateStr;
-    }
-  }
 </script>
 
 <style scoped></style>

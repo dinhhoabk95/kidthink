@@ -2,6 +2,7 @@ import type { AgeBand } from "#src/contracts/types";
 import {
   ACTION_CORRECT,
   ACTION_IGNORED,
+  ACTION_QUIET_OK,
   ACTION_RETRY,
   type ActionResult,
   type GameAction,
@@ -465,7 +466,7 @@ export function renderGT016StageContent(
 function resolveMatchGesture(
   g: Gesture,
   v: GT016ViewInput,
-  faceBox: SceneBox
+  _faceBox: SceneBox
 ): GameAction | null {
   if (g.type === "tap") {
     const idx = findGT016HitSlotIndex(
@@ -475,19 +476,12 @@ function resolveMatchGesture(
       g.y
     );
     const card = idx >= 0 ? v.activityCards[idx] : undefined;
-    if (card) {
-      return { type: "match_card", data: card.card_id };
-    }
+    return card ? { type: "match_card", data: card.card_id } : null;
   }
   if (g.type === "adjust") {
     return { type: "adjust_time", data: { delta: g.delta } };
   }
-  return resolveClockGestureTime({
-    gesture: g,
-    faceBox,
-    currentTime: v.currentTime,
-    minuteStep: v.difficulty.minute_step,
-  });
+  return null;
 }
 
 export function resolveGT016ToAction(
@@ -546,7 +540,7 @@ export function validateGT016Action(
   v: GT016ViewInput
 ): ActionResult {
   if (action.type === "adjust_time" || action.type === "set_clock_time") {
-    return ACTION_CORRECT;
+    return ACTION_QUIET_OK;
   }
   if (action.type === "select_option") {
     return typeof action.data === "number" && v.options[action.data]?.is_correct

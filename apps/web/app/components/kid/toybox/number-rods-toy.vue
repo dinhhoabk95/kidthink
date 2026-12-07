@@ -1,10 +1,10 @@
 <template>
   <section
-    aria-label="Thanh Hạt Số và Khay Hạt Sen Tách Gộp Kuno"
+    aria-label="Thanh Hạt Số và Khay Hạt Sen Tách Gộp"
     class="w-full rounded-3xl border-4 border-brand-300 bg-white p-4 sm:p-6 shadow-[0_8px_0_var(--color-brand-300)] flex flex-col gap-5"
     data-testid="toybox-number-rods"
   >
-    <!-- Bộ chuyển chế độ K2: Khung 10 Hạt Gỗ vs Khay Tre Hạt Sen Tách-Gộp Kuno + Nút dọn bàn -->
+    <!-- Bộ chuyển chế độ: Khung 10 Hạt Gỗ vs Khay Tre Hạt Sen Tách-Gộp + Nút dọn bàn -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <section
         aria-label="Chọn chế độ khám phá số lượng"
@@ -32,7 +32,7 @@
         </button>
 
         <button
-          aria-label="Chế độ Khay Tre Hạt Sen Tách Gộp Kuno"
+          aria-label="Chế độ Khay Tre Hạt Sen Tách Gộp"
           class="min-h-16 min-w-16 px-4 py-2 rounded-2xl border-[3px] font-heading font-bold text-base sm:text-lg leading-relaxed flex items-center gap-2.5 cursor-pointer transition-all active:translate-y-0.5"
           data-testid="rods-mode-lotus-split"
           type="button"
@@ -150,7 +150,7 @@
       </section>
     </template>
 
-    <!-- CHẾ ĐỘ 2: KHAY TRE 5 Ô / 10 Ô HẠT SEN TÁCH–GỘP KUNO (5の構成・10の構成) -->
+    <!-- CHẾ ĐỘ 2: KHAY TRE 5 Ô / 10 Ô HẠT SEN TÁCH–GỘP -->
     <template v-else>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <section
@@ -212,7 +212,7 @@
         </button>
       </div>
 
-      <!-- Lời dẫn đối thoại Kuno tự nhiên (không dấu +, không chấm điểm) -->
+      <!-- Lời dẫn tự nhiên (không dấu +, không chấm điểm) -->
       <button
         aria-label="Nghe Gấu Con đọc cách tách và gộp hạt sen"
         class="min-h-16 min-w-16 w-full flex items-center gap-3 rounded-2xl border-[3px] border-warning-400 bg-warning-50 px-4 py-3 text-left cursor-pointer active:scale-98 transition-transform"
@@ -319,8 +319,8 @@
 
 <script lang="ts" setup>
   /**
-   * Khung 10 Hạt Gỗ & Khay Tre Hạt Sen Tách–Gộp Kuno (`number-rods`, `montessori-toybox.md`).
-   * Phủ trọn vẹn `5の構成` (`KGM-041`) và `10の構成` (`KGM-073`) bằng lượng cụ thể + lời đọc tiếng Việt (`BR-TBX-06`).
+   * Khung 10 Hạt Gỗ & Khay Tre Hạt Sen Tách–Gộp (`number-rods`, `montessori-toybox.md`).
+   * Phủ hoạt động cấu tạo số 5 và 10 bằng lượng cụ thể + lời đọc tiếng Việt (`BR-TBX-06`).
    */
   import BrandEmoji from "@mindkid/ui/brand-emoji";
   import { computed, ref } from "vue";
@@ -452,9 +452,7 @@
     activeMode.value = nextMode;
     if (nextMode === "lotus-split") {
       playSfx("bamboo_clack");
-      speakVi(
-        "Khay Tre Hạt Sen Kuno! Bé chạm vào từng hạt sen để tách sang hai ngăn rồi nghe Gấu Con đọc nhé!"
-      );
+      speakVi("Khay hạt sen");
     } else {
       playSfx("wood_pickup");
       speakVi(countPhraseVi.value);
@@ -540,7 +538,7 @@
 
     if (remaining === beadsToAdd) {
       playSfx("pop_celebrate");
-      speakVi("Khung mười đã đầy ắp hạt gỗ rồi, bé giỏi quá!");
+      speakVi("Đầy rồi!");
       return;
     }
 
@@ -552,12 +550,10 @@
     if (activeMode.value === "lotus-split") {
       lotusSeeds.value = buildLotusSeeds(lotusTotal.value, 0);
       playSfx("whoosh_return");
-      speakVi("Hạt sen đã xếp gọn về ngăn lá xanh cho bé rồi nhé!");
       return;
     }
     slots.value = Array.from({ length: TOTAL_SLOTS }, () => false);
     playSfx("whoosh_return");
-    speakVi("Gấu Con đã cất hạt gỗ về khay cho bé rồi!");
   }
 </script>
 

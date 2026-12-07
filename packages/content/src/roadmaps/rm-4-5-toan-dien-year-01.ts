@@ -171,8 +171,8 @@ export const RM_4_5_TOAN_DIEN_YEAR_01: RoadmapSeed = {
       15,
       "Chủ đề «Thế giới thực vật»: bé làm quen «Ngồi đúng, nghỉ mắt» và «Câu đủ ý» qua thao tác trực quan, kết hợp hoạt động cùng ba mẹ (nhóm đồ để ăn vs đồ để mặc; tìm món không cùng công dụng).",
       [
-        session(1, "introduce", "C4.TOO.01"),
-        session(2, "practice", "C4.TOO.01"),
+        session(1, "introduce", "C4.MAT.04"),
+        session(2, "review", "C4.MAT.04"),
         session(3, "introduce", "C5.GRM.01"),
         session(4, "practice", "C5.GRM.01"),
         session(5, "offscreen", "C3.SET.02"),
@@ -185,7 +185,7 @@ export const RM_4_5_TOAN_DIEN_YEAR_01: RoadmapSeed = {
         session(1, "introduce", "C1.NREC.09"),
         session(2, "practice", "C1.NREC.09"),
         session(3, "review", "C1.NREC.03"),
-        session(4, "offscreen", "C4.TOO.01"),
+        session(4, "offscreen", "C4.MAT.04"),
         session(5, "review", "C5.GRM.01"),
       ]
     ),

@@ -319,7 +319,7 @@ export class RhythmRules implements SequenceRules {
       return this.verdictForNextStep(null, parseTap(action).timeMs);
     }
     if (UNDO_ACTIONS.has(type)) {
-      return this.steps.length > 0 ? ACTION_CORRECT : ACTION_IGNORED;
+      return this.steps.length > 0 ? ACTION_QUIET_OK : ACTION_IGNORED;
     }
     if (SUBMIT_ACTIONS.has(type)) {
       return this.judge(this.steps, this.times) === "ok"

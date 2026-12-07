@@ -1,7 +1,7 @@
 # C6 — Executive Function
 
 > Nguồn: Tools of the Mind (nền tảng khoa học chính cho EF ở mầm non),
-> Kogumakai (lập kế hoạch trước khi làm), Visible Thinking (tự kiểm tra).
+> Hoạch định tuần tự (lập kế hoạch trước khi làm), Visible Thinking (tự kiểm tra).
 > Legend + quy ước mã: [`index.md`](index.md).
 
 **Strand:** 8 · **Skill đã đặt tên:** 30 · **Mục tiêu:** ~50 · **Còn thiếu:** 20

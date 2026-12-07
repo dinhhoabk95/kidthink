@@ -46,7 +46,7 @@
       </button>
     </header>
 
-    <!-- Kệ 3 bàn giáo cụ Montessori × Koguma tự do (≥ 96px, không chấm đúng/sai, BR-TBX-01..03) -->
+    <!-- Kệ 3 bàn giáo cụ Montessori tự do (≥ 96px, không chấm đúng/sai, BR-TBX-01..03) -->
     <main class="max-w-5xl mx-auto w-full flex-1 flex flex-col justify-center">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
         <div
@@ -83,9 +83,9 @@
               <UIcon
                 aria-hidden="true"
                 class="w-4 h-4 text-brand-600 shrink-0"
-                :name="tool.kunoIcon"
+                :name="tool.subtitleIcon"
               />
-              <span>{{ tool.kunoSubtitleVi }}</span>
+              <span>{{ tool.subtitleVi }}</span>
             </span>
           </NuxtLink>
 
@@ -105,8 +105,7 @@
     <footer
       class="max-w-5xl mx-auto w-full mt-6 text-center text-base text-surface-600 leading-relaxed"
     >
-      Khay Giáo Cụ Giấy Gỗ Mộc Koguma và Montessori — Khám phá tự do cùng Gấu
-      Con
+      Khay Giáo Cụ Giấy Gỗ Mộc — Khám phá tự do cùng Gấu Con
     </footer>
 
     <ParentGateModal
@@ -120,7 +119,7 @@
 
 <script lang="ts" setup>
   /**
-   * Kệ Hộp Đồ Chơi Tự Do Montessori × Koguma (`/play/toybox`, `montessori-toybox.md`).
+   * Kệ Hộp Đồ Chơi Tự Do Montessori (`/play/toybox`, `montessori-toybox.md`).
    * Chọn 1 trong 3 bàn giáo cụ mở (`balance-scale`, `number-rods`, `mirror-blocks`).
    */
   import {
@@ -139,8 +138,8 @@
   interface ToolVisualStyle {
     readonly cardBorderClass: string;
     readonly badgeBgClass: string;
-    readonly kunoSubtitleVi: string;
-    readonly kunoIcon: string;
+    readonly subtitleVi: string;
+    readonly subtitleIcon: string;
   }
 
   type ToolCardItem = ToyboxToolDefinition & ToolVisualStyle;
@@ -149,20 +148,20 @@
     "balance-scale": {
       cardBorderClass: "border-warning-400 hover:border-warning-500",
       badgeBgClass: "bg-warning-50 border-warning-300",
-      kunoSubtitleVi: "Quả quê & Đòn tre",
-      kunoIcon: "i-lucide-scale",
+      subtitleVi: "Quả quê & Đòn tre",
+      subtitleIcon: "i-lucide-scale",
     },
     "number-rods": {
       cardBorderClass: "border-brand-400 hover:border-brand-500",
       badgeBgClass: "bg-brand-50 border-brand-300",
-      kunoSubtitleVi: "Khung 10 & Hạt sen",
-      kunoIcon: "i-lucide-sprout",
+      subtitleVi: "Khung 10 & Hạt sen",
+      subtitleIcon: "i-lucide-sprout",
     },
     "mirror-blocks": {
       cardBorderClass: "border-cta-400 hover:border-cta-500",
       badgeBgClass: "bg-cta-50 border-cta-300",
-      kunoSubtitleVi: "Gương gỗ & Giấy dó",
-      kunoIcon: "i-lucide-flower-2",
+      subtitleVi: "Gương gỗ & Giấy dó",
+      subtitleIcon: "i-lucide-flower-2",
     },
   };
 

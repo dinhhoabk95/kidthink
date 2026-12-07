@@ -4,8 +4,6 @@ import { AGE_BANDS } from "@mindkid/shared";
 import { z } from "zod";
 import { ALL_SEED_LEVELS } from "#src/catalog";
 
-export const SEED_LEVELS_CORPUS = ALL_SEED_LEVELS;
-
 /**
  * Band của cổng: ba band legacy cộng `toddler` (2-3 tuổi, spec `age-profiles`).
  * `toddler` không có band legacy tương ứng nên đứng riêng.

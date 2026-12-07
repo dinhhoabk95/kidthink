@@ -114,6 +114,7 @@ export class GT031Session extends TemplateGameSession<
   override readonly needsTray = true;
   override readonly usesPromptZone = true;
   override readonly needsCommit = true;
+  override readonly prefersTapSelection = true;
 
   override get trayItemCount(): number {
     return this.content.coins.length;

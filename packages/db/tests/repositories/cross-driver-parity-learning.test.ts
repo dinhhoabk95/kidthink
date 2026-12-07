@@ -243,9 +243,8 @@ describe("Cross-Driver Repository Parity — Learning & Add-Ons (SQLite Local vs
             programType: PROGRAM_TYPE.AGE_BASED,
           }),
           repos.curricula.listPaginatedForManager({
-            isKoguma: true,
-            kogumaTrack: "core_12w",
-            kogumaStage: 1,
+            search: "MAM-01",
+            programType: PROGRAM_TYPE.AGE_BASED,
           }),
           repos.curricula.listWeeks(fx.curriculumId),
           repos.curricula.listItems(fx.curriculumId, 1),

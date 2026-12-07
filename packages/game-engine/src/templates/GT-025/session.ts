@@ -160,9 +160,9 @@ export class GT025Session extends TemplateGameSession<
     return !(this.isWon || this.roundClosedOnWrong);
   }
 
-  setPointerOver(p: { readonly x: number; readonly y: number }): void {
+  setPointerOver(x: number, y: number): void {
     const hit = this.isAcceptingInput()
-      ? findHitSpotObject(this.resolvedObjects, p.x, p.y)
+      ? findHitSpotObject(this.resolvedObjects, x, y)
       : null;
     getGT025Clock(this).hoveredKey = hit ? hit.key : null;
   }

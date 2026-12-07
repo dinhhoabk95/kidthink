@@ -6,7 +6,7 @@
     {
       "id": "S01",
       "category": "round_instruction",
-      "note_vi": "Câu dẫn đếm vật thật C1 (Koguma Jibutsu)",
+      "note_vi": "Câu dẫn đếm vật thật C1",
       "raw_text": "Bé hãy chạm đếm xem trên khay gỗ có mấy quả táo đỏ nhé!",
       "spoken_script_vi": "Bé hãy chạm đếm xem trên khay gỗ có mấy quả táo đỏ nhé!"
     },
@@ -68,8 +68,8 @@
     },
     {
       "id": "S10",
-      "category": "koguma_guide",
-      "note_vi": "Câu dài Góc Ba Mẹ (Koguma Jibutsu & Taiwa đối thoại)",
+      "category": "kid_ui",
+      "note_vi": "Câu dài Góc Ba Mẹ thực hành cùng con ở nhà",
       "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
       "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?"
     },
@@ -230,7 +230,7 @@
         },
         {
           "sample_id": "S10",
-          "category": "koguma_guide",
+          "category": "kid_ui",
           "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "audio_url": "/audio/audition/edge-hoaimy/S10.mp3",
@@ -413,7 +413,7 @@
         },
         {
           "sample_id": "S10",
-          "category": "koguma_guide",
+          "category": "kid_ui",
           "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "audio_url": "/audio/audition/edge-hoaimy-teacher/S10.mp3",
@@ -596,7 +596,7 @@
         },
         {
           "sample_id": "S10",
-          "category": "koguma_guide",
+          "category": "kid_ui",
           "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "audio_url": "/audio/audition/vieneu-myduyen/S10.mp3",
@@ -779,7 +779,7 @@
         },
         {
           "sample_id": "S10",
-          "category": "koguma_guide",
+          "category": "kid_ui",
           "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "audio_url": "/audio/audition/vieneu-trucly/S10.mp3",
@@ -962,7 +962,7 @@
         },
         {
           "sample_id": "S10",
-          "category": "koguma_guide",
+          "category": "kid_ui",
           "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "audio_url": "/audio/audition/vieneu-teacher-clone/S10.mp3",
@@ -1145,7 +1145,7 @@
         },
         {
           "sample_id": "S10",
-          "category": "koguma_guide",
+          "category": "kid_ui",
           "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "audio_url": "/audio/audition/piper-vais1000/S10.mp3",
@@ -1328,7 +1328,7 @@
         },
         {
           "sample_id": "S10",
-          "category": "koguma_guide",
+          "category": "kid_ui",
           "raw_text": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "spoken_script_vi": "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
           "audio_url": "/audio/audition/piper-25hours/S10.mp3",

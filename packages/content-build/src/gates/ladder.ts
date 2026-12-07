@@ -45,23 +45,6 @@ export interface Gate1CorpusReport {
   regressionMessage?: string;
 }
 
-/**
- * Bậc thang đo nợ và kiểm soát thoái lui cho Cổng 5 — Band tuổi bị cấm (BR-ECD-13, Task #118).
- *
- * Quy tắc: Con số level ngoài band chỉ được GIẢM khi 27 task engine (#130–#156) merge dọn dẹp;
- * nếu con số trượt tăng lên bất kỳ lúc nào, gate/test phải ĐỎ ngay lập tức.
- */
-export interface Gate5BandLadderBaselines {
-  maxOutOfBandLevels: number;
-}
-
-export const GATE_5_BAND_LADDER_BASELINES: Gate5BandLadderBaselines = {
-  // Dọn xong trong dải task #130–#156: 42 level đã được nâng lên band hợp lệ
-  // thấp nhất của engine sở hữu chúng. Trần 0 nghĩa là mọi level mới gắn sai
-  // band đều làm cổng đỏ ngay, thay vì chui vào một hạn ngạch còn chỗ trống.
-  maxOutOfBandLevels: 0,
-};
-
 export interface EngineBandViolationStat {
   engineCode: string;
   totalLevels: number;

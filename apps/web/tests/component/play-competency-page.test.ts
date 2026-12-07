@@ -192,9 +192,7 @@ describe("Trang khám phá năng lực cho trẻ /play/competency/[code] (BR-CCE
     const gameCard = page.find('[data-testid="competency-game-item"]');
     expect(gameCard.classes()).toContain("border-cta-200");
 
-    expect(speakMock).toHaveBeenCalledWith(
-      "Tư duy không gian. Nhận biết hình khối, phương hướng, lộ trình và phép xoay hình."
-    );
+    expect(speakMock).toHaveBeenCalledWith("Tư duy không gian");
   });
 
   it("kích hoạt cổng phụ huynh từ nút khoá an toàn", async () => {

@@ -49,6 +49,7 @@ describe("usePlayGesture — onVerdict", () => {
         playPopCelebrateSound: vi.fn(),
         playSoftFeedbackSound: vi.fn(),
         speakEncouragement: vi.fn(),
+        stopVoice: vi.fn(),
       },
       renderSystem: {
         LOGIC_WIDTH: 960,
@@ -134,6 +135,7 @@ describe("usePlayGesture — onVerdict", () => {
         playPopCelebrateSound: vi.fn(),
         playSoftFeedbackSound: vi.fn(),
         speakEncouragement: vi.fn(),
+        stopVoice: vi.fn(),
       },
       renderSystem: {
         LOGIC_WIDTH: 960,

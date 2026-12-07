@@ -247,20 +247,28 @@ describe("GT-016 — Xoay kim đồng hồ (clock-hands) full regression suite",
       const cy = fb.y + fb.h / 2;
       const r = fb.w / 2;
 
-      // Xoay kim về hướng 7 giờ (210°)
+      // Trong mode = match, drop trên mặt đồng hồ không tự đổi giờ; dùng adjust để xoay kim về 7 giờ
       const fromPt = polarPoint(cx, cy, 150, r * 0.5);
       const toSeven = polarPoint(cx, cy, 210, r * 0.7);
-      const dropAct = session.toAction({
-        type: "drop",
-        fromX: fromPt.x,
-        fromY: fromPt.y,
-        toX: toSeven.x,
-        toY: toSeven.y,
+      expect(
+        session.toAction({
+          type: "drop",
+          fromX: fromPt.x,
+          fromY: fromPt.y,
+          toX: toSeven.x,
+          toY: toSeven.y,
+          timeMs: 100,
+        })
+      ).toBeNull();
+      const adjustAct = session.toAction({
+        type: "adjust",
+        delta: 4,
         timeMs: 100,
       });
-      expect(dropAct).not.toBeNull();
-      if (dropAct) {
-        session.commit(dropAct);
+      expect(adjustAct).not.toBeNull();
+      if (adjustAct) {
+        session.commit(adjustAct);
+        session.commit(adjustAct);
       }
       expect(session.getCurrentTime()).toEqual({ hour: 7, minute: 0 });
 

@@ -1,4 +1,4 @@
-import type { LearningApproach } from "@mindkid/shared";
+import type { LearningApproach } from "@mindkid/shared/client";
 import type { SkillKey } from "./keys.js";
 
 /**

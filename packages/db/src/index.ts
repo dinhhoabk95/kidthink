@@ -40,6 +40,7 @@ export {
 } from "./repositories/child-repository.ts";
 export * from "./repositories/consents-repository.ts";
 export * from "./repositories/curriculum-repository.ts";
+export * from "./repositories/curriculum-v2-repository.ts";
 export * from "./repositories/custom-games-repository.ts";
 export * from "./repositories/entitlements-repository.ts";
 export * from "./repositories/exports-repository.ts";

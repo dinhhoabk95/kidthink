@@ -16,7 +16,6 @@ import {
   COMPETENCY_LABELS,
   type ProgramCardPublic,
   type ProgramCompetencyShare,
-  type ProgramWeekItemPublic,
   type ProgramWeekPublic,
   type RawCurriculumItemRecord,
   SHOWCASE_GROUP_LABELS,
@@ -25,18 +24,11 @@ import {
   toProgramDetailPublic,
 } from "@mindkid/shared";
 import {
-  ageYearsToKogumaBand,
-  computeKogumaPillarDistribution,
   getMoetThemeForWeek,
-  type KogumaAgeBand,
-  type KogumaMoetThemePublic,
-  type KogumaStage,
-  type KogumaTrack,
-  type KogumaUnitSummary,
-  type KogumaVariantCode,
+  getPublicMoetThemesForDuration,
   type MoetPreschoolThemeId,
-  parseKogumaProgramMeta,
-  resolveKogumaUnitSummaryForItem,
+  type MoetPreschoolThemePublic,
+  normalizeCurriculumRoadmapCode,
 } from "@mindkid/taxonomy";
 import {
   GUEST_SEO_TTL,
@@ -50,12 +42,7 @@ const ALL_COMPETENCIES = ["C1", "C2", "C3", "C4", "C5", "C6"] as const;
 
 export interface EnrichedProgramCardPublic extends ProgramCardPublic {
   readonly roadmap_code: string;
-  readonly is_koguma: boolean;
-  readonly koguma_track: KogumaTrack | null;
-  readonly koguma_stage: KogumaStage | null;
-  readonly koguma_variant: KogumaVariantCode | null;
-  readonly koguma_track_label_vi: string | null;
-  readonly moet_themes: readonly KogumaMoetThemePublic[];
+  readonly moet_themes: readonly MoetPreschoolThemePublic[];
 }
 
 export interface EnrichedProgramGroupPublic {
@@ -68,23 +55,11 @@ interface GameLevelMapEntry {
   code: string;
   title: string;
   accessTier: AccessTier;
-  skillCodes: string[];
 }
 
-interface KogumaWeekSessionPublic {
-  readonly session_no: number;
-  readonly koguma_unit: KogumaUnitSummary | null;
-}
-
-interface EnrichedProgramPreviewItemPublic extends ProgramWeekItemPublic {
-  readonly koguma_unit: KogumaUnitSummary | null;
-}
-
-interface EnrichedProgramWeekPublic extends Omit<ProgramWeekPublic, "items"> {
+interface EnrichedProgramWeekPublic extends ProgramWeekPublic {
   readonly moet_theme_id: MoetPreschoolThemeId;
   readonly moet_theme_title: string;
-  readonly koguma_sessions: readonly KogumaWeekSessionPublic[];
-  readonly items?: EnrichedProgramPreviewItemPublic[];
 }
 
 const SHOWCASE_GROUP_ORDER: ShowcaseGroup[] = [
@@ -124,16 +99,11 @@ export async function listPublicCurriculaShowcase(): Promise<{
 
       for (const row of publishedCurricula) {
         const baseCard = toProgramCardPublic(toRawCurriculumRecord(row));
-        const meta = parseKogumaProgramMeta(row.code, row.durationWeeks);
+        const { roadmap_code } = normalizeCurriculumRoadmapCode(row.code);
         const enrichedCard: EnrichedProgramCardPublic = {
           ...baseCard,
-          roadmap_code: meta.roadmap_code,
-          is_koguma: meta.is_koguma,
-          koguma_track: meta.koguma_track,
-          koguma_stage: meta.koguma_stage,
-          koguma_variant: meta.koguma_variant,
-          koguma_track_label_vi: meta.koguma_track_label_vi,
-          moet_themes: meta.moet_themes,
+          roadmap_code,
+          moet_themes: getPublicMoetThemesForDuration(row.durationWeeks),
         };
         const list = groupedMap.get(baseCard.group) ?? [];
         list.push(enrichedCard);
@@ -165,65 +135,23 @@ async function loadGameLevelsMap(
     return map;
   }
 
-  const { gameLevels, tagging } = useOwnerRepositories();
-  const [levelsById, skillsByLevel] = await Promise.all([
-    gameLevels.mapByIds(entityIds),
-    tagging.mapSkillCodesByLevelIds(entityIds),
-  ]);
+  const { gameLevels } = useOwnerRepositories();
+  const levelsById = await gameLevels.mapByIds(entityIds);
 
   for (const [id, row] of levelsById.entries()) {
     map.set(id, {
       code: row.code,
       title: row.title,
       accessTier: ACCESS_TIER_CODEC.toLabel(row.accessTier),
-      skillCodes: skillsByLevel.get(id) ?? [],
     });
   }
   return map;
 }
 
-function resolveSingleItem(
-  item: {
-    weekNo: number;
-    sessionNo: number;
-    position: number;
-    entityType: string;
-    entityId: number;
-  },
-  defaultTier: AccessTier,
-  gameLevelsMap: Map<number, GameLevelMapEntry>,
-  preferredBand: KogumaAgeBand
-): {
-  raw: RawCurriculumItemRecord;
-  kogumaUnit: KogumaUnitSummary | null;
-} {
-  const gl = gameLevelsMap.get(item.entityId);
-  const code = gl?.code || "";
-  const kogumaUnit = resolveKogumaUnitSummaryForItem({
-    skillCodes: gl?.skillCodes,
-    levelCode: code,
-    preferredBand,
-  });
-
-  return {
-    raw: {
-      weekNo: item.weekNo,
-      sessionNo: item.sessionNo,
-      position: item.position,
-      entityType: "game_level",
-      code,
-      title: gl?.title || "",
-      estimatedMinutes: 10,
-      accessTier: gl?.accessTier || defaultTier,
-    },
-    kogumaUnit,
-  };
-}
-
 function resolveWeekMoetTheme(
   weekNo: number,
   durationWeeks: number,
-  trackMoetThemes: readonly KogumaMoetThemePublic[]
+  trackMoetThemes: readonly MoetPreschoolThemePublic[]
 ): { id: MoetPreschoolThemeId; title_vi: string } {
   const fromTrack = trackMoetThemes.find(
     (t) => weekNo >= t.week_start && weekNo <= t.week_end
@@ -238,49 +166,19 @@ function resolveWeekMoetTheme(
 function buildEnrichedWeeks(params: {
   baseWeeks: ProgramWeekPublic[];
   durationWeeks: number;
-  trackMoetThemes: readonly KogumaMoetThemePublic[];
-  unitByWeekItems: Map<number, (KogumaUnitSummary | null)[]>;
-  sessionsByWeek: Map<number, KogumaWeekSessionPublic[]>;
+  trackMoetThemes: readonly MoetPreschoolThemePublic[];
 }): EnrichedProgramWeekPublic[] {
-  const {
-    baseWeeks,
-    durationWeeks,
-    trackMoetThemes,
-    unitByWeekItems,
-    sessionsByWeek,
-  } = params;
+  const { baseWeeks, durationWeeks, trackMoetThemes } = params;
   return baseWeeks.map((week) => {
     const moetTheme = resolveWeekMoetTheme(
       week.week_no,
       durationWeeks,
       trackMoetThemes
     );
-    const kogumaSessions = sessionsByWeek.get(week.week_no) ?? [];
-    const baseEnriched: Omit<EnrichedProgramWeekPublic, "items"> = {
-      week_no: week.week_no,
-      goal: week.goal,
-      session_count: week.session_count,
-      item_count: week.item_count,
+    return {
+      ...week,
       moet_theme_id: moetTheme.id,
       moet_theme_title: moetTheme.title_vi,
-      koguma_sessions: kogumaSessions,
-    };
-
-    if (week.items === undefined) {
-      return baseEnriched;
-    }
-
-    const weekUnits = unitByWeekItems.get(week.week_no) ?? [];
-    const enrichedItems: EnrichedProgramPreviewItemPublic[] = week.items.map(
-      (previewItem, idx) => ({
-        ...previewItem,
-        koguma_unit: weekUnits[idx] ?? null,
-      })
-    );
-
-    return {
-      ...baseEnriched,
-      items: enrichedItems,
     };
   });
 }
@@ -295,36 +193,27 @@ function aggregateCurriculumItems(params: {
   }[];
   defaultTier: AccessTier;
   gameLevelsMap: Map<number, GameLevelMapEntry>;
-  preferredBand: KogumaAgeBand;
 }) {
-  const { rawItems, defaultTier, gameLevelsMap, preferredBand } = params;
+  const { rawItems, defaultTier, gameLevelsMap } = params;
   const competencyCounts = new Map<string, number>();
   let totalCountedItems = 0;
 
   const resolvedItems: RawCurriculumItemRecord[] = [];
-  const allUnits: (KogumaUnitSummary | null)[] = [];
-  const unitByWeekItems = new Map<number, (KogumaUnitSummary | null)[]>();
-  const sessionsByWeek = new Map<number, KogumaWeekSessionPublic[]>();
 
   for (const item of rawItems) {
-    const { raw, kogumaUnit } = resolveSingleItem(
-      item,
-      defaultTier,
-      gameLevelsMap,
-      preferredBand
-    );
+    const gl = gameLevelsMap.get(item.entityId);
+    const code = gl?.code || "";
+    const raw: RawCurriculumItemRecord = {
+      weekNo: item.weekNo,
+      sessionNo: item.sessionNo,
+      position: item.position,
+      entityType: "game_level",
+      code,
+      title: gl?.title || "",
+      estimatedMinutes: 10,
+      accessTier: gl?.accessTier || defaultTier,
+    };
     resolvedItems.push(raw);
-    allUnits.push(kogumaUnit);
-
-    const wUnits = unitByWeekItems.get(item.weekNo) ?? [];
-    wUnits.push(kogumaUnit);
-    unitByWeekItems.set(item.weekNo, wUnits);
-
-    const wSessions = sessionsByWeek.get(item.weekNo) ?? [];
-    if (!wSessions.some((s) => s.session_no === item.sessionNo)) {
-      wSessions.push({ session_no: item.sessionNo, koguma_unit: kogumaUnit });
-      sessionsByWeek.set(item.weekNo, wSessions);
-    }
 
     const matchedComp = raw.code?.match(COMPETENCY_REGEX)?.[1];
     if (matchedComp) {
@@ -348,9 +237,6 @@ function aggregateCurriculumItems(params: {
 
   return {
     resolvedItems,
-    allUnits,
-    unitByWeekItems,
-    sessionsByWeek,
     competencyDistribution,
   };
 }
@@ -385,28 +271,20 @@ export async function getPublicCurriculumShowcaseDetail(code: string) {
         .map((i) => i.entityId);
 
       const gameLevelsMap = await loadGameLevelsMap(gameLevelIds);
-      const kogumaMeta = parseKogumaProgramMeta(
-        curriculum.code,
+      const { roadmap_code } = normalizeCurriculumRoadmapCode(curriculum.code);
+      const moetThemes = getPublicMoetThemesForDuration(
         curriculum.durationWeeks
       );
-      const preferredBand =
-        kogumaMeta.age_band ?? ageYearsToKogumaBand(curriculum.targetAgeMin);
 
-      const {
-        resolvedItems,
-        allUnits,
-        unitByWeekItems,
-        sessionsByWeek,
-        competencyDistribution,
-      } = aggregateCurriculumItems({
-        rawItems: rawItems.map((item) => ({
-          ...item,
-          entityType: CONTENT_ENTITY_TYPE_CODEC.toLabel(item.entityType),
-        })),
-        defaultTier: ACCESS_TIER_CODEC.toLabel(curriculum.accessTier),
-        gameLevelsMap,
-        preferredBand,
-      });
+      const { resolvedItems, competencyDistribution } =
+        aggregateCurriculumItems({
+          rawItems: rawItems.map((item) => ({
+            ...item,
+            entityType: CONTENT_ENTITY_TYPE_CODEC.toLabel(item.entityType),
+          })),
+          defaultTier: ACCESS_TIER_CODEC.toLabel(curriculum.accessTier),
+          gameLevelsMap,
+        });
 
       const baseDetail = toProgramDetailPublic({
         curriculum: toRawCurriculumRecord(curriculum),
@@ -418,21 +296,13 @@ export async function getPublicCurriculumShowcaseDetail(code: string) {
       const enrichedWeeks = buildEnrichedWeeks({
         baseWeeks: baseDetail.weeks,
         durationWeeks: curriculum.durationWeeks,
-        trackMoetThemes: kogumaMeta.moet_themes,
-        unitByWeekItems,
-        sessionsByWeek,
+        trackMoetThemes: moetThemes,
       });
 
       return {
         ...baseDetail,
-        roadmap_code: kogumaMeta.roadmap_code,
-        is_koguma: kogumaMeta.is_koguma,
-        koguma_track: kogumaMeta.koguma_track,
-        koguma_stage: kogumaMeta.koguma_stage,
-        koguma_variant: kogumaMeta.koguma_variant,
-        koguma_track_label_vi: kogumaMeta.koguma_track_label_vi,
-        moet_themes: kogumaMeta.moet_themes,
-        pillar_distribution: computeKogumaPillarDistribution(allUnits),
+        roadmap_code,
+        moet_themes: moetThemes,
         weeks: enrichedWeeks,
       };
     },
@@ -466,19 +336,11 @@ export async function listManagerCurriculaCatalog(
   };
   const paginated = await curricula.listPaginatedForManager(normalizedFilter);
 
-  const enrichedRows = paginated.items.map((row) => {
-    const meta = parseKogumaProgramMeta(row.code, row.durationWeeks);
-    return {
-      ...row,
-      roadmap_code: meta.roadmap_code,
-      is_koguma: meta.is_koguma,
-      koguma_track: meta.koguma_track,
-      koguma_stage: meta.koguma_stage,
-      koguma_variant: meta.koguma_variant,
-      koguma_track_label_vi: meta.koguma_track_label_vi,
-      moet_themes: meta.moet_themes,
-    };
-  });
+  const enrichedRows = paginated.items.map((row) => ({
+    ...row,
+    roadmap_code: normalizeCurriculumRoadmapCode(row.code).roadmap_code,
+    moet_themes: getPublicMoetThemesForDuration(row.durationWeeks),
+  }));
 
   return {
     items: enrichedRows,

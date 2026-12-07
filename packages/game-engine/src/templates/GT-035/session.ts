@@ -10,7 +10,7 @@ import {
   type HintTarget,
   TemplateGameSession,
 } from "#src/game-session";
-import type { EngineView, Gesture } from "#src/interaction";
+import type { EngineView, Gesture, PlayVerb } from "#src/interaction";
 import { findHitSlotIndex, TAP_TOLERANCE_PX } from "#src/layout/hit-test";
 import { hasSlotsOutsideStage } from "#src/layout/stage-groups";
 import type { Slot } from "#src/layout/types";
@@ -114,6 +114,11 @@ export class GT035Session extends TemplateGameSession<
 
   override readonly needsCommit = true;
   override readonly usesPromptZone = true;
+  override readonly prefersTapSelection = true;
+
+  override acceptedVerbs(): readonly PlayVerb[] {
+    return this.isExecuting ? ["commit"] : ["drop", "tap", "commit"];
+  }
 
   degradation: DegradationState | null = null;
   robotState: RobotState;

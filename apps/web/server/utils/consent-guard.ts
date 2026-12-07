@@ -33,10 +33,10 @@ export interface CachedConsentRecord {
   epoch: number;
 }
 
-export const CONSENT_CACHE_TTL_SECONDS = 300;
+const CONSENT_CACHE_TTL_SECONDS = 300;
 export const GLOBAL_CONSENT_EPOCH_CACHE_KEY = "consent:global:epoch";
 
-export async function getGlobalConsentEpoch(): Promise<number> {
+async function getGlobalConsentEpoch(): Promise<number> {
   try {
     const epoch = await getCached<number>(GLOBAL_CONSENT_EPOCH_CACHE_KEY);
     return typeof epoch === "number" ? epoch : 0;
@@ -84,7 +84,7 @@ export function isAllowedConsentExemptPath(pathname: string): boolean {
  * Verifies that the user has an active consent for the given type.
  * Throws 428 CONSENT_REQUIRED if missing, withdrawn, or older than the requirement marker.
  */
-export async function requireConsentActive(
+async function requireConsentActive(
   userId: number,
   type: ConsentType
 ): Promise<void> {

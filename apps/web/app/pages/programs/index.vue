@@ -16,14 +16,13 @@
           <h1
             class="font-heading text-3xl sm:text-4xl font-bold leading-snug text-surface-900 dark:text-surface-50"
           >
-            Chương trình Tư duy Koguma-kai và Lộ trình Mầm · Chồi · Lá
+            Chương trình Tư duy Toàn diện và Lộ trình Mầm · Chồi · Lá
           </h1>
           <p
             class="text-base sm:text-lg text-surface-600 dark:text-surface-300 max-w-3xl mx-auto leading-relaxed"
           >
-            Kết hợp trọn bộ 100 học phần thực hành vật thật theo phương pháp
-            Kuno (Học kỳ 1, Học kỳ 2 và 2 chặng Năm học 36 tuần) với 10 chủ đề
-            mầm non Việt Nam, nuôi dưỡng 6 năng lực tư duy không áp lực điểm số.
+            Lộ trình học tư duy cho trẻ 3–6 tuổi gắn với 10 chủ đề mầm non Việt
+            Nam, nuôi dưỡng 6 năng lực tư duy không áp lực điểm số.
           </p>
 
           <!-- Bộ lọc hệ chương trình (Track Filter) -->
@@ -103,13 +102,6 @@
           </fieldset>
         </div>
 
-        <!-- Khối giới thiệu 5 trụ cột Koguma-kai / Kuno 100 Học phần -->
-        <KogumaProgramBanner
-          interactive-age-filter
-          :selected-age-band="selectedAgeBand"
-          @select-age-band="toggleAgeBandFromBanner"
-        />
-
         <!-- Loading State -->
         <div
           aria-live="polite"
@@ -176,7 +168,7 @@
                 v-for="program in group.programs"
                 :key="program.code"
                 :class="
-                  isKogumaProgramCode(program.code)
+                  isToanDienProgramCode(program.code)
                     ? 'border-warning-400 dark:border-warning-600 hover:border-warning-500'
                     : 'border-surface-200 dark:border-surface-700 hover:border-brand-600'
                 "
@@ -200,7 +192,7 @@
                       </span>
                       <span
                         class="inline-flex items-center gap-1 text-sm font-bold px-2.5 py-1 rounded-xl bg-warning-100 dark:bg-warning-900/50 text-warning-900 dark:text-warning-200 tabular-nums"
-                        v-if="isKogumaProgramCode(program.code)"
+                        v-if="isToanDienProgramCode(program.code)"
                       >
                         <UIcon
                           aria-hidden="true"
@@ -208,10 +200,7 @@
                           name="i-lucide-sparkles"
                         />
                         <span>{{
-                          getKogumaTrackBadge(
-                            program.code,
-                            program.duration_weeks
-                          )
+                          getProgramTrackBadge(program.duration_weeks)
                         }}</span>
                       </span>
                     </div>
@@ -244,10 +233,10 @@
                     }}
                   </p>
 
-                  <!-- Koguma Pedagogy Summary Chips -->
+                  <!-- Pedagogy Summary Chips -->
                   <div
                     class="flex flex-wrap gap-1.5 pt-1"
-                    v-if="isKogumaProgramCode(program.code)"
+                    v-if="isToanDienProgramCode(program.code)"
                   >
                     <span
                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-sm font-bold"
@@ -257,7 +246,7 @@
                         class="w-3.5 h-3.5 shrink-0"
                         name="i-lucide-layers"
                       />
-                      <span>5 trụ cột Kuno</span>
+                      <span>6 miền năng lực</span>
                     </span>
                     <span
                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-success-50 dark:bg-success-900/40 text-success-800 dark:text-success-200 text-sm font-bold"
@@ -268,10 +257,7 @@
                         name="i-lucide-leaf"
                       />
                       <span>{{
-                        getKogumaThemeCountLabel(
-                          program.code,
-                          program.duration_weeks
-                        )
+                        getThemeCountLabel(program.duration_weeks)
                       }}</span>
                     </span>
                   </div>
@@ -353,13 +339,6 @@
             Xem tất cả lộ trình
           </button>
         </div>
-
-        <!-- Bản đồ tương tác 100 Học phần Koguma-kai / Kuno -->
-        <LazyKogumaUnitExplorer
-          hydrate-on-visible
-          :selected-age-band="selectedAgeBand"
-          @update:selected-age-band="selectAgeBand"
-        />
       </div>
     </main>
 
@@ -375,26 +354,21 @@
     type ProgramListPublicResponse,
   } from "@mindkid/shared/client";
   import {
-    isKogumaProgramCode,
-    type KogumaAgeBand,
     normalizeCurriculumRoadmapCode,
-    parseKogumaProgramMeta,
+    type PreschoolAgeBand,
   } from "@mindkid/taxonomy";
   import { computed, ref } from "vue";
   import { definePageMeta, useFetch, useHead } from "#imports";
-  import KogumaProgramBanner from "~/components/koguma-program-banner.vue";
 
-  type AgeBandFilter = "" | KogumaAgeBand;
+  type AgeBandFilter = "" | PreschoolAgeBand;
   type ProgramTrackFilter =
     | "all"
-    | "year-01"
-    | "year-02"
-    | "sem-01"
-    | "sem-02"
+    | "toan-dien-year"
+    | "toan-dien-short"
     | "standard";
 
   interface AgeFilterOption {
-    value: KogumaAgeBand;
+    value: PreschoolAgeBand;
     label: string;
     min: number;
     max: number;
@@ -428,6 +402,10 @@
     groups.value.flatMap((group) => group.programs)
   );
 
+  function isToanDienProgramCode(code: string): boolean {
+    return code.toLowerCase().includes("toan-dien");
+  }
+
   function matchesTrackFilter(
     prog: ProgramCardPublic,
     track: ProgramTrackFilter
@@ -435,20 +413,14 @@
     if (track === "all") {
       return true;
     }
-    const meta = parseKogumaProgramMeta(prog.code, prog.duration_weeks);
-    if (track === "year-01") {
-      return meta.is_koguma && meta.koguma_variant === "year-01";
+    const isToanDien = isToanDienProgramCode(prog.code);
+    if (track === "toan-dien-year") {
+      return isToanDien && prog.duration_weeks >= 30;
     }
-    if (track === "year-02") {
-      return meta.is_koguma && meta.koguma_variant === "year-02";
+    if (track === "toan-dien-short") {
+      return isToanDien && prog.duration_weeks < 30;
     }
-    if (track === "sem-01") {
-      return meta.is_koguma && meta.koguma_variant === "01";
-    }
-    if (track === "sem-02") {
-      return meta.is_koguma && meta.koguma_variant === "02";
-    }
-    return !meta.is_koguma;
+    return !isToanDien;
   }
 
   interface TrackFilterOption {
@@ -471,28 +443,16 @@
         count: total,
       },
       {
-        value: "year-01",
-        label: "Năm học 36w · Chặng 1",
+        value: "toan-dien-year",
+        label: "Toàn diện 36w · Năm học",
         icon: "i-lucide-sparkles",
-        count: countFor("year-01"),
+        count: countFor("toan-dien-year"),
       },
       {
-        value: "year-02",
-        label: "Năm học 36w · Chặng 2",
-        icon: "i-lucide-sparkles",
-        count: countFor("year-02"),
-      },
-      {
-        value: "sem-01",
-        label: "Học kỳ 1 · 12w",
+        value: "toan-dien-short",
+        label: "Chuyên sâu 12w · 5b/tuần",
         icon: "i-lucide-compass",
-        count: countFor("sem-01"),
-      },
-      {
-        value: "sem-02",
-        label: "Học kỳ 2 · 12w",
-        icon: "i-lucide-compass",
-        count: countFor("sem-02"),
+        count: countFor("toan-dien-short"),
       },
       {
         value: "standard",
@@ -526,10 +486,6 @@
     selectedAgeBand.value = band;
   }
 
-  function toggleAgeBandFromBanner(band: KogumaAgeBand): void {
-    selectedAgeBand.value = selectedAgeBand.value === band ? "" : band;
-  }
-
   function resetProgramFilters(): void {
     selectedAgeBand.value = "";
     selectedTrack.value = "all";
@@ -540,25 +496,14 @@
     return roadmap_code.startsWith("RM-") ? roadmap_code : code;
   }
 
-  function getKogumaTrackBadge(code: string, durationWeeks: number): string {
-    const meta = parseKogumaProgramMeta(code, durationWeeks);
-    if (meta.koguma_track_label_vi) {
-      return `Koguma · ${meta.koguma_track_label_vi}`;
-    }
-    if (meta.koguma_track === "year_36w") {
-      return "Koguma · 36 tuần Năm học";
-    }
-    return "Koguma · 12 tuần Học kỳ";
+  function getProgramTrackBadge(durationWeeks: number): string {
+    return durationWeeks >= 30
+      ? "Toàn diện · 36 tuần Năm học"
+      : "Chuyên sâu · 12 tuần 5 buổi/tuần";
   }
 
-  function getKogumaThemeCountLabel(
-    code: string,
-    durationWeeks: number
-  ): string {
-    const meta = parseKogumaProgramMeta(code, durationWeeks);
-    return meta.koguma_track === "year_36w"
-      ? "10 chủ đề mầm non"
-      : "6 chủ đề học kỳ";
+  function getThemeCountLabel(durationWeeks: number): string {
+    return durationWeeks >= 30 ? "10 chủ đề mầm non" : "6 chủ đề học kỳ";
   }
 
   function formatSafeViLabel(value: string): string {
@@ -604,7 +549,7 @@
       meta: [
         {
           name: "description",
-          content: `${countPhrase} và trọn bộ 100 học phần Koguma-kai Kuno cho trẻ 3–6 tuổi Mầm Chồi Lá.`,
+          content: `${countPhrase} cho trẻ 3–6 tuổi Mầm Chồi Lá với 6 miền năng lực và 10 chủ đề mầm non Việt Nam.`,
         },
         {
           property: "og:title",
@@ -613,7 +558,7 @@
         {
           property: "og:description",
           content:
-            "Lộ trình học tư duy toán mầm non cho trẻ 3–6 tuổi theo phương pháp Kuno 100 học phần và 6 năng lực.",
+            "Lộ trình học tư duy toán mầm non cho trẻ 3–6 tuổi theo 6 năng lực và 10 chủ đề tuổi thơ Việt Nam.",
         },
         { property: "og:url", content: `${siteUrl}/programs` },
         { property: "og:image", content: `${siteUrl}/images/og-home.png` },

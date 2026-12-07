@@ -20,6 +20,7 @@ import {
   CurriculaRepository,
   PersonalCurriculaRepository,
 } from "#src/repositories/curriculum-repository";
+import { CurriculumV2Repository } from "#src/repositories/curriculum-v2-repository";
 import { CustomGamesRepository } from "#src/repositories/custom-games-repository";
 import { EntitlementsRepository } from "#src/repositories/entitlements-repository";
 import { ExportsRepository } from "#src/repositories/exports-repository";
@@ -57,6 +58,7 @@ export interface MindKidRepositories {
   readonly tagging: TaggingRepository;
   readonly curricula: CurriculaRepository;
   readonly personalCurricula: PersonalCurriculaRepository;
+  readonly curriculumV2: CurriculumV2Repository;
   readonly playSessions: PlaySessionsRepository;
   readonly mastery: MasteryRepository;
   readonly badges: BadgesRepository;
@@ -93,6 +95,7 @@ export function createRepositories(
     tagging: new TaggingRepository(target),
     curricula: new CurriculaRepository(target),
     personalCurricula: new PersonalCurriculaRepository(target),
+    curriculumV2: new CurriculumV2Repository(target),
     playSessions: new PlaySessionsRepository(target),
     mastery: new MasteryRepository(target),
     badges: new BadgesRepository(target),

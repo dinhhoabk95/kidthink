@@ -65,6 +65,14 @@ export function buildPlayChildRelations(r: RelationsBuilder<SchemaTables>) {
         from: r.childProfiles.id,
         to: r.personalCurriculumItemProgress.childId,
       }),
+      childProgramPlans: r.many.childProgramPlans({
+        from: r.childProfiles.id,
+        to: r.childProgramPlans.childId,
+      }),
+      childActivityProgress: r.many.childActivityProgress({
+        from: r.childProfiles.id,
+        to: r.childActivityProgress.childId,
+      }),
     },
     playSessions: {
       childProfile: r.one.childProfiles({
@@ -160,6 +168,20 @@ export function buildPlayChildRelations(r: RelationsBuilder<SchemaTables>) {
     childMascotGear: {
       childProfile: r.one.childProfiles({
         from: r.childMascotGear.childProfileId,
+        to: r.childProfiles.id,
+        optional: false,
+      }),
+    },
+    childProgramPlans: {
+      childProfile: r.one.childProfiles({
+        from: r.childProgramPlans.childId,
+        to: r.childProfiles.id,
+        optional: false,
+      }),
+    },
+    childActivityProgress: {
+      childProfile: r.one.childProfiles({
+        from: r.childActivityProgress.childId,
         to: r.childProfiles.id,
         optional: false,
       }),

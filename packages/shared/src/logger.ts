@@ -82,7 +82,3 @@ export function createStructuredLog(
 
   return redactPii(raw);
 }
-
-export function formatLogJson(entry: StructuredLogEntry): string {
-  return JSON.stringify(entry);
-}

@@ -404,6 +404,7 @@
   import LoadingState from "~/components/loading-state.vue";
   import { useAdminAuth } from "~/composables/use-admin-auth";
   import { apiFetch } from "~/composables/use-api-client";
+  import { formatDateShort as formatDate } from "~/utils/formatters";
 
   definePageMeta({
     layout: "manager",
@@ -494,18 +495,6 @@
         return "bg-warning-100 text-warning-800 border border-warning-200";
       default:
         return "bg-surface-100 text-surface-800";
-    }
-  }
-
-  function formatDate(isoDate: string): string {
-    try {
-      return new Date(isoDate).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    } catch {
-      return isoDate;
     }
   }
 

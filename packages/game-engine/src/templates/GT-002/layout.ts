@@ -342,21 +342,6 @@ export function computeGT002StageLayout(
   };
 }
 
-/**
- * Tính khung bàn ôm trọn các đĩa lựa chọn của `GT-002` (tương thích ngược).
- */
-export function computeGT002BoardRect(
-  slots: readonly Slot[],
-  logicSpace: LogicSpace,
-  stageRect?: ZoneRect
-): ZoneRect | null {
-  if (slots.length === 0) {
-    return null;
-  }
-  const bounds = stageRect ?? legacyStageArea(logicSpace);
-  return dockRectAroundSlots(slots, bounds) ?? null;
-}
-
 function resolveSelectedPose(
   reducedMotion: boolean,
   selectElapsedMs: number

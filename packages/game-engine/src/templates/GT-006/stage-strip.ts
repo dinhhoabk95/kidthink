@@ -478,6 +478,7 @@ export function buildGT006ViewEntity(
     id: stepId,
     slotIndex,
     role: "target",
+    draggable: true,
     state: toGT006EntityState(cardState, rawState),
     x: slot.x,
     y: slot.y,

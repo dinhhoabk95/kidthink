@@ -125,6 +125,25 @@ async function readFromEvent(
   return undefined;
 }
 
+export function hasReadableRequestStream(event: H3Event): boolean {
+  const webBody = (event as H3Event & WebBodyHolder).web?.request?.body;
+  if (webBody) {
+    return true;
+  }
+  const nodeReq = event.node?.req as
+    | (object & { rawBody?: string | Uint8Array; body?: object | string })
+    | undefined;
+  const held = nodeReq?.rawBody ?? nodeReq?.body;
+  if (
+    isWebStream(held) ||
+    typeof held === "string" ||
+    held instanceof Uint8Array
+  ) {
+    return true;
+  }
+  return isAsyncIterable(nodeReq);
+}
+
 /**
  * BR-SEC-13: đọc thân request **theo luồng, đếm byte**, ném 413 ngay khi vượt `maxBytes`
  * thay vì buffer hết rồi mới so. Chạy trên Node (stream của `event.node.req`) và workerd

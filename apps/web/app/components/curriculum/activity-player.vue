@@ -7,18 +7,34 @@
     <header
       class="flex flex-wrap items-center justify-between gap-4 bg-surface-0 border-4 border-surface-200 rounded-3xl p-4 sm:p-5"
     >
-      <NuxtLink
-        aria-label="Quay lại trang tổng quan chương trình"
-        class="min-h-16 min-w-16 px-5 py-3 rounded-2xl border-[3px] border-surface-300 bg-surface-50 text-surface-800 font-heading text-base font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-0.5"
-        data-testid="player-back-link"
-        to="/curriculum"
+      <button
+        aria-label="Quay lại"
+        class="min-h-16 min-w-16 px-5 py-3 rounded-2xl border-[3px] border-surface-300 bg-surface-50 text-surface-800 font-heading text-base font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-0.5 cursor-pointer"
+        data-testid="player-back-btn"
+        type="button"
+        v-if="useBackButton"
+        @click="emit('back')"
       >
         <UIcon
           aria-hidden="true"
           class="w-5 h-5 shrink-0"
           name="i-lucide-arrow-left"
         />
-        <span>Danh sách bài</span>
+        <span>{{ backLabel }}</span>
+      </button>
+      <NuxtLink
+        aria-label="Quay lại trang tổng quan chương trình"
+        class="min-h-16 min-w-16 px-5 py-3 rounded-2xl border-[3px] border-surface-300 bg-surface-50 text-surface-800 font-heading text-base font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-0.5"
+        data-testid="player-back-link"
+        v-else
+        :to="backTo"
+      >
+        <UIcon
+          aria-hidden="true"
+          class="w-5 h-5 shrink-0"
+          name="i-lucide-arrow-left"
+        />
+        <span>{{ backLabel }}</span>
       </NuxtLink>
 
       <div class="flex-1 min-w-[200px] space-y-1">
@@ -46,6 +62,20 @@
         <span>Hoạt động {{ currentStepIndex + 1 }} / {{ unit.activities.length }}</span>
       </div>
     </header>
+
+    <!-- Gợi ý nhỏ dành cho bố mẹ đồng hành cùng bé -->
+    <div
+      class="rounded-2xl bg-brand-50 border-2 border-brand-200 px-5 py-3.5 flex items-start gap-2.5 text-base leading-relaxed text-brand-900"
+      data-testid="player-adult-note"
+      v-if="adultNote"
+    >
+      <UIcon
+        aria-hidden="true"
+        class="w-5 h-5 mt-1 shrink-0 text-brand-700"
+        name="i-lucide-heart-handshake"
+      />
+      <span>{{ adultNote }}</span>
+    </div>
 
     <!-- Thông báo chế độ chơi thử cho Guest (không lưu tiến độ) -->
     <div
@@ -147,10 +177,26 @@
           <span>Chơi lại từ đầu</span>
         </button>
 
+        <button
+          class="min-h-16 min-w-16 px-6 py-4 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-1 cursor-pointer"
+          data-testid="complete-back-today-btn"
+          type="button"
+          v-if="!isGuest && useBackButton"
+          @click="emit('back')"
+        >
+          <UIcon
+            aria-hidden="true"
+            class="w-5 h-5 shrink-0"
+            name="i-lucide-arrow-left"
+          />
+          <span>Quay lại Hôm nay của bé</span>
+        </button>
+
         <NuxtLink
           class="min-h-16 min-w-16 px-6 py-4 rounded-2xl border-[3px] border-surface-300 bg-surface-0 text-surface-800 font-heading text-base font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-1"
           data-testid="complete-back-curriculum"
-          to="/curriculum"
+          v-else
+          :to="backTo"
         >
           <UIcon
             aria-hidden="true"
@@ -259,19 +305,32 @@
     defineProps<{
       unit: HydratedLearningUnit;
       isGuest?: boolean;
+      backTo?: string;
+      backLabel?: string;
+      adultNote?: string | null;
+      useBackButton?: boolean;
+      initialCompletedActivityKeys?: readonly string[];
     }>(),
     {
       isGuest: true,
+      backTo: "/curriculum",
+      backLabel: "Danh sách bài",
+      adultNote: null,
+      useBackButton: false,
+      initialCompletedActivityKeys: () => [],
     }
   );
 
   const emit = defineEmits<{
     "activity-complete": [activityKey: string];
     "unit-complete": [unitKey: string];
+    back: [];
   }>();
 
   const currentStepIndex = ref<number>(0);
-  const completedActivityKeys = ref<string[]>([]);
+  const completedActivityKeys = ref<string[]>([
+    ...props.initialCompletedActivityKeys,
+  ]);
   const isUnitFinished = ref<boolean>(false);
 
   const stageLabel = computed<string>(
@@ -286,7 +345,7 @@
     () => props.unit.key,
     () => {
       currentStepIndex.value = 0;
-      completedActivityKeys.value = [];
+      completedActivityKeys.value = [...props.initialCompletedActivityKeys];
       isUnitFinished.value = false;
     }
   );

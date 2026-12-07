@@ -77,5 +77,3 @@ export const GT036_FIXTURES: GT036Fixture[] = [
     },
   },
 ];
-
-export const GT036Fixtures = GT036_FIXTURES;

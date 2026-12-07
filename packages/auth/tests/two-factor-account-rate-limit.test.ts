@@ -25,12 +25,12 @@ function pendingCtx(accountId: number): HookCtx {
   } as never;
 }
 
-function runHook(
+async function runHook(
   ctx: HookCtx,
   enforceAccountRateLimit: (accountId: number) => Promise<void>
 ): Promise<void> {
   const keyspace = new InMemoryAuthKeyspace();
-  return handleTwoFactorVerifyBeforeHook({
+  await handleTwoFactorVerifyBeforeHook({
     ctx,
     path: "/two-factor/verify-totp",
     namespace: "user",

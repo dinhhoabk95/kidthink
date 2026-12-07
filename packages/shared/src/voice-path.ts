@@ -8,6 +8,8 @@ const TRAILING_DOTS_RE = /\.+$/g;
 const ECHO_CUE_RE = /bé nói theo cô nhé\s*:/giu;
 const PAREN_RATIO_RE = /\(\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*\)/g;
 const BARE_RATIO_RE = /(?<![/\d])(\d{1,3})\s*\/\s*(\d{1,3})(?![/\d])/g;
+const PAREN_HINT_RE = /\s*\([^)]*\)/g;
+const NUMERIC_RANGE_RE = /(giữa|từ)\s+(\d{1,3})\s*-\s*(\d{1,3})/giu;
 const DIGIT_HYPHEN_DIGIT_RE = /(\d)\s*-\s*(\d)/g;
 const SPACED_HYPHEN_RE = /\s+-\s+/g;
 const MATH_OPERATOR_RE = /(?<=^|[\s\d?])([+−×÷=><])(?=$|[\s\d?.,!])/g;
@@ -370,6 +372,8 @@ export function toSpokenVietnameseScript(raw: string): string {
     .replace(BARE_RATIO_RE, (_, num: string, den: string) =>
       formatProgressRatio(num, den)
     )
+    .replace(PAREN_HINT_RE, "")
+    .replace(NUMERIC_RANGE_RE, "$1 $2 đến $3")
     .replace(DIGIT_HYPHEN_DIGIT_RE, "$1 trừ $2")
     .replace(SPACED_HYPHEN_RE, " trừ ")
     .replace(

@@ -67,7 +67,7 @@ function buildAgeRecommendationWarning(input: {
   return `Chương trình này gợi ý cho trẻ ${targetAgeMin ?? 3}–${targetAgeMax ?? 6} tuổi, bé nhà bạn ${childAge} tuổi`;
 }
 
-export function computeAgeRecommendationWarning(
+function computeAgeRecommendationWarning(
   child: Pick<ChildProfileEntity, "birthYear">,
   curriculum: Pick<CurriculumEntity, "targetAgeMin" | "targetAgeMax">
 ): string | undefined {
@@ -79,7 +79,7 @@ export function computeAgeRecommendationWarning(
   });
 }
 
-export function computeEnrollmentAgeGap(
+function computeEnrollmentAgeGap(
   child: Pick<ChildProfileEntity, "birthYear">,
   curriculum: Pick<CurriculumEntity, "targetAgeMin" | "targetAgeMax">
 ): number {

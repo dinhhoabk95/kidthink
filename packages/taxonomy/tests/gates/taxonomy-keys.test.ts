@@ -6,7 +6,6 @@ import {
   findMissingStrands,
   requiredStrandKeys,
 } from "#src/domains/required-strands";
-import { KOGUMA_100_UNITS } from "#src/index";
 
 /**
  * Cổng `taxonomy-keys` (spec `taxonomy-domains`): khóa taxonomy là slug từ khóa,
@@ -23,7 +22,6 @@ interface LegacyMap {
   competencies: LegacyEntry[];
   strands: LegacyEntry[];
   skills: LegacyEntry[];
-  koguma_units: (LegacyEntry & { primary_skill_legacy: string })[];
 }
 
 interface KeyViolation {
@@ -92,7 +90,6 @@ describe("taxonomy-keys: quét nguồn thật", () => {
     ...LEGACY.competencies.map((e) => e.key),
     ...LEGACY.strands.map((e) => e.key),
     ...LEGACY.skills.map((e) => e.key),
-    ...LEGACY.koguma_units.map((e) => e.key),
   ];
 
   it("mọi khóa mới đều là slug từ khóa, không mã số", () => {
@@ -145,20 +142,6 @@ describe("taxonomy-keys: ánh xạ legacy", () => {
       C6: "cognition.executive-function",
     });
   });
-
-  it("100 học phần Koguma đều có đúng một khóa skill mới của skill chính", () => {
-    const skillKey = new Map(LEGACY.skills.map((e) => [e.legacy, e.key]));
-    expect(LEGACY.koguma_units.map((e) => e.legacy).sort()).toEqual(
-      KOGUMA_100_UNITS.map((u) => u.unit_code).sort()
-    );
-    for (const unit of KOGUMA_100_UNITS) {
-      const entry = LEGACY.koguma_units.find(
-        (e) => e.legacy === unit.unit_code
-      );
-      expect(entry?.primary_skill_legacy).toBe(unit.primary_skill_code);
-      expect(entry?.key).toBe(skillKey.get(unit.primary_skill_code));
-    }
-  });
 });
 
 describe("taxonomy-keys: ca âm", () => {
@@ -175,7 +158,7 @@ describe("taxonomy-keys: ca âm", () => {
       )
     );
     const violations = scanKeys(fixture.keys).map((v) => v.key);
-    expect(violations).toEqual(["c3.s12", "gt-001", "kgm-001"]);
+    expect(violations).toEqual(["c3.s12", "gt-001", "lv-001"]);
   });
 
   it("thiếu strand bắt buộc làm cổng đỏ", () => {

@@ -19,11 +19,11 @@
 
 ## 4. Ánh xạ legacy và codemod
 
-- [x] 4.1 Tạo bảng ánh xạ legacy (JSON) từ C1-C6, strand cũ và Koguma-100 sang khóa mới; kiểm tra: gate xác nhận mỗi skill cũ đúng một khóa mới, không trùng
+- [x] 4.1 Tạo bảng ánh xạ legacy (JSON) từ C1-C6 và strand cũ sang khóa mới; kiểm tra: gate xác nhận mỗi skill cũ đúng một khóa mới, không trùng
 - [ ] 4.2 Codemod đổi khóa competency/strand/skill trong `packages/content` và seed; kiểm tra: snapshot `trạng-thái | tên-test` trước/sau trùng khít
-  - Đã làm (bước cộng thêm): `taxonomy_key` cạnh mã legacy ở 443 `SkillIdentity`, 76 `STRANDS_CATALOG`, 6 `COMPETENCY_CATALOG`, `primary_skill_key` ở 100 học phần Koguma; cổng `tests/gates/legacy-keys-wired.test.ts` ghim khớp `legacy-map.json`.
+  - Đã làm (bước cộng thêm): `taxonomy_key` cạnh mã legacy ở 443 `SkillIdentity`, 76 `STRANDS_CATALOG`, 6 `COMPETENCY_CATALOG`; cổng `tests/gates/legacy-keys-wired.test.ts` ghim khớp `legacy-map.json`.
   - Còn thiếu: mã `C1`..`C6`, `C3.S12`-kiểu và `GT-*` vẫn là khóa chạy ở engine (`SkillCode`), seed DB (`skills`, `strands`, `competencies`, `learning_objectives`, `content_skill_map`), API và URL. Cột DB chưa đổi. Chưa thỏa yêu cầu "khóa không chứa chữ số; mã cũ chỉ còn trong bảng truy vết" của spec `taxonomy-domains`.
-- [x] 4.3 Gắn học phần `koguma-vn` vào skill theo khóa mới; kiểm tra: gate chương trình không có học phần mồ côi
+- [x] 4.3 Gắn chương trình vào skill theo khóa mới; kiểm tra: gate xác nhận không có skill bị thiếu
 
 ## 5. Nguyên tắc sư phạm và lesson
 

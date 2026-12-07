@@ -86,6 +86,15 @@ export class GT027Session extends TemplateGameSession<
   private hoveredSlotIndex: number | null = null;
   private readonly mood = new MoodPulse();
   private voice: AudioController | null = null;
+  private ownsVoice = false;
+
+  setSharedAudio(audio: AudioController): void {
+    if (this.ownsVoice && this.voice && this.voice !== audio) {
+      this.voice.dispose();
+    }
+    this.voice = audio;
+    this.ownsVoice = false;
+  }
 
   override storyLine(): string {
     return GT027_STORY_LINE;
@@ -124,7 +133,10 @@ export class GT027Session extends TemplateGameSession<
     if (this.isWon || !this.isAudioEnabled() || !this.ruleSystem) {
       return;
     }
-    this.voice ??= new AudioController();
+    if (!this.voice) {
+      this.voice = new AudioController();
+      this.ownsVoice = true;
+    }
     this.voice.speakPrompt(this.currentPromptLine());
   }
 
@@ -361,7 +373,11 @@ export class GT027Session extends TemplateGameSession<
   override destroy(): void {
     super.destroy();
     this.renderItemStates.clear();
-    this.voice?.dispose();
+    if (this.ownsVoice) {
+      this.voice?.dispose();
+    } else {
+      this.voice?.stopVoice();
+    }
     this.voice = null;
     resetGT027Clock(this);
   }

@@ -1,6 +1,6 @@
 import { getRouterParam } from "h3";
 import { z } from "zod";
-import { getPersonalCurriculumDetailWithKoguma } from "#server/services/play-experience-service";
+import { getPersonalCurriculumDetail } from "#server/services/play-experience-service";
 import { defineApiRoute } from "#server/utils/define-api-route";
 
 const UuidParamSchema = z.string().trim().min(1);
@@ -13,7 +13,7 @@ export default defineApiRoute({
     );
     const uuid = parsedParam.success ? parsedParam.data : "";
 
-    return await getPersonalCurriculumDetailWithKoguma(
+    return await getPersonalCurriculumDetail(
       { userId: Number(auth.user_id) },
       uuid
     );

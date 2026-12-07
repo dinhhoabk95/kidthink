@@ -1,14 +1,9 @@
 import {
-  createGameSessionSync,
-  ENGINE_EVENT_WILDCARD,
   type EngineConfig,
   GameEngine,
-  type NarrationTrigger,
   type RenderSystem,
-  type RoundConfig,
-  RoundRunner,
+  type RoundRunner,
   type StageZones,
-  type TeacherVoiceText,
 } from "@mindkid/game-engine";
 import type { AgeBand } from "@mindkid/shared/client";
 import { nextTick, type Ref, ref } from "vue";
@@ -18,27 +13,25 @@ import {
   finishWithSessionRefresh,
   presentCompletion,
 } from "~/composables/play/completion-outcome";
-import { isRereadPromptEscalation } from "~/composables/play/hint-narration";
-import { playOpeningAudioThenSettle } from "~/composables/play/opening-audio";
 import {
   assertPlayRoundsValid,
   buildPlayEngineConfig,
-  handleIntroRoundNarration,
   type IntroSessionView,
-  openingAudioSource,
   readIntroStepFlags,
 } from "~/composables/play/play-intro-narration";
 import {
   createTimerBag,
   scheduleRetryDisallowedSkip,
-  scheduleRoundOpenNarration,
   scheduleWonRoundCompletion,
   skipCurrentRoundIfUnwon,
 } from "~/composables/play/play-round-token";
 import {
+  createPlayRoundRunner,
+  mountPlayEngine,
+} from "~/composables/play/play-session-rounds";
+import {
   applyPlayRoundZones,
   preloadPlaySessionBundle,
-  syncPlayRunnerStageZones,
 } from "~/composables/play/play-session-stage";
 import { usePlayAudio } from "~/composables/play/use-play-audio";
 import {
@@ -161,9 +154,6 @@ export function collectSessionAssets(
   return result;
 }
 
-/** Câu dẫn chờ tiếng chuông mở vòng dứt rồi mới vang, để hai âm không đè nhau. */
-const ROUND_OPEN_NARRATION_DELAY_MS = 600;
-
 /** Nhịp ăn mừng giữa lúc thắng một vòng và lúc mở vòng kế. */
 const ROUND_WON_ADVANCE_DELAY_MS = 900;
 /** Chờ sau khi trả lời sai ở vòng cấm thử lại, để bé kịp thấy đáp án đúng. */
@@ -173,10 +163,6 @@ export function usePlaySession(options: UsePlaySessionOptions) {
   const { canvasRef, loggedIn, syncView, onFallbackCue } = options;
 
   let engine: GameEngine | null = null;
-
-  /** Hint L3 đã đọc lại đề trong vòng hiện tại chưa. */
-
-  let rereadDone = false;
   let roundRunner: RoundRunner | null = null;
   const roundTimers = createTimerBag();
   let sessionStartGen = 0;
@@ -216,6 +202,7 @@ export function usePlaySession(options: UsePlaySessionOptions) {
     yieldNarrationToVoice,
     pauseNarration,
     resumeNarration,
+    speakErrorPrompt,
   } = usePlayAudio({
     getEngine: () => engine,
     onNarrationStart: () => options.onNarrationStart?.(),
@@ -344,7 +331,9 @@ export function usePlaySession(options: UsePlaySessionOptions) {
     // lại khi câu dẫn đọc xong (`onNarrationSettled`).
     if (engine) {
       engine.acceptingInput = false;
+      engine.audio.stopVoice();
     }
+    options.onNarrationStart?.();
     engine?.resetScaffolding();
     const sessionUuid = cachedPayload?.session?.uuid;
     if (sessionUuid) {
@@ -376,138 +365,43 @@ export function usePlaySession(options: UsePlaySessionOptions) {
     earnedStars.value = null;
     earnedSticker.value = null;
 
-    const roundConfigs: RoundConfig[] = rounds.map((r) => ({
-      round_index: r.round_index,
-      instruction: r.instruction,
-      instruction_audio_path: r.instruction_audio_path,
-      narration_template: r.narration_template,
-      content_pack: r.content_pack,
-      difficulty_params: r.difficulty_params,
-    }));
+    if (!canvasRef.value) {
+      return;
+    }
+    if (engine) {
+      engine.destroy();
+      engine = null;
+    }
+    engine = new GameEngine();
 
-    const seed = resolveLayoutSeed(payload);
-
-    roundRunner = new RoundRunner({
-      rounds: roundConfigs,
-      ageBand: engineConfig.age_band,
-      layoutSeed: seed,
-      // Đồng hồ vòng và hẹn giờ trợ giúp chỉ tính từ lúc câu dẫn đọc xong,
-      // không phải từ lúc mở vòng (BR-PNR-11). `notePromptSettled()` được
-      // gọi từ `onSettled` của `playInstructionNarration` dưới đây.
-      gateOnPromptSettle: true,
-      sessionFactory: (contentPack, difficultyParams, roundSeed) => {
-        const roundCfg: EngineConfig = {
-          ...engineConfig,
-          content_pack: contentPack,
-          difficulty_params: difficultyParams,
-          layout_seed: roundSeed,
-        };
-        return createGameSessionSync(payload.template_code, roundCfg);
-      },
-      onPlayNarration: (roundConfig, trigger) => {
-        // Bề mặt chơi là nguồn giọng duy nhất của vòng (BR-PNR-03): RoundRunner
-        // gọi vào đây thay vì tự phát, nên câu dẫn không bao giờ vang hai lần.
-        setInstructionAudio(roundConfig.instruction_audio_path);
-        // GT-000 tự kể lời dẫn theo từng bước làm quen, không dùng câu dẫn
-        // vòng ở `round_open` (tránh chồng giọng), còn ở `replay` thì uỷ quyền
-        // cho `replayStepAudio()` đọc lại đúng câu dẫn bước hiện tại.
-        if (cachedPayload?.template_code === "GT-000") {
-          handleIntroRoundNarration({
-            trigger,
-            currentSession:
-              roundRunner?.getCurrentSession() ?? engine?.activeSession,
-            notePromptSettled: () => {
-              roundRunner?.notePromptSettled();
-            },
-            fallbackSpeak: (text) => {
-              playInstructionNarration(text);
-            },
-          });
-          return;
-        }
-        // Khung chuyện đứng trước câu dẫn ở vòng đầu (`BR-FBK-16`).
-        const spokenPrompt = (
-          text: string | undefined,
-          when: NarrationTrigger
-        ): TeacherVoiceText | undefined =>
-          text ? (roundRunner?.spokenPromptFor(text, when) ?? text) : text;
-        const prompt =
-          (roundConfig.content_pack as { prompt?: string })?.prompt ||
-          roundConfig.instruction ||
-          cachedPayload?.title;
-        if (trigger === "replay") {
-          // Nghe lại Cấm — NEVER khoá cử chỉ (BR-PNR-08): không truyền onSettled.
-          playInstructionNarration(spokenPrompt(prompt, trigger));
-          return;
-        }
-        // Hẹn giờ và settle mang token vòng (Task #274 E6): câu dẫn của vòng
-        // cũ hay của lượt chơi trước Cấm — NEVER mở cổng vòng đang chơi.
-        scheduleRoundOpenNarration({
-          timers: roundTimers,
-          getRunner: getRoundRunner,
-          delayMs: ROUND_OPEN_NARRATION_DELAY_MS,
-          // Âm đề tự phát sau câu dẫn, trước khi mở cử chỉ (`BR-E018-05`).
-          play: (settle) =>
-            playInstructionNarration(spokenPrompt(prompt, trigger), () =>
-              playOpeningAudioThenSettle(
-                openingAudioSource(roundRunner?.getCurrentSession()),
-                (text, onEnd, onError) =>
-                  engine
-                    ? engine.audio.speakPrompt(text, onEnd, onError)
-                    : onEnd(),
-                settle
-              )
-            ),
-          onSettled: () => {
-            if (engine) {
-              engine.acceptingInput = true;
-            }
-            roundRunner?.notePromptSettled();
-          },
-        });
-      },
-      onRoundStarted: (roundIndex, roundConfig) => {
+    roundRunner = createPlayRoundRunner({
+      payload,
+      rounds,
+      engineConfig,
+      layoutSeed: resolveLayoutSeed(payload),
+      roundTimers,
+      audioController: engine.audio,
+      getEngine,
+      getRunner: getRoundRunner,
+      setInstructionAudio,
+      playInstructionNarration,
+      applyRoundZones,
+      syncView,
+      onRoundStartedState: (roundIndex) => {
         currentRound.value = roundIndex;
         canSkipRound.value = false;
-        rereadDone = false;
-        if (engine) {
-          engine.roundIndex = roundIndex;
-          // Mỗi vòng một ngưỡng `hint_after_ms` riêng (Task #313 B8).
-          engine.setRoundHintAfterMs(
-            roundConfig.difficulty_params as EngineConfig["difficulty_params"]
-          );
-          engine.resetScaffolding();
-          // Chặn cử chỉ tới khi câu dẫn đọc xong (BR-PNR-11) — mở lại ở
-          // `onNarrationSettled` bên trên. GT-000 tự quản lý gate riêng.
-          engine.acceptingInput = cachedPayload?.template_code === "GT-000";
-        }
-        const session = roundRunner?.getCurrentSession();
-        if (session && engine) {
-          engine.activeSession = session;
-          engine.audio.playStartSound();
-        }
-        applyRoundZones();
-        syncView();
       },
-      onRoundCompleted: () => {
-        engine?.resetScaffolding();
+      onRoundCompletedState: () => {
         canSkipRound.value = false;
-        syncView();
-        const sessionUuid = cachedPayload?.session?.uuid;
-        if (sessionUuid && roundRunner && !roundRunner.getState().isFinished) {
-          uploadTelemetrySafely(sessionUuid).catch((err) => {
-            console.error(
-              `[play-session] uploadTelemetry thất bại ở round completed — session: ${sessionUuid}, error: ${err instanceof Error ? err.message : String(err)}`
-            );
-          });
-        }
+      },
+      onUploadTelemetry: (sessionUuid, context) => {
+        uploadTelemetrySafely(sessionUuid).catch((err) => {
+          console.error(
+            `[play-session] uploadTelemetry thất bại ở ${context} — session: ${sessionUuid}, error: ${err instanceof Error ? err.message : String(err)}`
+          );
+        });
       },
       onAllRoundsCompleted: () => {
-        // Hết vòng: session cuối đã huỷ, cổng cử chỉ phải đóng (Task #313 B11).
-        if (engine) {
-          engine.acceptingInput = false;
-        }
-        engine?.audio.playLevelCelebrateSound();
         roundTimers.set(() => {
           completeSessionOnFinish().catch((err) => {
             console.error(
@@ -522,54 +416,23 @@ export function usePlaySession(options: UsePlaySessionOptions) {
     });
     setActiveRoundRunner(roundRunner);
 
-    const factory = (cfg: EngineConfig) => {
-      roundRunner?.startFirstRound();
-      const session = roundRunner?.getCurrentSession();
-      if (!session) {
-        return createGameSessionSync(payload.template_code, cfg);
-      }
-      return session;
-    };
-
-    if (canvasRef.value) {
-      if (engine) {
-        engine.destroy();
-        engine = null;
-      }
-      engine = new GameEngine();
-      engine.onSkipAvailable = () => {
+    mountPlayEngine({
+      engine,
+      canvas: canvasRef.value,
+      templateCode: payload.template_code,
+      engineConfig,
+      ageBand: ageBand.value,
+      roundRunner,
+      refreshStageZones: options.refreshStageZones,
+      syncView,
+      syncIntroStepState,
+      onSkipAvailable: () => {
         canSkipRound.value = true;
-      };
-      // `GameEngine.emitEvent` chỉ gọi listener; không có đường này thì event
-      // scaffolding của engine không bao giờ tới `/events`.
-      engine.on(ENGINE_EVENT_WILDCARD, (event) => {
-        roundRunner?.recordExternalEvent(event);
-        // Hint L3: đọc lại đề, một lần mỗi vòng (spec §7.2).
-        if (isRereadPromptEscalation(event) && !rereadDone) {
-          rereadDone = true;
-          roundRunner?.replayCurrentRoundNarration();
-        }
-      });
-      // Vòng thắng ở nhịp `update()` (GT-026 chốt lượt cuối khi ISI hết): không
-      // có cử chỉ nào để `usePlayGesture` thấy, nên engine báo thẳng.
-      engine.onSessionWon = handleRoundWonInternal;
-      engine.onViewChanged = syncView;
-      // Lượt hết giờ không chạm (GT-026, BR-E026-06) cũng là một lần thử.
-      engine.onUpdateVerdict = handleAnswerVerdict;
-      engine.onAfterRender = (ctx, rs, now) => {
-        syncIntroStepState();
-        options.onAfterRender?.(ctx, rs, now);
-      };
-      engine.load(engineConfig, factory);
-      engine.start(canvasRef.value);
-      syncPlayRunnerStageZones(
-        roundRunner,
-        engine,
-        ageBand.value,
-        options.refreshStageZones
-      );
-      syncView();
-    }
+      },
+      onRoundWon: handleRoundWonInternal,
+      onAnswerVerdict: handleAnswerVerdict,
+      onAfterRender: options.onAfterRender,
+    });
   }
 
   /**
@@ -704,7 +567,11 @@ export function usePlaySession(options: UsePlaySessionOptions) {
       engine.pause(reason);
       roundRunner?.pause();
       roundTimers.pause();
-      pauseNarration();
+      if (reason === "victory_modal") {
+        stopNarrationAudio();
+      } else {
+        pauseNarration();
+      }
     } else {
       engine.resume();
       roundRunner?.resume();
@@ -758,6 +625,8 @@ export function usePlaySession(options: UsePlaySessionOptions) {
     completeSessionOnFinish,
     setPaused,
     cleanupSession,
+    stopNarrationAudio,
     yieldNarrationToVoice,
+    speakErrorPrompt,
   };
 }

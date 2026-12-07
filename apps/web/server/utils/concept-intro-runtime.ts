@@ -426,7 +426,7 @@ function readSegmentIndexFromPayload(
     : null;
 }
 
-export function computeIntroResumeSegmentIndex(params: {
+function computeIntroResumeSegmentIndex(params: {
   readonly eventPayloads: readonly (JsonRecord | object | null)[];
   readonly totalSegments: number;
   readonly isCompleted: boolean;

@@ -36,7 +36,6 @@ import {
 import {
   C1_QUANTITY_REP_INVENTORY,
   type QuantityRepInventoryItem,
-  type QuantityRepKind,
 } from "./c1-quantity-rep.js";
 
 // ── 1. NUMERAL ──────────────────────────────────────────────────────────────
@@ -62,32 +61,10 @@ export function getNumeral(id: string): NumeralInventoryItem {
   return item;
 }
 
-export function findNumeralByValue(
-  value: number
-): NumeralInventoryItem | undefined {
-  return NUMERAL_BY_VALUE.get(value);
-}
-
-export function getNumeralByValue(value: number): NumeralInventoryItem {
-  const item = NUMERAL_BY_VALUE.get(value);
-  if (!item) {
-    throw new Error(
-      `[inventories] Không tìm thấy chữ số value=${value} trong C1_NUMERAL_INVENTORY`
-    );
-  }
-  return item;
-}
-
 // ── 2. NUMBER BOND ──────────────────────────────────────────────────────────
 
 export const NUMBER_BOND_BY_ID: ReadonlyMap<string, NumberBondInventoryItem> =
   new Map(C1_NUMBER_BOND_INVENTORY.map((item) => [item.id, item]));
-
-export function findNumberBond(
-  id: string
-): NumberBondInventoryItem | undefined {
-  return NUMBER_BOND_BY_ID.get(id);
-}
 
 export function getNumberBond(id: string): NumberBondInventoryItem {
   const item = NUMBER_BOND_BY_ID.get(id);
@@ -99,12 +76,6 @@ export function getNumberBond(id: string): NumberBondInventoryItem {
   return item;
 }
 
-export function getNumberBondsByWhole(
-  whole: number
-): readonly NumberBondInventoryItem[] {
-  return C1_NUMBER_BOND_INVENTORY.filter((item) => item.whole === whole);
-}
-
 // ── 3. ORDINAL ──────────────────────────────────────────────────────────────
 
 export const ORDINAL_BY_ID: ReadonlyMap<string, OrdinalInventoryItem> = new Map(
@@ -114,10 +85,6 @@ export const ORDINAL_BY_ID: ReadonlyMap<string, OrdinalInventoryItem> = new Map(
 export const ORDINAL_BY_POSITION: ReadonlyMap<number, OrdinalInventoryItem> =
   new Map(C1_ORDINAL_INVENTORY.map((item) => [item.position, item]));
 
-export function findOrdinal(id: string): OrdinalInventoryItem | undefined {
-  return ORDINAL_BY_ID.get(id);
-}
-
 export function getOrdinal(id: string): OrdinalInventoryItem {
   const item = ORDINAL_BY_ID.get(id);
   if (!item) {
@@ -126,12 +93,6 @@ export function getOrdinal(id: string): OrdinalInventoryItem {
     );
   }
   return item;
-}
-
-export function findOrdinalByPosition(
-  position: number
-): OrdinalInventoryItem | undefined {
-  return ORDINAL_BY_POSITION.get(position);
 }
 
 export function getOrdinalByPosition(position: number): OrdinalInventoryItem {
@@ -160,12 +121,6 @@ export const ALLOWED_MEASURE_UNIT_KINDS: readonly string[] = [
   "capacity",
 ] as const;
 
-export function findMeasureDimension(
-  id: string
-): MeasureDimensionInventoryItem | undefined {
-  return MEASURE_DIMENSION_BY_ID.get(id);
-}
-
 export function getMeasureDimension(id: string): MeasureDimensionInventoryItem {
   const item = MEASURE_DIMENSION_BY_ID.get(id);
   if (!item) {
@@ -181,12 +136,6 @@ export function getMeasureDimension(id: string): MeasureDimensionInventoryItem {
 export const PATTERN_UNIT_BY_ID: ReadonlyMap<string, PatternUnitInventoryItem> =
   new Map(C1_PATTERN_UNIT_INVENTORY.map((item) => [item.id, item]));
 
-export function findPatternUnit(
-  id: string
-): PatternUnitInventoryItem | undefined {
-  return PATTERN_UNIT_BY_ID.get(id);
-}
-
 export function getPatternUnit(id: string): PatternUnitInventoryItem {
   const item = PATTERN_UNIT_BY_ID.get(id);
   if (!item) {
@@ -201,17 +150,6 @@ export function getPatternUnit(id: string): PatternUnitInventoryItem {
 
 export const QUANTITY_REP_BY_ID: ReadonlyMap<string, QuantityRepInventoryItem> =
   new Map(C1_QUANTITY_REP_INVENTORY.map((item) => [item.id, item]));
-
-export const QUANTITY_REP_BY_KIND: ReadonlyMap<
-  QuantityRepKind,
-  QuantityRepInventoryItem
-> = new Map(C1_QUANTITY_REP_INVENTORY.map((item) => [item.kind, item]));
-
-export function findQuantityRep(
-  id: string
-): QuantityRepInventoryItem | undefined {
-  return QUANTITY_REP_BY_ID.get(id);
-}
 
 export function getQuantityRep(id: string): QuantityRepInventoryItem {
   const item = QUANTITY_REP_BY_ID.get(id);
@@ -275,67 +213,4 @@ export function ordinalItem(
       position: item.position,
     },
   };
-}
-
-export function numberBondItem(
-  id: string,
-  overrides?: {
-    readonly label?: string;
-    readonly glyph?: string;
-    readonly image?: DatasetAsset;
-    readonly category?: Readonly<Record<string, string>>;
-    readonly contrast_group?: string;
-    readonly metadata?: Readonly<Record<string, string | number | boolean>>;
-  }
-): DatasetItem {
-  const item = getNumberBond(id);
-  return {
-    id: item.id,
-    label: overrides?.label ?? item.label,
-    glyph: overrides?.glyph,
-    value: item.whole,
-    image: overrides?.image,
-    category: overrides?.category,
-    contrast_group: overrides?.contrast_group,
-    metadata: {
-      ...overrides?.metadata,
-      whole: item.whole,
-      part_a: item.part_a,
-      part_b: item.part_b,
-    },
-  };
-}
-
-export function measureDimensionItems(
-  id: string,
-  options?: {
-    readonly moreImage?: DatasetAsset;
-    readonly lessImage?: DatasetAsset;
-    readonly moreAudioPath?: string;
-    readonly lessAudioPath?: string;
-  }
-): readonly [DatasetItem, DatasetItem] {
-  const dim = getMeasureDimension(id);
-  return [
-    {
-      id: `${dim.id}_more`,
-      label: dim.pole_more,
-      image: options?.moreImage,
-      audio_path: options?.moreAudioPath,
-      category: {
-        dimension: dim.unit_kind,
-        pole: "more",
-      },
-    },
-    {
-      id: `${dim.id}_less`,
-      label: dim.pole_less,
-      image: options?.lessImage,
-      audio_path: options?.lessAudioPath,
-      category: {
-        dimension: dim.unit_kind,
-        pole: "less",
-      },
-    },
-  ];
 }

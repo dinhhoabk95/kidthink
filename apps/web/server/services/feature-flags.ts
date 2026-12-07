@@ -194,7 +194,7 @@ export function isEnabled(
   }
 }
 
-export function invalidateFlagCache(key?: string): void {
+function invalidateFlagCache(key?: string): void {
   if (key) {
     flagCache.delete(key);
   } else {

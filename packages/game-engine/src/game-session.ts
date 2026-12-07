@@ -1,4 +1,5 @@
 import {
+  ACTION_IGNORED,
   type ActionResult,
   type Clock,
   type GameAction,
@@ -91,6 +92,8 @@ export interface GameSession extends KernelSession<Gesture> {
   storyLine?(): string | null;
   /** Phát lại lời dẫn của bước hiện tại khi trẻ bấm Loa HUD / `PromptZone` (`BR-PNR-07`, `BR-E000-14`). */
   replayStepAudio?(): void;
+  /** Xoá trạng thái hover khi ngón tay nhả hoặc bị huỷ. */
+  clearPointerOver?(): void;
 }
 
 /** Trần hàng đợi cue — lượt chạm dồn dập không xếp hàng vô hạn (`BR-FBK-14`). */
@@ -469,6 +472,12 @@ export abstract class TemplateGameSession<
   /** Phiên có cần nút nộp bài không (`BR-PSZ-05`). Mặc định false. */
   readonly needsCommit: boolean = false;
 
+  /** Tắt lớp phủ kéo mặc định (ví dụ GT-033 tự vẽ sợi chỉ). */
+  readonly suppressDragOverlay: boolean = false;
+
+  /** Ưu tiên chạm chọn thay vì hai bước nguồn->đích. */
+  readonly prefersTapSelection: boolean = false;
+
   /** Verb template khai trong `input.verbs`; `createGameSessionSync` gán. */
   private declaredVerbs: readonly PlayVerb[] | null = null;
 
@@ -621,6 +630,9 @@ export abstract class TemplateGameSession<
    *    trigger amber vibrations, failure shakes, or state rollbacks on incorrect inputs).
    */
   dispatch(gesture: Gesture): ActionResult | undefined {
+    if (!this.acceptedVerbs().includes(gesture.type)) {
+      return ACTION_IGNORED;
+    }
     return runActionPipeline(this, gesture, this.isWon);
   }
 }

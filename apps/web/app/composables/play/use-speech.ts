@@ -1,3 +1,4 @@
+import type { TeacherVoiceText } from "@mindkid/game-engine";
 import { onUnmounted } from "vue";
 import {
   playTeacherVoice,
@@ -5,7 +6,7 @@ import {
 } from "~/composables/play/teacher-voice-player";
 
 export interface UseSpeechReturn {
-  readonly speak: (text: string) => boolean;
+  readonly speak: (text: TeacherVoiceText) => boolean;
   readonly cancel: () => void;
 }
 
@@ -16,12 +17,14 @@ export interface UseSpeechReturn {
 export function useSpeech(): UseSpeechReturn {
   let speaking = false;
 
-  function speak(text: string): boolean {
-    const trimmed = text.trim();
-    if (!trimmed) {
+  function speak(text: TeacherVoiceText): boolean {
+    if (typeof text === "string" && text.trim().length === 0) {
       return false;
     }
-    speaking = playTeacherVoice(trimmed);
+    if (Array.isArray(text) && text.length === 0) {
+      return false;
+    }
+    speaking = playTeacherVoice(text);
     return speaking;
   }
 

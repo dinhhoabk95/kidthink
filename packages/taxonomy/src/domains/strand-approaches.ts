@@ -1,4 +1,7 @@
-import { LEARNING_APPROACHES, type LearningApproach } from "@mindkid/shared";
+import {
+  LEARNING_APPROACHES,
+  type LearningApproach,
+} from "@mindkid/shared/client";
 import { parseTaxonomyKey, type StrandKey } from "./keys.js";
 
 /**

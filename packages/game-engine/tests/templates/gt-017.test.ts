@@ -71,7 +71,7 @@ describe("GT-017: Xếp khối và phối cảnh — kiểm thử toàn diện U
     expect(rightVerdict?.valid).toBe(true);
     expect(rotatable.getCurrentRotation()).toBe(0);
 
-    // Kéo ngang sang phải trên hero -> cw (90°)
+    // Kéo drop bị bỏ qua vì GT-017 dùng tap + adjust
     const dragRight = rotatable.dispatch({
       type: "drop",
       fromX: heroSlot.x - 24,
@@ -80,19 +80,7 @@ describe("GT-017: Xếp khối và phối cảnh — kiểm thử toàn diện U
       toY: heroSlot.y,
       timeMs: 30,
     });
-    expect(dragRight?.valid).toBe(true);
-    expect(rotatable.getCurrentRotation()).toBe(90);
-
-    // Kéo ngang sang trái trên hero -> ccw (0°)
-    const dragLeft = rotatable.dispatch({
-      type: "drop",
-      fromX: heroSlot.x + 24,
-      fromY: heroSlot.y,
-      toX: heroSlot.x - 24,
-      toY: heroSlot.y,
-      timeMs: 40,
-    });
-    expect(dragLeft?.valid).toBe(true);
+    expect(dragRight?.valid).toBe(false);
     expect(rotatable.getCurrentRotation()).toBe(0);
 
     // Adjust +1 -> cw (90°), -1 -> ccw (0°)

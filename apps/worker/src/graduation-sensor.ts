@@ -2,10 +2,9 @@ import { getOwnerDb } from "@mindkid/db";
 import { createRepositories } from "@mindkid/db/repositories";
 import { alert } from "@mindkid/queue";
 
-export const GRADUATION_TARGET_DAU = 1000;
-export const GRADUATION_WARNING_DAU = 850;
-export const FREE_DAILY_WRITE_BUDGET = 100_000;
-export const GRADUATION_WARNING_QUOTA_RATIO = 0.65;
+const GRADUATION_WARNING_DAU = 850;
+const FREE_DAILY_WRITE_BUDGET = 100_000;
+const GRADUATION_WARNING_QUOTA_RATIO = 0.65;
 
 export interface GraduationReadinessSnapshot {
   readonly rolling7DayAvgDau: number;

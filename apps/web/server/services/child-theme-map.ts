@@ -118,7 +118,7 @@ export function extractThemeTitle(goal: string, weekNo: number): string {
   return `Tuần ${weekNo}`;
 }
 
-export function resolveTargetCurriculumCode(
+function resolveTargetCurriculumCode(
   ageBand: string,
   activeCurriculumCode?: string
 ): string {

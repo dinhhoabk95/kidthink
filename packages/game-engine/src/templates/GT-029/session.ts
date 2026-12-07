@@ -11,7 +11,7 @@ import {
   type HintTarget,
   TemplateGameSession,
 } from "#src/game-session";
-import type { EngineView, Gesture } from "#src/interaction";
+import type { EngineView, Gesture, PlayVerb } from "#src/interaction";
 import { isPointInSlot, TAP_TOLERANCE_PX } from "#src/layout/hit-test";
 import { splitCaption } from "#src/layout/slot-fit";
 import type { ZoneRect } from "#src/layout/stage-zones";
@@ -91,6 +91,12 @@ export class GT029Session
 
   isRoundClosedOnWrong(): boolean {
     return this.roundClosedOnWrong;
+  }
+
+  override acceptedVerbs(): readonly PlayVerb[] {
+    return this.removedItemIds.size >= this.content.remove_count
+      ? ["tap"]
+      : ["tap", "drop"];
   }
 
   override isAcceptingInput(): boolean {

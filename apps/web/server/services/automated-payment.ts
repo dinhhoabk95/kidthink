@@ -236,6 +236,60 @@ async function flagAmountMismatch(
   });
 }
 
+async function approveOrderFromWebhook(
+  txRepos: MindKidRepositories,
+  order: PaymentOrderEntity,
+  payload: AutomatedPaymentWebhookPayload,
+  now: Date
+): Promise<number> {
+  if (order.status === PAYMENT_ORDER_STATUS.APPROVED) {
+    return 0;
+  }
+
+  assertPaymentOrderTransition(
+    PAYMENT_ORDER_STATUS_CODEC.toLabel(order.status),
+    "approved",
+    WEBHOOK_TRANSITION
+  );
+
+  await txRepos.orders.updateOrderStatus(
+    order.id,
+    PAYMENT_ORDER_STATUS.APPROVED,
+    {
+      reviewedAt: now,
+      adminNote: `Approved via automated gateway webhook [${payload.provider}:${payload.provider_event_id}]`,
+      updatedAt: now,
+    }
+  );
+
+  await grantOrStackEntitlements(
+    txRepos,
+    order.userId,
+    order.packageCode,
+    order.offerCode,
+    order.uuid,
+    now
+  );
+
+  await txRepos.auditLogs.insertLog({
+    actorType: ACTOR_TYPE.SYSTEM,
+    actorId: null,
+    action: "payment_order.approved_webhook",
+    entityType: "payment_order",
+    entityId: String(order.id),
+    afterData: {
+      order_uuid: order.uuid,
+      provider: payload.provider,
+      provider_event_id: payload.provider_event_id,
+      amount_vnd: payload.amount_vnd,
+      status: "approved",
+    },
+    createdAt: now,
+  });
+
+  return order.userId;
+}
+
 /**
  * Process verified automated payment webhook with exactly-once semantics.
  * BR-APM-01..08
@@ -272,7 +326,6 @@ export async function processAutomatedPaymentWebhook(
         const existingOrder = await txRepos.orders.findByUuid(
           payload.order_uuid
         );
-
         return {
           success: true,
           orderUuid: payload.order_uuid,
@@ -286,7 +339,6 @@ export async function processAutomatedPaymentWebhook(
       const order = await txRepos.orders.findByUuidForUpdate(
         payload.order_uuid
       );
-
       if (!order) {
         throw new OrderNotFoundError(payload.order_uuid);
       }
@@ -303,49 +355,12 @@ export async function processAutomatedPaymentWebhook(
         return await handleNonSuccessWebhook(txRepos, order, payload, now);
       }
 
-      if (order.status !== PAYMENT_ORDER_STATUS.APPROVED) {
-        assertPaymentOrderTransition(
-          PAYMENT_ORDER_STATUS_CODEC.toLabel(order.status),
-          "approved",
-          WEBHOOK_TRANSITION
-        );
-
-        await txRepos.orders.updateOrderStatus(
-          order.id,
-          PAYMENT_ORDER_STATUS.APPROVED,
-          {
-            reviewedAt: now,
-            adminNote: `Approved via automated gateway webhook [${payload.provider}:${payload.provider_event_id}]`,
-            updatedAt: now,
-          }
-        );
-
-        await grantOrStackEntitlements(
-          txRepos,
-          order.userId,
-          order.packageCode,
-          order.offerCode,
-          order.uuid,
-          now
-        );
-        approvedUserId = order.userId;
-
-        await txRepos.auditLogs.insertLog({
-          actorType: ACTOR_TYPE.SYSTEM,
-          actorId: null,
-          action: "payment_order.approved_webhook",
-          entityType: "payment_order",
-          entityId: String(order.id),
-          afterData: {
-            order_uuid: order.uuid,
-            provider: payload.provider,
-            provider_event_id: payload.provider_event_id,
-            amount_vnd: payload.amount_vnd,
-            status: "approved",
-          },
-          createdAt: now,
-        });
-      }
+      approvedUserId = await approveOrderFromWebhook(
+        txRepos,
+        order,
+        payload,
+        now
+      );
 
       await txRepos.recurringSubscriptions.insertTransaction({
         provider: payload.provider,

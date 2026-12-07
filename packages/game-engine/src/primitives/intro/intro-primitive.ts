@@ -4,7 +4,8 @@ import {
   type GameAction,
 } from "@mindkid/kernel";
 import { z } from "zod";
-import { ConceptRules, ConceptSchema } from "./concept-rules.js";
+import { ConceptRules } from "./concept-rules.js";
+import { ConceptSchema } from "./concept-step-helpers.js";
 import type { IntroVoice } from "./intro-voice.js";
 
 export const INTRO_VARIANTS = ["storybook", "concept"] as const;

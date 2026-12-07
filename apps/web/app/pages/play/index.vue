@@ -176,7 +176,7 @@
             class="absolute top-3 right-3 min-h-16 min-w-16 rounded-2xl bg-warning-50 border-[3px] border-warning-300 shadow-[0_3px_0_var(--color-warning-300)] active:shadow-[0_1px_0_var(--color-warning-300)] active:translate-y-0.5 flex items-center justify-center cursor-pointer transition-all"
             type="button"
             :aria-label="`Nghe tên đảo ${c.title}`"
-            @click.stop="speakIsland(c.title, c.desc)"
+            @click.stop="speakIsland(c.title)"
           >
             <UIcon class="w-6 h-6 text-brand-700" name="i-lucide-volume-2" />
           </button>
@@ -243,11 +243,8 @@
     resolveUnlockedMascotGear,
   } from "@mindkid/shared/client";
   import {
-    getKogumaUnitByLevelOrSkillCode,
-    isKogumaAgeBand,
-    type KogumaMoetThemePublic,
-    type KogumaUnitSummary,
     MOET_PRESCHOOL_THEMES,
+    type MoetPreschoolThemePublic,
   } from "@mindkid/taxonomy";
   import { computed, onMounted, ref, watch } from "vue";
   import CurriculumProgressCard from "~/components/curriculum-progress-card.vue";
@@ -338,8 +335,8 @@
     router.push(href);
   }
 
-  function speakIsland(title: string, desc: string): void {
-    speakVi(`${title}. ${desc}`, "wood_pickup");
+  function speakIsland(title: string): void {
+    speakVi(title, "wood_pickup");
   }
 
   const {
@@ -381,9 +378,7 @@
   }
 
   interface EnrichedDailyAdventureResponse extends DailyAdventureResponse {
-    readonly is_koguma?: boolean;
-    readonly active_moet_theme?: KogumaMoetThemePublic | null;
-    readonly current_koguma_unit?: KogumaUnitSummary | null;
+    readonly active_moet_theme?: MoetPreschoolThemePublic | null;
   }
 
   const recommendations = ref<RecommendationsPayload | null>(null);
@@ -426,19 +421,7 @@
     if (direct) {
       return direct;
     }
-    const fromUnit =
-      serverAdventure.value?.current_koguma_unit?.moet_theme_title;
-    if (fromUnit) {
-      return fromUnit;
-    }
-    const firstCode = effectiveAdventureSteps.value[0]?.level_code;
-    if (!firstCode) {
-      return undefined;
-    }
-    const childBand = activeChild.value?.age_band;
-    const band = isKogumaAgeBand(childBand) ? childBand : "4-5";
-    const matched = getKogumaUnitByLevelOrSkillCode(firstCode, band);
-    return matched?.moet_theme_title ?? MOET_PRESCHOOL_THEMES[0]?.title_vi;
+    return MOET_PRESCHOOL_THEMES[0]?.title_vi;
   });
 
   const needsChildSelect = ref(false);

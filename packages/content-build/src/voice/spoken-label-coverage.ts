@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { repoPath } from "@mindkid/config/paths";
 import { resolveTeacherVoicePath } from "@mindkid/shared/voice-path";
+import { decomposeVoiceText } from "@mindkid/shared/voice-segments";
 import type { SeedSpokenLabel } from "#src/voice/seed-spoken-labels";
 
 /**
@@ -31,9 +32,17 @@ export function findUnvoicedSpokenLabels(
     if (item.audioPath !== null && publicFileExists(item.audioPath)) {
       continue;
     }
-    const expectedPath = resolveTeacherVoicePath(item.label);
-    if (expectedPath === null || !publicFileExists(expectedPath)) {
-      out.push({ label: item.label, source: item.source, expectedPath });
+    const segments = decomposeVoiceText(item.label);
+    if (segments.length === 0) {
+      out.push({ label: item.label, source: item.source, expectedPath: null });
+      continue;
+    }
+    for (const segment of segments) {
+      const expectedPath = resolveTeacherVoicePath(segment);
+      if (expectedPath === null || !publicFileExists(expectedPath)) {
+        out.push({ label: item.label, source: item.source, expectedPath });
+        break;
+      }
     }
   }
   return out;

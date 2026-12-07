@@ -70,7 +70,7 @@ export type DashboardApiResponse =
   | DashboardResponseSuperAdmin
   | DashboardResponseContentReviewer;
 
-export const CONTENT_KPI_THRESHOLDS = {
+const CONTENT_KPI_THRESHOLDS = {
   HIGH_ABANDONMENT_RATE: 0.4,
   LOW_ACCURACY_RATE: 0.3,
   LOW_PLAY_COUNT: 5,

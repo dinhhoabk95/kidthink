@@ -88,6 +88,7 @@ function build(verbs: readonly PlayVerb[]) {
       playWoodPickup,
       playWoodClackSnap: vi.fn(),
       playSnapSound: vi.fn(),
+      stopVoice: vi.fn(),
       playPopCelebrateSound: vi.fn(),
       playSoftFeedbackSound: vi.fn(),
       playPromptAudio: vi.fn(),

@@ -455,7 +455,7 @@ export class GT003Session extends TemplateGameSession<
   }
 
   override isAcceptingInput(): boolean {
-    return !this.isRoundClosed;
+    return !(this.isWon || this.isRoundClosed);
   }
 
   override dispatch(gesture: Gesture): ActionResult | undefined {

@@ -173,5 +173,28 @@ describe("voice-path — SHA-256, lookup key, deterministic path & spoken Vietna
       );
       expect(toSpokenVietnameseScript("5 - 2 = 3")).toBe("năm trừ hai bằng ba");
     });
+
+    it("converts numeric ranges (giữa/từ X - Y) to 'đến' instead of 'trừ'", () => {
+      expect(toSpokenVietnameseScript("Tìm số ở giữa 3 - 5")).toBe(
+        "Tìm số ở giữa ba đến năm"
+      );
+      expect(toSpokenVietnameseScript("Đếm từ 1 - 10")).toBe(
+        "Đếm từ một đến mười"
+      );
+    });
+
+    it("strips authoring parenthetical hints while preserving progress ratios", () => {
+      expect(toSpokenVietnameseScript("số 4 (giữa 3 - 5)")).toBe("số bốn");
+      expect(toSpokenVietnameseScript("Chữ k (viên kẹo)")).toBe("Chữ k");
+      expect(toSpokenVietnameseScript("Tiếng gà (g + a)")).toBe("Tiếng gà");
+      expect(
+        toSpokenVietnameseScript(
+          "Chia 5 quả quýt. (Gợi ý lớp Mầm 3–4 tuổi: cho bé chạm tay)"
+        )
+      ).toBe("Chia năm quả quýt.");
+      expect(toSpokenVietnameseScript("Toa thứ 2 chưa đúng nhịp (2/5)")).toBe(
+        "Toa thứ hai chưa đúng nhịp, hai trên năm"
+      );
+    });
   });
 });

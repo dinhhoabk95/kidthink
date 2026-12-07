@@ -529,13 +529,12 @@ describe("GT-000 — Chạm khám phá Ngũ cung ở present, Lật trang 340ms 
     });
 
     session.prepareRound("3-4");
-    expect(spoken[0]).toContain("Cô Cú mở trang sách mới cho bé nhé!");
-    expect(spoken[0]).toContain("Cô giới thiệu ba quả táo đỏ.");
+    expect(spoken[0]).toBe("Táo đỏ");
 
-    // Replay ở present: chỉ đọc narration_line bước đó, không lặp lại hook_line đầu bài
+    // Replay ở present: chỉ đọc từ khoá ngắn gọn, không đọc hook_line
     spoken.length = 0;
     session.replayStepAudio();
-    expect(spoken).toEqual(["Cô giới thiệu ba quả táo đỏ."]);
+    expect(spoken).toEqual(["Táo đỏ"]);
     expect(session.isAcceptingInput()).toBe(true);
 
     // Sang echo: replayStepAudio nhiều lần vẫn hoạt động, không tiêu tốn repeat_count = 1
@@ -636,9 +635,7 @@ describe("GT-000 — Chạm khám phá Ngũ cung ở present, Lật trang 340ms 
     });
 
     session.prepareRound("3-4");
-    expect(spoken[0]).toBe(
-      "Chào mừng bé tới vườn quả! Chương một bắt đầu. Đây là táo đỏ."
-    );
+    expect(spoken[0]).toBe("Táo đỏ");
 
     // Qua bước present -> tới recall của seg_1
     session.dispatch({ type: "commit", intent: "advance", timeMs: 10 });
@@ -651,9 +648,7 @@ describe("GT-000 — Chạm khám phá Ngũ cung ở present, Lật trang 340ms 
       timeMs: 20,
     });
 
-    // Bước đầu của seg_2 đọc nối milestone_line + scene_cue + narration_line
-    expect(spoken[0]).toBe(
-      "Bé qua chương một giỏi quá! Giờ mình sang chương ôn tập nhé! Đây là chuối vàng."
-    );
+    // Bước đầu của seg_2 chỉ đọc từ khoá ngắn gọn, không nối milestone_line + scene_cue
+    expect(spoken[0]).toBe("Chuối vàng");
   });
 });

@@ -1,6 +1,6 @@
 import { copySystemCurriculumSchema } from "@mindkid/shared";
 import { getRequestHeader } from "h3";
-import { copySystemCurriculumWithKoguma } from "#server/services/play-experience-service";
+import { copySystemCurriculumNormalized } from "#server/services/play-experience-service";
 import { getVerifiedRemoteIp } from "#server/utils/auth-runtime";
 import { defineApiRoute } from "#server/utils/define-api-route";
 import { resolveUserActiveEntitlements } from "#server/utils/entitlements-runtime";
@@ -13,7 +13,7 @@ export default defineApiRoute({
     const userId = Number(auth.user_id);
     const entitlements = await resolveUserActiveEntitlements(userId);
 
-    return await copySystemCurriculumWithKoguma(
+    return await copySystemCurriculumNormalized(
       {
         userId,
         entitlements,

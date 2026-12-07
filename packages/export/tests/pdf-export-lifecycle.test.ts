@@ -8,7 +8,7 @@ import {
   personalCurriculumItems,
   users,
 } from "@mindkid/db";
-import { PayloadTooLargeError } from "@mindkid/errors/common";
+import { PayloadTooLargeError, ValidationError } from "@mindkid/errors/common";
 import { storage } from "@mindkid/storage";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -301,5 +301,38 @@ describe("Task P4.2 — PDF Export Lifecycle Integration Tests (BR-PDF-01..09)",
       .where(eq(exportJobs.id, expiredJob.id));
 
     expect(cleanedJob?.filePath).toBeNull();
+  });
+
+  it("từ chối loại xuất chưa hỗ trợ (worksheet) bằng ValidationError 422 thay vì 500", async () => {
+    await expect(
+      requestExportJob(testUserId, "worksheet", testPlanUuid, {
+        userEntitlements: ["export_pdf"],
+      })
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("không làm lộ thông báo lỗi hệ thống nội bộ khi render PDF gặp ngoại lệ ngoài AppError", async () => {
+    const initRes = await requestExportJob(
+      testUserId,
+      "curriculum_plan",
+      testPlanUuid,
+      { userEntitlements: ["export_pdf"] }
+    );
+    const secretLeakMsg = "SQLITE_CANTOPEN: /var/private/internal-db-secret.db";
+    vi.spyOn(storage, "uploadPrivateAsset").mockRejectedValue(
+      new Error(secretLeakMsg)
+    );
+
+    await expect(processPdfRenderJob(initRes.job_uuid)).rejects.toThrow(
+      secretLeakMsg
+    );
+
+    const [job] = await db
+      .select()
+      .from(exportJobs)
+      .where(eq(exportJobs.uuid, initRes.job_uuid));
+    expect(job?.status).toBe(EXPORT_JOB_STATUS.FAILED);
+    expect(job?.error).not.toContain(secretLeakMsg);
+    expect(job?.error).toContain("Đã xảy ra lỗi hệ thống");
   });
 });

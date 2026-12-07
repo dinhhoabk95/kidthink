@@ -483,6 +483,7 @@
   import { ref } from "vue";
   import { useFetch } from "#imports";
   import { useApi } from "~/composables/use-api";
+  import { formatViDate as formatDate } from "~/utils/formatters";
 
   const DEFAULT_DATA_PRESERVATION_NOTICE =
     "Khi gói hết hạn, hồ sơ của các bé và toàn bộ tiến độ học vẫn được giữ nguyên. Bạn chỉ tạm thời không truy cập được nội dung trả phí.";
@@ -663,18 +664,6 @@
         return "bg-surface-100 text-surface-600 border-surface-200";
       default:
         return "bg-brand-50 text-brand-700 border-brand-200";
-    }
-  }
-
-  function formatDate(isoDate: string): string {
-    try {
-      return new Date(isoDate).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    } catch {
-      return isoDate;
     }
   }
 

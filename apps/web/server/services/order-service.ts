@@ -193,22 +193,19 @@ export function buildVietQrOrThrow(
   }
 }
 
-export async function createUserOrder(
-  input: CreateUserOrderInput
-): Promise<CreatedUserOrderResult> {
-  const repos = useRepositories();
-  const userRecord = await repos.users.findById(input.userId);
-  if (!userRecord) {
-    throw new UnauthenticatedError();
-  }
-
-  assertUnrestrictedUser(USER_STATUS_CODEC.toLabel(userRecord.status));
-
-  const pkg = PACKAGE_CATALOG[input.packageCode];
+async function resolveSellableOfferPrice(
+  repos: ReturnType<typeof useRepositories>,
+  packageCode: CreateUserOrderInput["packageCode"],
+  offerCode: string
+): Promise<{
+  packageCode: CreateUserOrderInput["packageCode"];
+  offerCode: string;
+  priceVnd: number;
+}> {
+  const pkg = PACKAGE_CATALOG[packageCode];
   if (!pkg) {
     throw new PackageNotFoundError();
   }
-
   if (!pkg.is_public || pkg.status !== "active") {
     throw new PackageNotSellableError();
   }
@@ -216,30 +213,43 @@ export async function createUserOrder(
   const dbPkg = await repos.packages.findByCode(pkg.code);
   const dbOffers = parseDbPackageOffers(dbPkg?.offers);
   const resolvedOffer =
-    dbOffers.find((o) => o.offer_code === input.offerCode) ??
-    pkg.offers.find((o) => o.offer_code === input.offerCode);
+    dbOffers.find((o) => o.offer_code === offerCode) ??
+    pkg.offers.find((o) => o.offer_code === offerCode);
   if (!resolvedOffer) {
     throw new OfferNotFoundError();
   }
 
-  const effectivePriceVnd = resolvedOffer.price_vnd;
-  if (!Number.isFinite(effectivePriceVnd) || effectivePriceVnd <= 0) {
+  if (
+    !Number.isFinite(resolvedOffer.price_vnd) ||
+    resolvedOffer.price_vnd <= 0
+  ) {
     throw new ValidationError("Gói dịch vụ hiện chưa có mức giá bán hợp lệ.");
   }
 
-  const orderUuid = crypto.randomUUID();
-  const transferNote = formatTransferNote(orderUuid);
-  const expiresAt = computeOrderPendingExpiresAt();
+  return {
+    packageCode: pkg.code,
+    offerCode: resolvedOffer.offer_code,
+    priceVnd: resolvedOffer.price_vnd,
+  };
+}
 
-  const vietQr = buildVietQrOrThrow(effectivePriceVnd, transferNote);
-
-  let insertedOrder: PaymentOrderEntity;
+async function insertUserOrderOrThrowPending(params: {
+  repos: ReturnType<typeof useRepositories>;
+  input: CreateUserOrderInput;
+  orderUuid: string;
+  packageCode: CreateUserOrderInput["packageCode"];
+  offerCode: string;
+  priceVnd: number;
+  transferNote: string;
+  expiresAt: Date;
+}): Promise<PaymentOrderEntity> {
+  const { repos, input } = params;
   try {
-    insertedOrder = await repos.orders.transaction(async (tx) => {
+    return await repos.orders.transaction(async (tx) => {
       const txRepos = createRepositories(tx);
       const existingOrder =
         await txRepos.orders.findActivePendingForUserPackage(
-          userRecord.id,
+          input.userId,
           input.packageCode
         );
       if (existingOrder) {
@@ -250,24 +260,20 @@ export async function createUserOrder(
       }
 
       const created = await txRepos.orders.createOrder({
-        uuid: orderUuid,
-        userId: userRecord.id,
-        packageCode: pkg.code,
-        offerCode: resolvedOffer.offer_code,
-        amountVnd: effectivePriceVnd,
+        uuid: params.orderUuid,
+        userId: input.userId,
+        packageCode: params.packageCode,
+        offerCode: params.offerCode,
+        amountVnd: params.priceVnd,
         currency: "VND",
         status: PAYMENT_ORDER_STATUS.PENDING,
-        transferNote,
-        expiresAt,
+        transferNote: params.transferNote,
+        expiresAt: params.expiresAt,
       });
-
-      const createdStatusLabel = PAYMENT_ORDER_STATUS_CODEC.toLabel(
-        created.status
-      );
 
       await writeAudit(tx, {
         actor_type: "user",
-        actor_id: userRecord.id,
+        actor_id: input.userId,
         action: "order_created",
         entity_type: "payment_order",
         entity_id: created.uuid,
@@ -275,7 +281,7 @@ export async function createUserOrder(
           package_code: created.packageCode,
           offer_code: created.offerCode,
           amount_vnd: created.amountVnd,
-          status: createdStatusLabel,
+          status: PAYMENT_ORDER_STATUS_CODEC.toLabel(created.status),
         },
         ip_address: input.ipAddress,
         user_agent: input.userAgent,
@@ -289,25 +295,54 @@ export async function createUserOrder(
       isUniqueConstraintError(err, OPEN_ORDER_UNIQUE_COLUMNS)
     ) {
       const existingOrder = await repos.orders.findActivePendingForUserPackage(
-        userRecord.id,
+        input.userId,
         input.packageCode
       );
-      if (existingOrder) {
-        throw new OrderAlreadyPendingError({
-          existing_order_uuid: existingOrder.uuid,
-          package_code: input.packageCode,
-        });
-      }
-      throw new OrderAlreadyPendingError({
-        package_code: input.packageCode,
-      });
+      throw new OrderAlreadyPendingError(
+        existingOrder
+          ? {
+              existing_order_uuid: existingOrder.uuid,
+              package_code: input.packageCode,
+            }
+          : { package_code: input.packageCode }
+      );
     }
     throw err;
   }
+}
 
-  const insertedStatusLabel = PAYMENT_ORDER_STATUS_CODEC.toLabel(
-    insertedOrder.status
+export async function createUserOrder(
+  input: CreateUserOrderInput
+): Promise<CreatedUserOrderResult> {
+  const repos = useRepositories();
+  const userRecord = await repos.users.findById(input.userId);
+  if (!userRecord) {
+    throw new UnauthenticatedError();
+  }
+
+  assertUnrestrictedUser(USER_STATUS_CODEC.toLabel(userRecord.status));
+
+  const { packageCode, offerCode, priceVnd } = await resolveSellableOfferPrice(
+    repos,
+    input.packageCode,
+    input.offerCode
   );
+
+  const orderUuid = crypto.randomUUID();
+  const transferNote = formatTransferNote(orderUuid);
+  const expiresAt = computeOrderPendingExpiresAt();
+  const vietQr = buildVietQrOrThrow(priceVnd, transferNote);
+
+  const insertedOrder = await insertUserOrderOrThrowPending({
+    repos,
+    input,
+    orderUuid,
+    packageCode,
+    offerCode,
+    priceVnd,
+    transferNote,
+    expiresAt,
+  });
 
   return {
     uuid: insertedOrder.uuid,
@@ -315,7 +350,7 @@ export async function createUserOrder(
     offer_code: insertedOrder.offerCode,
     amount_vnd: insertedOrder.amountVnd,
     currency: insertedOrder.currency,
-    status: insertedStatusLabel,
+    status: PAYMENT_ORDER_STATUS_CODEC.toLabel(insertedOrder.status),
     transfer_note: insertedOrder.transferNote,
     qr_payload: vietQr.qrPayload,
     qr_image_url: vietQr.qrImageUrl,

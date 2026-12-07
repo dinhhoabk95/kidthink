@@ -5,7 +5,7 @@ import {
   type Lesson,
   type LessonChannel,
   type VoiceReadingLevel,
-} from "@mindkid/shared";
+} from "@mindkid/shared/client";
 import type { Domain } from "../domains/keys.js";
 import { lessonDomains } from "../pedagogy/lesson-gate.js";
 import {

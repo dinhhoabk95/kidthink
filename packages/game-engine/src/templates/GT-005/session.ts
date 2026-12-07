@@ -254,9 +254,22 @@ export class GT005Session extends TemplateGameSession<
     return this.stagedRightId;
   }
 
-  setTouchingItem(side: "left" | "right", itemId: string | null): void {
-    this.touchingKey =
-      this.isWon || this.isRoundClosed || !itemId ? null : `${side}:${itemId}`;
+  setTouchingItem(itemId: string | null): void {
+    if (this.isWon || this.isRoundClosed || !itemId) {
+      this.touchingKey = null;
+      return;
+    }
+    if (itemId.startsWith("left:") || itemId.startsWith("right:")) {
+      this.touchingKey = itemId;
+      return;
+    }
+    if (this.displayLeft.some((i) => i.item_id === itemId)) {
+      this.touchingKey = `left:${itemId}`;
+    } else if (this.displayRight.some((i) => i.item_id === itemId)) {
+      this.touchingKey = `right:${itemId}`;
+    } else {
+      this.touchingKey = null;
+    }
   }
 
   setPointerOver(x: number, y: number): void {

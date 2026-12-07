@@ -80,6 +80,7 @@ describe("Task #313 Phase 2 — giọng khi chưa đúng", () => {
     session.prepareRound("3-4", { w: 960, h: 540 }, zones.stage, undefined, 1);
     const speakEncouragement = vi.fn();
     const speakPrompt = vi.fn();
+    const stopVoice = vi.fn();
     const engine = {
       activeSession: session,
       acceptingInput: true,
@@ -93,6 +94,7 @@ describe("Task #313 Phase 2 — giọng khi chưa đúng", () => {
         playPromptAudio: vi.fn(),
         speakPrompt,
         speakEncouragement,
+        stopVoice,
       },
       renderSystem: {
         LOGIC_WIDTH: 960,
@@ -119,49 +121,54 @@ describe("Task #313 Phase 2 — giọng khi chưa đúng", () => {
       gesture.handlePointerDown(pointer(e.x, e.y, 0));
       gesture.handlePointerUp(pointer(e.x, e.y, 1));
     };
-    return { session, speakEncouragement, speakPrompt, tap };
+    return { session, speakEncouragement, speakPrompt, stopVoice, tap };
   }
 
-  it("tap đúng không nói câu khích lệ", () => {
-    const { speakEncouragement, tap } = build();
+  it("tap đúng dừng giọng đang đọc và không nói câu khích lệ", () => {
+    const { speakEncouragement, stopVoice, tap } = build();
     tap("ok");
+    expect(stopVoice).toHaveBeenCalledTimes(1);
     expect(speakEncouragement).not.toHaveBeenCalled();
   });
 
-  it("tap sai nói một câu khích lệ trong danh sách", () => {
+  it("tap sai lần 1 chỉ phát amber_soft (không nói); lần 2 mới nói một câu khích lệ ngắn (BR-FBK-13)", () => {
     const { speakEncouragement, speakPrompt, tap } = build();
     tap("bad1");
-    // Tên vật vừa chạm đọc trước; câu khích lệ chỉ tới khi tên đọc xong.
-    for (const call of speakPrompt.mock.calls) {
-      const onDone = call[1] as (() => void) | undefined;
-      onDone?.();
-    }
+    expect(speakPrompt).not.toHaveBeenCalled();
+    expect(speakEncouragement).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(450);
+    tap("bad2");
     expect(speakEncouragement).toHaveBeenCalledTimes(1);
     const clip = speakEncouragement.mock.calls[0]?.[0] as { text: string };
     expect(RETRY_ENCOURAGEMENTS).toContain(clip.text);
   });
 
-  it("câu khích lệ không cắt ngang tên vật đang đọc", () => {
-    const { speakEncouragement, speakPrompt, tap } = build();
+  it("tap đúng xoá bộ đếm sai liên tiếp và huỷ retry chờ", () => {
+    const { speakEncouragement, stopVoice, tap } = build();
     tap("bad1");
-    expect(speakPrompt).toHaveBeenCalled();
+    vi.advanceTimersByTime(450);
+    tap("ok");
+    expect(stopVoice).toHaveBeenCalled();
+
+    vi.advanceTimersByTime(450);
+    tap("bad2");
     expect(speakEncouragement).not.toHaveBeenCalled();
   });
 
-  it("hai lần sai cách nhau quá cooldown xoay sang câu khác", () => {
-    const { speakEncouragement, speakPrompt, tap } = build();
-    // Tên đọc xong → câu khích lệ đọc xong: kênh giọng rảnh cho lần sai sau.
+  it("mỗi 2 lần sai cách nhau quá cooldown xoay sang câu khác", () => {
+    const { speakEncouragement, tap } = build();
     const flush = () => {
-      for (const call of speakPrompt.mock.calls) {
-        (call[1] as (() => void) | undefined)?.();
-      }
-      speakPrompt.mockClear();
       for (const call of speakEncouragement.mock.calls) {
         (call[1] as (() => void) | undefined)?.();
       }
     };
     tap("bad1");
+    vi.advanceTimersByTime(450);
+    tap("bad2");
     flush();
+    vi.advanceTimersByTime(450);
+    tap("bad1");
     vi.advanceTimersByTime(450);
     tap("bad2");
     flush();
@@ -172,15 +179,12 @@ describe("Task #313 Phase 2 — giọng khi chưa đúng", () => {
     expect(texts[0]).not.toBe(texts[1]);
   });
 
-  it("hai lần sai trong cooldown chỉ nói một câu", () => {
-    const { speakEncouragement, speakPrompt, tap } = build();
+  it("hai lần sai trong cooldown chỉ tính một lần", () => {
+    const { speakEncouragement, tap } = build();
     tap("bad1");
     vi.advanceTimersByTime(100);
     tap("bad2");
-    for (const call of speakPrompt.mock.calls) {
-      (call[1] as (() => void) | undefined)?.();
-    }
-    expect(speakEncouragement).toHaveBeenCalledTimes(1);
+    expect(speakEncouragement).not.toHaveBeenCalled();
   });
 
   it("engine có lời đọc cho pill thì đọc lời đó thay vì câu khích lệ chung", () => {
@@ -189,9 +193,6 @@ describe("Task #313 Phase 2 — giọng khi chưa đúng", () => {
       "Toa thứ 2 chưa đúng"
     );
     tap("bad1");
-    for (const call of [...speakPrompt.mock.calls]) {
-      (call[1] as (() => void) | undefined)?.();
-    }
     expect(speakPrompt).toHaveBeenCalledWith(
       "Toa thứ 2 chưa đúng",
       expect.any(Function)
@@ -208,9 +209,7 @@ describe("Task #313 Phase 2 — giọng khi chưa đúng", () => {
     expect(speakPrompt).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(100);
     tap("bad2");
-    // Tên bad2 nhường: lời khích lệ của bad1 còn chờ.
     expect(speakPrompt).toHaveBeenCalledTimes(1);
-    (speakPrompt.mock.calls[0]?.[1] as (() => void) | undefined)?.();
     expect(speakPrompt).toHaveBeenLastCalledWith(
       "Toa thứ 2 chưa đúng",
       expect.any(Function)

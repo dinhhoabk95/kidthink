@@ -179,7 +179,6 @@
         :celebration="earnedCelebration"
         :is-guest="!loggedIn"
         :is-intro="isIntroLevel"
-        :koguma-unit-code="queryKogumaCode"
         :level-code="levelCode"
         :moet-theme-id="queryMoetThemeId"
         :progress-unsaved="progressUnsaved"
@@ -253,10 +252,10 @@
     tryLockPortrait,
   } from "~/composables/play/play-portrait-gate";
   import { resolveZonePromptText } from "~/composables/play/play-prompt-zone";
+  import { stopTeacherVoice } from "~/composables/play/teacher-voice-player";
   import { useKidProfile } from "~/composables/play/use-kid-profile";
   import { useMascotSprites } from "~/composables/play/use-mascot-sprites";
   import { useParentLockHold } from "~/composables/play/use-parent-lock-hold";
-  import { usePlayAudio } from "~/composables/play/use-play-audio";
   import { usePlayError } from "~/composables/play/use-play-error";
   import { usePlayGesture } from "~/composables/play/use-play-gesture";
   import { usePlayReminders } from "~/composables/play/use-play-reminders";
@@ -414,12 +413,17 @@
     handleSkipRound,
     setPaused,
     cleanupSession,
+    stopNarrationAudio,
+    speakErrorPrompt,
   } = playSession;
 
   const { ageProfile, activeReminder, dismissReminder } =
     usePlayReminders(ageBand);
 
   function speakCelebration(phrase: string): void {
+    stopNarrationAudio();
+    gesture.cancelPendingVoice();
+    stopTeacherVoice();
     getEngine()?.audio.speakPrompt(phrase);
   }
 
@@ -516,11 +520,6 @@
     pressActionButton,
   } = gesture;
 
-  const { speakErrorPrompt } = usePlayAudio({
-    getEngine,
-    onFallbackCue: triggerVisualFallbackCue,
-  });
-
   const isIntroLevel = computed(() => {
     const cached = getCachedPayload();
     return (
@@ -592,9 +591,6 @@
     router.push(nextDestination());
   }
 
-  const queryKogumaCode = computed(() =>
-    typeof route.query.kgm === "string" ? route.query.kgm : undefined
-  );
   const queryMoetThemeId = computed(() =>
     typeof route.query.moet === "string" ? route.query.moet : undefined
   );
@@ -659,6 +655,7 @@
   }
 
   watch(currentRound, (next, prev) => {
+    gesture.resetForNewRound?.();
     feedbackOverlay.reset();
     if (roundWonPending && prev !== undefined && next > prev) {
       roundWonPending = false;
@@ -680,6 +677,7 @@
         feedbackOverlay.celebrate(ageBand.value, performance.now());
       }
       if (victoryOpen || gateOpen || limitReached) {
+        gesture.resetForNewRound?.();
         let pauseReason = "parent_gate";
         if (limitReached) {
           pauseReason = "play_limit";
@@ -769,6 +767,7 @@
       clearTimeout(resizeTimer);
     }
     clearPortraitHintTimer();
+    gesture.destroy?.();
     const orientationEnv = readOrientationEnv();
     if (orientationEnv) {
       releaseOrientationLock(orientationEnv);

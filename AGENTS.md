@@ -8,44 +8,50 @@ Runtime production: Cloudflare Workers + D1 + Durable Objects (`D14`, `docs/SPEC
 `apps/web` (bề mặt người dùng + toàn bộ `/api/*`) · `apps/admin` (static SPA) · `apps/worker` ·
 `packages/*` (driver dùng chung).
 
-## Quy trình chủ đạo — agent-skills
+## Quy trình phát triển duy nhất — mattpocock/skills
 
-Bộ [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) là quy trình làm việc
-**chủ đạo** cho mọi agent (Claude Code, Antigravity). Nguồn thật nằm trong `.agents/`:
-`skills/` (25 skill) · `agents/` (4 persona) · `workflows/` (9 lệnh) · `references/` (checklist).
-`.claude/{skills,agents,commands,references}` chỉ là symlink tới đó. Cập nhật skill:
-`npx skills update` (khoá ở `skills-lock.json`); danh sách được track nằm ở `.gitignore`.
+Bộ [`mattpocock/skills`](https://github.com/mattpocock/skills) (27 skill chính thức: 20 `engineering` + 7 `productivity`) là **quy trình phát triển duy nhất** cho mọi agent (Antigravity, Claude Code, Codex, Gemini CLI). Nguồn thật nằm trong `.agents/skills/`, symlink sang `.claude/skills/`, khoá phiên bản ở `skills-lock.json` và cập nhật bằng `npx skills@latest update`. Các skill công nghệ/thiết kế (Vue, Nuxt, Vitest, game-engine, design...) và `.agents/rules/` chỉ đóng vai trò hướng dẫn kỹ thuật chuyên môn, không tạo quy trình phát triển song song.
 
-Chọn skill theo `using-agent-skills`. Vòng đời:
+Nếu chưa chắc bắt đầu từ đâu, gọi `/ask-matt`. Vòng đời chính:
 
-| Pha          | Lệnh                        | Skill                                                                                 |
-| ------------ | --------------------------- | ------------------------------------------------------------------------------------- |
-| Định nghĩa   | `/spec`                     | `spec-driven-development` (ý còn mơ hồ: `idea-refine`, `interview-me`)                |
-| Lập kế hoạch | `/planning`                 | `planning-and-task-breakdown`                                                         |
-| Xây          | `/build`                    | `incremental-implementation` + `test-driven-development`                              |
-| Kiểm         | `/test`                     | `test-driven-development`, `debugging-and-error-recovery`, `browser-testing-with-devtools` |
-| Review       | `/review`, `/code-simplify` | `code-review-and-quality`, `code-simplification`                                      |
-| Phát hành    | `/ship`                     | `shipping-and-launch` + persona `code-reviewer` · `security-auditor` · `test-engineer` |
+| Pha | Skill |
+| --- | --- |
+| Làm rõ yêu cầu & mô hình miền | `/grill-with-docs`, `/grill-me`, `/domain-modeling`, `/prototype`, `/research` |
+| Quy hoạch lớn & chia việc | `/wayfinder`, `/to-spec`, `/to-tickets`, `/triage` |
+| Triển khai & kiểm thử | `/implement`, `/implement-spec`, `/tdd`, `/diagnosing-bugs` |
+| Rà soát & cải thiện kiến trúc | `/code-review`, `/improve-codebase-architecture`, `/codebase-design` |
+| Đóng gói & bàn giao | `/pr`, `/handoff`, `/retro`, `/wizard`, `/to-questionnaire`, `/wait-what` |
 
 Thứ tự ưu tiên khi trùng việc:
 
-1. Luật cứng của repo — file này, `docs/specs/`, cổng `pnpm check` và các test cổng trong `tests/gates/`. Đây là **ràng buộc**
-   skill phải tuân, không phải một quy trình song song.
-2. agent-skills — quy trình mặc định cho mọi việc.
-3. OpenSpec (`opsx-*`, `openspec-*`), agent `tinimath-*` và `.agents/commands/` cục bộ — chỉ chạy
-   khi người dùng gọi đích danh.
+1. Luật cứng của repo — file này, `docs/SPEC.md`, `docs/specs/`, cổng `pnpm check` và các test cổng trong `**/tests/gates/`. Đây là **ràng buộc** skill phải tuân, không phải quy trình song song.
+2. `mattpocock/skills` — quy trình phát triển mặc định và duy nhất cho mọi việc.
+3. Các skill công nghệ/miền và `.agents/rules/` — áp dụng trong phạm vi kỹ thuật tương ứng.
 
 Chỗ skill có mặc định khác repo — **repo thắng**:
 
-| Skill nói                        | Ở repo này                                                                                                                                                                         |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Viết `SPEC.md`                   | Contract gốc là `docs/SPEC.md` (root `SPEC.md` là symlink). Hành vi mới → một file outcome trong `docs/specs/<nhóm>/` theo `CONVENTIONS.md` + `TEMPLATE.md`, thêm dòng vào `index.md`, rule mới mang mã `BR-*`. |
-| `tasks/plan.md`, `tasks/todo.md` | `docs/tasks/NN-<slug>-plan.md` và `NN-<slug>-todo.md`. `NN` chưa dùng: quét cả tên file lẫn tham chiếu `Task #NN`.                                                                |
-| ADR ở `docs/adr/`                | Quyết định định hình ghi vào bảng `D*` ở `docs/SPEC.md` §0, kèm lý do.                                                                                                              |
-| `CONSTRAINTS.md`                 | Thanh chất lượng đã chốt là `pnpm check`, các test cổng (`**/tests/gates/`) và các mục bên dưới. Không đặt ngưỡng thấp hơn.                                                                            |
-| Chạy test / lint / build         | Qua `rtk proxy` (xem "Luật đo cổng"); `pnpm check` trước khi xong.                                                                                                                 |
-| Branch + PR                      | Commit thẳng vào `main` (xem "Git workflow").                                                                                                                                     |
-| Viết spec, tài liệu              | Tiếng Việt.                                                                                                                                                                        |
+| Skill nói | Ở repo này |
+| --- | --- |
+| Viết spec tổng / contract | Contract gốc là `docs/SPEC.md` (root `SPEC.md` là symlink). Hành vi mới của sản phẩm → một file outcome trong `docs/specs/<nhóm>/` theo `CONVENTIONS.md` + `TEMPLATE.md`, thêm dòng vào `index.md`, rule mới mang mã `BR-*`. Spec/ticket nháp làm việc đặt ở `docs/tasks/scratch/<feature-slug>/`. |
+| Kế hoạch task dài hạn | `docs/tasks/NN-<slug>-plan.md` và `docs/tasks/NN-<slug>-todo.md`. `NN` chưa dùng: quét cả tên file lẫn tham chiếu `Task #NN`. |
+| ADR ở `docs/adr/` | Quyết định định hình kiến trúc ghi vào bảng `D*` ở `docs/SPEC.md` §0 (hoặc `docs/adr/` khi chi tiết hoá), kèm lý do. |
+| Chạy test / lint / build | Qua `rtk proxy` (xem "Luật đo cổng"); `pnpm check` trước khi xong. |
+| Branch + PR | Commit thẳng vào `main` (xem "Git workflow"). |
+| Viết spec, tài liệu | Tiếng Việt. |
+
+## Agent skills
+
+### Issue tracker
+
+Local Markdown trong `docs/tasks/scratch/<feature-slug>/`. Xem `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+5 nhãn chuẩn (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). Xem `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context (`GLOSSARY.md` + `docs/adr/`, tôn trọng `docs/SPEC.md` §0 và `docs/specs/`). Xem `docs/agents/domain.md`.
 
 ## Runtime boundary — Task #104
 

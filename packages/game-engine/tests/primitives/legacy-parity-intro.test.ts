@@ -1,6 +1,6 @@
 import type { GameAction } from "@mindkid/kernel";
 import { describe, expect, it } from "vitest";
-import type { ConceptStep } from "#src/primitives/intro/concept-rules";
+import type { ConceptStep } from "#src/primitives/intro/concept-step-helpers";
 import { IntroPrimitive } from "#src/primitives/intro/intro-primitive";
 import { GT000_FIXTURES } from "#src/templates/GT-000/fixtures";
 import { GT000Session } from "#src/templates/GT-000/session";

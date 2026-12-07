@@ -10,6 +10,7 @@
 
 import type { RetryEncouragementClip } from "./feedback-system";
 import {
+  type NoteRecipe,
   SFXEngine,
   type SFXType,
   TRUE_PEAK_CEILING_LINEAR,
@@ -36,6 +37,8 @@ export class AudioController {
   private readonly bufferCache: Map<string, AudioBuffer> = new Map();
   private readonly masterVolume = TRUE_PEAK_CEILING_LINEAR; // <= -1 dBTP ceiling (BR-ENG-16)
   private currentAudio: HTMLAudioElement | null = null;
+  private activeStartTimer: ReturnType<typeof setTimeout> | null = null;
+  private voiceGeneration = 0;
   /**
    * Kết thúc lượt giọng đang phát khi bị cắt ngang. Lượt bị cắt báo `onEnd`,
    * không báo lỗi — như giọng đọc cũ — để bên chờ settle không treo
@@ -106,7 +109,9 @@ export class AudioController {
       return false;
     }
 
-    this.endInterruptedVoice();
+    const prevInterrupted = this.interruptVoice;
+    const gen = ++this.voiceGeneration;
+    this.stopCurrentClip();
     const finish = () => {
       if (this.interruptVoice === finish) {
         this.interruptVoice = null;
@@ -114,7 +119,15 @@ export class AudioController {
       endOnce();
     };
     this.interruptVoice = finish;
+    prevInterrupted?.();
+    if (gen !== this.voiceGeneration) {
+      return !cued;
+    }
+
     const playAt = (index: number): void => {
+      if (gen !== this.voiceGeneration) {
+        return;
+      }
       const ref = clips[index];
       if (ref === undefined) {
         finish();
@@ -123,12 +136,21 @@ export class AudioController {
       const isLast = index === clips.length - 1;
       this.startClip(
         ref,
-        () => playAt(index + 1),
         () => {
+          if (gen !== this.voiceGeneration) {
+            return;
+          }
+          playAt(index + 1);
+        },
+        () => {
+          if (gen !== this.voiceGeneration) {
+            return;
+          }
           if (isLast) {
             cueOnce();
           }
-        }
+        },
+        gen
       );
     };
     playAt(0);
@@ -150,6 +172,7 @@ export class AudioController {
 
   /** Tạm dừng clip giọng đang phát (Task #313 B5). */
   pauseVoice(): void {
+    this.clearActiveStartTimer();
     try {
       this.currentAudio?.pause();
     } catch {
@@ -169,27 +192,40 @@ export class AudioController {
     this.bufferCache.clear();
   }
 
-  /** Cancel any ongoing speech or sounds */
-  stopAll(): void {
-    this.endInterruptedVoice();
+  /** Cancel any ongoing voice narration without stopping SFX. */
+  stopVoice(): void {
+    this.voiceGeneration++;
     this.stopCurrentClip();
-  }
-
-  private endInterruptedVoice(): void {
     const interrupted = this.interruptVoice;
     this.interruptVoice = null;
     interrupted?.();
   }
 
+  /** Cancel any ongoing speech or sounds */
+  stopAll(): void {
+    this.stopVoice();
+  }
+
+  private clearActiveStartTimer(): void {
+    if (this.activeStartTimer !== null) {
+      clearTimeout(this.activeStartTimer);
+      this.activeStartTimer = null;
+    }
+  }
+
   private stopCurrentClip(): void {
+    this.clearActiveStartTimer();
     if (this.currentAudio) {
+      const audio = this.currentAudio;
+      this.currentAudio = null;
+      audio.onended = null;
+      audio.onerror = null;
       try {
-        this.currentAudio.pause();
-        this.currentAudio.currentTime = 0;
+        audio.pause();
+        audio.currentTime = 0;
       } catch {
         // Safe ignore
       }
-      this.currentAudio = null;
     }
   }
 
@@ -218,6 +254,14 @@ export class AudioController {
     this.sfxEngine.play(type);
   }
 
+  /** Play a sequence of synthesized notes through the shared SFXEngine ceiling bus. */
+  playSequence(recipes: readonly NoteRecipe[]): void {
+    if (!this.enabled) {
+      return;
+    }
+    this.sfxEngine.playSequence(recipes);
+  }
+
   /**
    * Play recorded MP3 prompt audio if available.
    *
@@ -237,19 +281,88 @@ export class AudioController {
       onEnd?.();
       return;
     }
-    this.endInterruptedVoice();
-    this.startClip(ref, onEnd, onError);
+    let ended = false;
+    const endOnce = () => {
+      if (!ended) {
+        ended = true;
+        onEnd?.();
+      }
+    };
+    const prevInterrupted = this.interruptVoice;
+    const gen = ++this.voiceGeneration;
+    this.stopCurrentClip();
+    const finish = () => {
+      if (this.interruptVoice === finish) {
+        this.interruptVoice = null;
+      }
+      endOnce();
+    };
+    this.interruptVoice = finish;
+    prevInterrupted?.();
+    if (gen !== this.voiceGeneration) {
+      return;
+    }
+    this.startClip(ref, finish, onError, gen);
+  }
+
+  /**
+   * Play `primaryRef` first; on load/decode/autoplay/timeout error, fall back
+   * to `speakPrompt(fallbackText)` or `onVisualFallback()`, sharing one
+   * `AudioController` and `voiceGeneration` (`BR-PNR-13`).
+   */
+  playPromptAudioWithFallback(
+    primaryRef: string | null | undefined,
+    fallbackText: TeacherVoiceText | undefined,
+    onEnd?: () => void,
+    onVisualFallback?: () => void
+  ): boolean {
+    if (!this.enabled) {
+      onVisualFallback?.();
+      onEnd?.();
+      return false;
+    }
+    if (primaryRef) {
+      let fellBack = false;
+      this.playPromptAudio(
+        primaryRef,
+        () => {
+          if (!fellBack) {
+            onEnd?.();
+          }
+        },
+        () => {
+          fellBack = true;
+          if (fallbackText && teacherVoiceClipPaths(fallbackText).length > 0) {
+            this.speakPrompt(fallbackText, onEnd, onVisualFallback);
+            return;
+          }
+          onVisualFallback?.();
+          onEnd?.();
+        }
+      );
+      return !fellBack;
+    }
+    if (fallbackText) {
+      return this.speakPrompt(fallbackText, onEnd, onVisualFallback);
+    }
+    onVisualFallback?.();
+    onEnd?.();
+    return false;
   }
 
   /** Phát một clip mp3, thay clip đang phát mà không kết thúc lượt giọng. */
   private startClip(
     ref: string | undefined,
     onEnd?: () => void,
-    onError?: () => void
+    onError?: () => void,
+    expectedGen?: number
   ): void {
+    const gen = expectedGen ?? this.voiceGeneration;
     if (!(this.enabled && ref)) {
       onError?.();
-      onEnd?.();
+      if (gen === this.voiceGeneration) {
+        onEnd?.();
+      }
       return;
     }
 
@@ -261,28 +374,28 @@ export class AudioController {
         audio.volume = this.masterVolume;
         this.currentAudio = audio;
 
-        // File hỏng phát CẢ `error` LẪN reject `play()`; một mp3 đã bị
-        // `stopAll()` thay thì reject `AbortError`. Chỉ báo lỗi một lần, và
-        // chỉ cho clip còn đang là clip hiện hành (Task #274, E3).
-        let startTimer: ReturnType<typeof setTimeout> | null = null;
-        const clearStartTimer = () => {
-          if (startTimer !== null) {
-            clearTimeout(startTimer);
-            startTimer = null;
-          }
-        };
         const failAndRelease = () => {
-          clearStartTimer();
-          if (this.currentAudio !== audio) {
+          this.clearActiveStartTimer();
+          if (gen !== this.voiceGeneration || this.currentAudio !== audio) {
             return;
           }
+          audio.onended = null;
+          audio.onerror = null;
           this.currentAudio = null;
           onError?.();
+          if (gen !== this.voiceGeneration) {
+            return;
+          }
           onEnd?.();
         };
 
         audio.onended = () => {
-          clearStartTimer();
+          this.clearActiveStartTimer();
+          if (gen !== this.voiceGeneration) {
+            return;
+          }
+          audio.onended = null;
+          audio.onerror = null;
           if (this.currentAudio === audio) {
             this.currentAudio = null;
           }
@@ -293,9 +406,9 @@ export class AudioController {
 
         // Mạng chậm hoặc file treo: quá hạn thì dừng clip và rơi xuống dự
         // phòng, Cấm — NEVER treo lượt giọng (`BR-PNR-06`, `BR-PNR-09`).
-        startTimer = setTimeout(() => {
-          startTimer = null;
-          if (this.currentAudio !== audio) {
+        this.activeStartTimer = setTimeout(() => {
+          this.activeStartTimer = null;
+          if (gen !== this.voiceGeneration || this.currentAudio !== audio) {
             return;
           }
           try {
@@ -306,7 +419,20 @@ export class AudioController {
           failAndRelease();
         }, VOICE_CLIP_START_TIMEOUT_MS);
 
-        audio.play().then(clearStartTimer, failAndRelease);
+        audio.play().then(
+          () => {
+            if (gen !== this.voiceGeneration) {
+              return;
+            }
+            this.clearActiveStartTimer();
+          },
+          () => {
+            if (gen !== this.voiceGeneration) {
+              return;
+            }
+            failAndRelease();
+          }
+        );
         return;
       } catch {
         this.currentAudio = null;
@@ -315,7 +441,9 @@ export class AudioController {
 
     this.play("tap");
     onError?.();
-    onEnd?.();
+    if (gen === this.voiceGeneration) {
+      onEnd?.();
+    }
   }
 
   /** Soft amber chime on retry (BR-ENG-07 non-punitive) */

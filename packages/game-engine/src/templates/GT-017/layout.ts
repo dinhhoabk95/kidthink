@@ -266,24 +266,6 @@ function resolveHeroRotateTap(
     : { type: "rotate_model", data: side === "ccw" ? "ccw" : "cw" };
 }
 
-function resolveHeroRotateDrop(
-  heroSlot: Slot | undefined,
-  allowRotate: boolean,
-  fromX: number,
-  fromY: number,
-  toX: number
-): GameAction | null {
-  if (!allowRotate) {
-    return null;
-  }
-  const side = resolveGT017HeroHitSide(heroSlot, fromX, fromY);
-  const dx = toX - fromX;
-  if (side === null || Math.abs(dx) < 16) {
-    return null;
-  }
-  return { type: "rotate_model", data: dx >= 0 ? "cw" : "ccw" };
-}
-
 export function resolveGT017GestureAction(
   gesture: Gesture,
   optionSlots: readonly Slot[],
@@ -299,15 +281,6 @@ export function resolveGT017GestureAction(
     return hitId
       ? { type: "select_option", data: hitId }
       : resolveHeroRotateTap(heroSlot, allowRotate, gesture.x, gesture.y);
-  }
-  if (gesture.type === "drop") {
-    return resolveHeroRotateDrop(
-      heroSlot,
-      allowRotate,
-      gesture.fromX,
-      gesture.fromY,
-      gesture.toX
-    );
   }
   if (gesture.type === "adjust" && allowRotate) {
     return { type: "rotate_model", data: gesture.delta > 0 ? "cw" : "ccw" };

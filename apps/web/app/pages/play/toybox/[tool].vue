@@ -57,14 +57,14 @@
       </button>
     </header>
 
-    <!-- Bàn giáo cụ cụ thể Jibutsu: thuần phía trình duyệt, cô lập khỏi mastery_state (BR-TBX-01, BR-TBX-02) -->
+    <!-- Bàn giáo cụ cụ thể: thuần phía trình duyệt, cô lập khỏi mastery_state (BR-TBX-01, BR-TBX-02) -->
     <main class="max-w-5xl mx-auto w-full flex-1 flex flex-col justify-center">
       <BalanceScaleToy v-if="activeToolSlug === 'balance-scale'" />
       <NumberRodsToy v-else-if="activeToolSlug === 'number-rods'" />
       <MirrorBlocksToy v-else-if="activeToolSlug === 'mirror-blocks'" />
 
-      <!-- Góc Ba Mẹ hỏi bé (Phương pháp Kuno Jibutsu & Taiwa) thu gọn 1 chạm -->
-      <ToyboxKunoParentCard
+      <!-- Gợi ý Ba Mẹ chơi cùng bé thu gọn 1 chạm -->
+      <ToyboxParentGuideCard
         v-if="activeToolSlug"
         :tool-slug="activeToolSlug"
       />
@@ -81,7 +81,7 @@
 
 <script lang="ts" setup>
   /**
-   * Bàn giáo cụ Montessori × Koguma tương tác mở (`/play/toybox/[tool]`, `montessori-toybox.md`).
+   * Bàn giáo cụ Montessori tương tác mở (`/play/toybox/[tool]`, `montessori-toybox.md`).
    * Mã `tool` lạ tự chuyển êm về `/play/toybox` (spec §5), không báo lỗi cho trẻ.
    */
   import {
@@ -95,7 +95,7 @@
   import BalanceScaleToy from "~/components/kid/toybox/balance-scale-toy.vue";
   import MirrorBlocksToy from "~/components/kid/toybox/mirror-blocks-toy.vue";
   import NumberRodsToy from "~/components/kid/toybox/number-rods-toy.vue";
-  import ToyboxKunoParentCard from "~/components/kid/toybox/toybox-kuno-parent-card.vue";
+  import ToyboxParentGuideCard from "~/components/kid/toybox/toybox-parent-guide-card.vue";
   import ParentGateModal from "~/components/parent-gate-modal.vue";
   import { useKidSound } from "~/composables/play/use-kid-sound";
 
@@ -129,7 +129,7 @@
       return;
     }
     if (activeTool.value) {
-      speakVi(activeTool.value.spoken_intro_vi, "wood_pickup");
+      speakVi(activeTool.value.title_vi, "wood_pickup");
     }
   }
 
@@ -143,13 +143,12 @@
 
   function speakToolIntro(): void {
     if (activeTool.value) {
-      speakVi(activeTool.value.spoken_intro_vi, "wood_pickup");
+      speakVi(activeTool.value.title_vi, "wood_pickup");
     }
   }
 
   function handleBackToShelf(): void {
     playSfx("whoosh_return");
-    speakVi("Cất đồ chơi gọn gàng rồi, bé ngoan lắm!");
   }
 
   function leavePlay(): void {

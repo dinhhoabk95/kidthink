@@ -454,7 +454,11 @@ export async function searchGameLevels(
 
   const params = SearchParamsSchema.parse(rawParams ?? {});
   const maxLimit = viewer.role === "manager" ? 100 : 60;
-  const limit = Math.min(params.limit ?? 20, maxLimit);
+  const rawLimit = Number(params.limit);
+  const limit =
+    Number.isFinite(rawLimit) && rawLimit >= 1
+      ? Math.min(Math.trunc(rawLimit), maxLimit)
+      : 20;
   const isPaidViewer =
     viewer.userPackage === "PKG-premium" ||
     viewer.userPackage === "premium" ||

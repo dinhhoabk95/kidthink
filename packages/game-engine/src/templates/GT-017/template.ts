@@ -76,7 +76,7 @@ export default defineTemplate({
   requires_tap_fallback: false,
   input: {
     family: "tap",
-    verbs: ["tap", "adjust", "drop"],
+    verbs: ["tap", "adjust"],
     tolerance_px: 24,
   },
   asset_kinds: ["emoji", "image", "audio"],

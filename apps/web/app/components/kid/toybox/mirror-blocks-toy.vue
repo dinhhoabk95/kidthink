@@ -1,10 +1,10 @@
 <template>
   <section
-    aria-label="Bàn Gương Đối Xứng và Gấp Giấy Hoa Văn Koguma"
+    aria-label="Bàn Gương Đối Xứng và Gấp Giấy Hoa Văn"
     class="w-full rounded-3xl border-4 border-cta-300 bg-white p-4 sm:p-6 shadow-[0_8px_0_var(--color-cta-300)] flex flex-col gap-5"
     data-testid="toybox-mirror-blocks"
   >
-    <!-- Bộ chuyển chế độ Koguma K3: Gương Khối Gỗ vs Gấp Giấy Dó Hoa Văn + Nút dọn bàn -->
+    <!-- Bộ chuyển chế độ: Gương Khối Gỗ vs Gấp Giấy Dó Hoa Văn + Nút dọn bàn -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <section
         aria-label="Chọn chế độ chơi đối xứng"
@@ -180,7 +180,7 @@
       </div>
     </template>
 
-    <!-- CHẾ ĐỘ 2: GẤP GIẤY DÓ HOA SEN & ÔNG SAO (KOGUMA ORIGAMI TENKAI) -->
+    <!-- CHẾ ĐỘ 2: GẤP GIẤY DÓ HOA SEN & ÔNG SAO -->
     <template v-else>
       <div
         class="rounded-2xl border-[3px] border-warning-300 bg-warning-50 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3"
@@ -374,8 +374,8 @@
 
 <script lang="ts" setup>
   /**
-   * Bàn Gương Đối Xứng & Gấp Giấy Hoa Văn Koguma (`mirror-blocks`, `montessori-toybox.md`).
-   * Phủ trọn vẹn hoạt động cụ thể *Origami Tenkai* (`折り紙展開`, `koguma-100-alignment.md` §6 #1)
+   * Bàn Gương Đối Xứng & Gấp Giấy Hoa Văn (`mirror-blocks`, `montessori-toybox.md`).
+   * Phủ hoạt động gấp giấy đối xứng mở hình
    * với 0 trạng thái báo lỗi (`BR-TBX-01`) và 0 ghi điểm `mastery_state` (`BR-TBX-02`).
    */
   import BrandEmoji from "@mindkid/ui/brand-emoji";
@@ -492,14 +492,10 @@
     activeMode.value = nextMode;
     if (nextMode === "origami") {
       playSfx("card_flip");
-      speakVi(
-        "Bàn Gấp Giấy Dó Hoa Văn! Bé chạm vào ô giấy để tạo cánh hoa sen và đèn ông sao đối xứng nhé!"
-      );
+      speakVi("Gấp giấy dó");
     } else {
       playSfx("mirror_chime");
-      speakVi(
-        "Bàn Gương Khối Gỗ! Bé đặt hình bên trái, chiếc gương soi sang bên phải ngay tức thì!"
-      );
+      speakVi("Gương khối gỗ");
     }
   }
 
@@ -514,10 +510,7 @@
   }
 
   function speakBlocksHint(): void {
-    speakVi(
-      "Khối gỗ gần nẹp gương tre thì ảnh trong gương cũng nằm sát nẹp tre đó bé ơi!",
-      "trung_chime"
-    );
+    speakVi("Đặt hình bên trái nhé!", "trung_chime");
   }
 
   function toggleLeftCell(index: number): void {
@@ -633,14 +626,10 @@
     isPaperFolded.value = !isPaperFolded.value;
     if (isPaperFolded.value) {
       playSfx("card_flip");
-      speakVi(
-        "Gấp gọn tờ giấy dó lại rồi! Bé bấm thử vào góc sáng rồi đoán xem mở ra có mấy hình nhé!"
-      );
+      speakVi("Đã gấp");
     } else {
       playSfx("dan_tranh_pluck");
-      speakVi(
-        "Ú oà, mở tờ giấy dó ra rồi! Các cánh hoa đối xứng nhau đẹp quá!"
-      );
+      speakVi("Đã mở");
     }
   }
 
@@ -661,24 +650,18 @@
     origamiCells.value = blank;
     activeStamp.value = stampKind;
     playSfx("trung_chime");
-    speakVi(
-      preset === "lotus"
-        ? "Bông hoa sen giấy dó bốn phía nở đều xinh xắn!"
-        : "Đèn ông sao giấy dó toả sáng đối xứng bốn góc!"
-    );
+    speakVi(preset === "lotus" ? "Hoa sen" : "Ông sao");
   }
 
   function clearActiveBoard(): void {
     if (activeMode.value === "blocks") {
       leftCells.value = Array.from({ length: TOTAL_CELLS }, () => null);
       playSfx("whoosh_return");
-      speakVi("Chiếc gương thần đã sáng bóng sẵn sàng cho hình mới!");
       return;
     }
     origamiCells.value = Array.from({ length: ORIGAMI_TOTAL }, () => null);
     isPaperFolded.value = false;
     playSfx("whoosh_return");
-    speakVi("Tờ giấy dó mới tinh đã trải phẳng cho bé trổ tài rồi!");
   }
 </script>
 

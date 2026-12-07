@@ -21,7 +21,7 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const FORMULA_PREFIX_REGEX = /^[=+\-@\t\r]/;
 const IPV4_AUDIT_REGEX = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/;
 
-export function maskAuditIp(ip: string | null): string | null {
+function maskAuditIp(ip: string | null): string | null {
   if (!ip) {
     return null;
   }
@@ -162,7 +162,7 @@ export function validateAuditDateRange(
   return { fromDate, toDate };
 }
 
-export function buildAuditFilterFromQuery(
+function buildAuditFilterFromQuery(
   query: object,
   dates: { fromDate?: Date; toDate?: Date },
   limit: number

@@ -391,6 +391,7 @@
   import { computed, reactive, ref } from "vue";
   import { useApi } from "~/composables/use-api";
   import { useUserAuthClient } from "~/composables/use-auth-client";
+  import { formatViDateTime as formatDate } from "~/utils/formatters";
 
   export interface MfaStatusResponse {
     enabled: boolean;
@@ -438,20 +439,6 @@
       ? "Xác nhận tắt MFA"
       : "Tạo 10 mã mới";
   });
-
-  function formatDate(iso: string): string {
-    try {
-      return new Date(iso).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return iso;
-    }
-  }
 
   function extractSecretFromTotpUri(totpUri: string): string {
     try {

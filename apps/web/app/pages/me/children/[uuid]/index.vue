@@ -212,6 +212,12 @@
         </div>
       </section>
 
+      <!-- Khung chương trình học tập 2–6 tuổi & tiến độ không điểm số -->
+      <ChildProgramPlanPanel
+        :child-status="child.status"
+        :child-uuid="child.uuid"
+      />
+
       <!-- Archive / Restore Section (BR-CPR-01, BR-CPR-02, BR-CPR-08) -->
       <section
         class="space-y-4 rounded-3xl border-2 border-surface-200 bg-white p-6 dark:border-surface-700 dark:bg-surface-800"
@@ -422,6 +428,7 @@
   import { isApiError, normalizeApiError } from "@mindkid/errors/client";
   import BrandEmoji from "@mindkid/ui/brand-emoji";
   import { computed, onMounted, ref } from "vue";
+  import ChildProgramPlanPanel from "~/components/curriculum/child-program-plan-panel.vue";
   import { useApi } from "~/composables/use-api";
   import { resolveAvatarEmoji } from "~/utils/child-avatar";
 

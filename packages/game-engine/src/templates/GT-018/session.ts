@@ -1,3 +1,4 @@
+import { normalizeVoiceLookupKey } from "@mindkid/shared/voice-path";
 import type { AgeBand } from "#src/contracts/types";
 import {
   type ActionResult,
@@ -286,14 +287,14 @@ export class GT018Session extends TemplateGameSession<Cnt, Diff> {
   }
 
   override toAction(gesture: Gesture): GameAction | null {
+    if (!this.canAct()) {
+      return null;
+    }
     const gTap =
       gesture.type === "tap" &&
       L.hitGram(this.gramSlot(), gesture.x, gesture.y);
     if (gTap) {
       this.replayAudio(false);
-      return null;
-    }
-    if (!this.canAct()) {
       return null;
     }
     if (this.needsCommit) {
@@ -310,9 +311,20 @@ export class GT018Session extends TemplateGameSession<Cnt, Diff> {
   }
 
   override getOpeningAudioText(): string | null {
-    return this.difficulty.auto_play_audio
-      ? this.content.audio_prompt.text
-      : null;
+    if (!this.difficulty.auto_play_audio) {
+      return null;
+    }
+    const audioText = this.content.audio_prompt.text.trim();
+    if (!audioText) {
+      return null;
+    }
+    if (
+      normalizeVoiceLookupKey(audioText) ===
+      normalizeVoiceLookupKey(this.content.prompt)
+    ) {
+      return null;
+    }
+    return audioText;
   }
 
   private seqMove(): { readonly from: number; readonly to: number } | null {

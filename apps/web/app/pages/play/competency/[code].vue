@@ -370,7 +370,7 @@
     if (!comp) {
       return;
     }
-    speak(`${comp.name}. ${comp.tagline}`);
+    speak(comp.name);
   }
 
   const LOCKED_HINT_VI = "Nhờ ba mẹ mở nhé!";

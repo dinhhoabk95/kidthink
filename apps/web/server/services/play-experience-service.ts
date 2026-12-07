@@ -16,18 +16,12 @@ import {
   type StickerDioramaPutInput,
 } from "@mindkid/shared";
 import {
-  ageYearsToKogumaBand,
-  getKogumaUnitsForBand,
-  getMoetThemeById,
   getMoetThemeForWeek,
-  inferKogumaMetaFromTitleOrCode,
-  isKogumaAgeBand,
-  type KogumaAgeBand,
-  type KogumaMoetThemePublic,
-  type KogumaUnitSummary,
-  parseKogumaProgramMeta,
-  resolveKogumaUnitSummaryForItem,
-  toKogumaUnitSummary,
+  getPublicMoetThemesForDuration,
+  isPreschoolAgeBand,
+  type MoetPreschoolThemePublic,
+  normalizeCurriculumRoadmapCode,
+  type PreschoolAgeBand,
   toPublicMoetTheme,
 } from "@mindkid/taxonomy";
 import { findCompletedLevelCodes } from "#server/utils/concept-intro-runtime";
@@ -51,7 +45,7 @@ import {
 import type { PersonalCurriculumCallerContext } from "./personal-curriculum-enrollment.js";
 import { getRecommendationsForChild } from "./recommendation.js";
 
-export const COMPETENCY_CARDS = COMPETENCY_CATALOG.map((entry) => ({
+const COMPETENCY_CARDS = COMPETENCY_CATALOG.map((entry) => ({
   code: entry.code,
   name: entry.name,
   icon_id: `topic-${entry.code.toLowerCase()}`,
@@ -93,7 +87,7 @@ interface SkillMasteryInfo {
   attemptsTotal: number;
 }
 
-export async function resolveOwnedActiveChildProfile(
+async function resolveOwnedActiveChildProfile(
   userId: number,
   candidateUuid: string | undefined,
   missingMessage = "Vui lòng chọn hồ sơ trẻ trước khi tiếp tục."
@@ -118,72 +112,30 @@ export async function resolveOwnedActiveChildProfile(
   return activeChild;
 }
 
-async function resolveChildHomeKogumaContext(params: {
+async function resolveChildHomeCurriculumContext(params: {
   childId: number;
-  band: KogumaAgeBand;
-  continueLevelId: number | null;
-  continueLevelCode: string | null;
+  band: PreschoolAgeBand;
 }) {
   const repos = useOwnerRepositories();
-  const { childId, band, continueLevelId, continueLevelCode } = params;
+  const { childId, band } = params;
   const enrollment = await repos.curricula.findEnrollmentForChild(
     childId,
     true
   );
 
-  const fallbackCode = `CUR-RM-${band}-koguma-year-01`;
-  const meta = parseKogumaProgramMeta(
-    enrollment?.curriculum.code ?? fallbackCode,
-    enrollment?.curriculum.durationWeeks ?? 36
+  const fallbackCode = `CUR-RM-${band}-toan-dien-year-01`;
+  const durationWeeks = enrollment?.curriculum.durationWeeks ?? 36;
+  const { roadmap_code } = normalizeCurriculumRoadmapCode(
+    enrollment?.curriculum.code ?? fallbackCode
   );
-
-  let currentUnit: KogumaUnitSummary | null = null;
-  if (continueLevelId || continueLevelCode) {
-    const skillMap = continueLevelId
-      ? await repos.tagging.mapSkillCodesByLevelIds([continueLevelId])
-      : new Map<number, string[]>();
-    const skillCodes = continueLevelId
-      ? (skillMap.get(continueLevelId) ?? [])
-      : [];
-    currentUnit = resolveKogumaUnitSummaryForItem({
-      skillCodes,
-      levelCode: continueLevelCode,
-      preferredBand: band,
-    });
-  }
-  if (!currentUnit) {
-    const bandUnits = getKogumaUnitsForBand(band);
-    const matchedRoadmapUnit = meta.is_koguma
-      ? bandUnits.find(
-          (u) =>
-            u.scheduled_roadmap_code === meta.roadmap_code ||
-            u.scheduled_core_roadmap_code === meta.roadmap_code
-        )
-      : undefined;
-    const fallbackUnit = matchedRoadmapUnit ?? bandUnits[0];
-    currentUnit = fallbackUnit ? toKogumaUnitSummary(fallbackUnit, band) : null;
-  }
-
-  const matchedTheme = currentUnit
-    ? getMoetThemeById(currentUnit.moet_theme_id)
-    : undefined;
-  const activeMoetTheme = matchedTheme
-    ? toPublicMoetTheme(matchedTheme)
-    : (meta.moet_themes[0] ??
-      toPublicMoetTheme(
-        getMoetThemeForWeek(1, enrollment?.curriculum.durationWeeks ?? 36)
-      ));
+  const moetThemes = getPublicMoetThemesForDuration(durationWeeks);
+  const activeMoetTheme =
+    moetThemes[0] ?? toPublicMoetTheme(getMoetThemeForWeek(1, durationWeeks));
 
   return {
-    roadmap_code: meta.roadmap_code,
-    is_koguma: meta.is_koguma,
-    koguma_track: meta.koguma_track,
-    koguma_stage: meta.koguma_stage,
-    koguma_variant: meta.koguma_variant,
-    koguma_track_label_vi: meta.koguma_track_label_vi,
-    moet_themes: meta.moet_themes,
+    roadmap_code,
+    moet_themes: moetThemes,
     active_moet_theme: activeMoetTheme,
-    current_koguma_unit: currentUnit,
   };
 }
 
@@ -200,24 +152,23 @@ export async function getChildPlayHomeExperience(
   const repos = useOwnerRepositories();
   const currentYear = new Date().getFullYear();
   const ageBand = deriveAgeBand(activeChild.birthYear, currentYear);
-  const kogumaBand: KogumaAgeBand = isKogumaAgeBand(ageBand) ? ageBand : "4-5";
+  const preschoolBand: PreschoolAgeBand = isPreschoolAgeBand(ageBand)
+    ? ageBand
+    : "4-5";
 
   const lastSession = await repos.playSessions.findLatestInProgressForChild(
     activeChild.id
   );
 
-  const kogumaCtx = await resolveChildHomeKogumaContext({
+  const curriculumCtx = await resolveChildHomeCurriculumContext({
     childId: activeChild.id,
-    band: kogumaBand,
-    continueLevelId: lastSession?.gameLevelId ?? null,
-    continueLevelCode: lastSession?.gameLevel.code ?? null,
+    band: preschoolBand,
   });
 
   const continueLevel = lastSession
     ? {
         session_uuid: lastSession.sessionUuid,
         game_level_code: lastSession.gameLevel.code ?? "",
-        koguma_unit: kogumaCtx.current_koguma_unit,
       }
     : null;
 
@@ -237,7 +188,7 @@ export async function getChildPlayHomeExperience(
         icon: "🔒",
       },
     ],
-    ...kogumaCtx,
+    ...curriculumCtx,
   };
 }
 
@@ -414,7 +365,6 @@ export async function getChildAdventureExperience(
   candidateUuid: string | undefined,
   guestDeviceId?: string | (() => string)
 ) {
-  const repos = useOwnerRepositories();
   const [child, activeKeys] = await Promise.all([
     resolveOwnedActiveChildProfile(userId, candidateUuid),
     resolveUserActiveEntitlements(userId),
@@ -441,47 +391,17 @@ export async function getChildAdventureExperience(
     guestDeviceId: resolvedGuestDeviceId,
   });
 
-  const rawBand = deriveAgeBand(child.birthYear, new Date().getFullYear());
-  const preferredBand: KogumaAgeBand = isKogumaAgeBand(rawBand)
-    ? rawBand
-    : "4-5";
-
-  const skillsByCode = await repos.tagging.mapSkillCodesByLevelCodes(
-    baseAdventure.steps.map((s) => s.level_code)
-  );
-
-  const enrichedSteps = baseAdventure.steps.map((step) => ({
-    ...step,
-    koguma_unit: resolveKogumaUnitSummaryForItem({
-      skillCodes: skillsByCode.get(step.level_code),
-      levelCode: step.level_code,
-      preferredBand,
-    }),
-  }));
-
-  const primaryStep =
-    enrichedSteps.find((s) => s.kind === "play" && s.koguma_unit !== null) ??
-    enrichedSteps.find((s) => s.koguma_unit !== null);
-  const currentUnit = primaryStep?.koguma_unit ?? null;
-  const matchedTheme = currentUnit
-    ? getMoetThemeById(currentUnit.moet_theme_id)
-    : undefined;
-
   return {
     ...baseAdventure,
-    steps: enrichedSteps,
-    current_koguma_unit: currentUnit,
-    active_moet_theme: toPublicMoetTheme(
-      matchedTheme ?? getMoetThemeForWeek(1, 36)
-    ),
+    active_moet_theme: toPublicMoetTheme(getMoetThemeForWeek(1, 36)),
   };
 }
 
 function resolveThemeMapWeekMoetTheme(
   weekNo: number,
   totalWeeks: number,
-  trackMoetThemes: readonly KogumaMoetThemePublic[]
-): KogumaMoetThemePublic {
+  trackMoetThemes: readonly MoetPreschoolThemePublic[]
+): MoetPreschoolThemePublic {
   const fromTrack = trackMoetThemes.find(
     (t) => weekNo >= t.week_start && weekNo <= t.week_end
   );
@@ -495,7 +415,6 @@ export async function getChildThemeMapExperience(
   userId: number,
   candidateUuid: string | undefined
 ) {
-  const repos = useOwnerRepositories();
   const child = await resolveOwnedActiveChildProfile(userId, candidateUuid);
 
   const baseMap = await getChildThemeMap({
@@ -506,64 +425,32 @@ export async function getChildThemeMapExperience(
   });
 
   const totalWeeks = baseMap.weeks.length > 0 ? baseMap.weeks.length : 36;
-  const meta = parseKogumaProgramMeta(baseMap.roadmap_code, totalWeeks);
-  const preferredBand: KogumaAgeBand = isKogumaAgeBand(baseMap.child.age_band)
-    ? baseMap.child.age_band
-    : (meta.age_band ?? "4-5");
+  const moetThemes = getPublicMoetThemesForDuration(totalWeeks);
 
-  const allLessonCodes = baseMap.weeks.flatMap((w) =>
-    w.lessons.map((l) => l.code)
-  );
-  const skillsByCode =
-    await repos.tagging.mapSkillCodesByLevelCodes(allLessonCodes);
-
-  let currentKogumaUnit: KogumaUnitSummary | null = null;
   const enrichedWeeks = baseMap.weeks.map((week) => {
     const moetTheme = resolveThemeMapWeekMoetTheme(
       week.week_no,
       totalWeeks,
-      meta.moet_themes
+      moetThemes
     );
-
-    const enrichedLessons = week.lessons.map((lesson) => {
-      const kogumaUnit = resolveKogumaUnitSummaryForItem({
-        skillCodes: skillsByCode.get(lesson.code),
-        levelCode: lesson.code,
-        preferredBand,
-      });
-      if (lesson.is_current && kogumaUnit) {
-        currentKogumaUnit = kogumaUnit;
-      }
-      return {
-        ...lesson,
-        koguma_unit: kogumaUnit,
-      };
-    });
 
     return {
       ...week,
       moet_theme_id: moetTheme.id,
       moet_theme_title: moetTheme.title_vi,
-      lessons: enrichedLessons,
     };
   });
 
   const activeMoetTheme = resolveThemeMapWeekMoetTheme(
     baseMap.current_week_no,
     totalWeeks,
-    meta.moet_themes
+    moetThemes
   );
 
   return {
     ...baseMap,
-    is_koguma: meta.is_koguma,
-    koguma_track: meta.koguma_track,
-    koguma_stage: meta.koguma_stage,
-    koguma_variant: meta.koguma_variant,
-    koguma_track_label_vi: meta.koguma_track_label_vi,
-    moet_themes: meta.moet_themes,
+    moet_themes: moetThemes,
     active_moet_theme: activeMoetTheme,
-    current_koguma_unit: currentKogumaUnit,
     weeks: enrichedWeeks,
   };
 }
@@ -692,48 +579,18 @@ export async function saveChildMascotGearExperience(
   return await updateChildMascotGear(child.id, input);
 }
 
-export async function getPersonalCurriculumDetailWithKoguma(
+export async function getPersonalCurriculumDetail(
   context: PersonalCurriculumCallerContext,
   uuid: string
 ) {
   const curriculum = await getPersonalCurriculumByUuid(context, uuid);
-  const meta = inferKogumaMetaFromTitleOrCode({
-    title: curriculum.title,
-    durationWeeks: curriculum.duration_weeks,
-    ageMin: curriculum.age_min ?? null,
-  });
-  const preferredBand =
-    meta.age_band ?? ageYearsToKogumaBand(curriculum.age_min ?? null);
-
-  const levelIds = curriculum.items
-    .filter((i) => i.entity_type === "game_level")
-    .map((i) => i.entity_id);
-  const ownerRepos = useOwnerRepositories();
-  const skillsByLevel =
-    await ownerRepos.tagging.mapSkillCodesByLevelIds(levelIds);
-
-  const enrichedItems = curriculum.items.map((item) => ({
-    ...item,
-    koguma_unit: resolveKogumaUnitSummaryForItem({
-      skillCodes: skillsByLevel.get(item.entity_id),
-      levelCode: item.code ?? null,
-      preferredBand,
-    }),
-  }));
-
   return {
     ...curriculum,
-    is_koguma: meta.is_koguma,
-    koguma_track: meta.koguma_track,
-    koguma_stage: meta.koguma_stage,
-    koguma_variant: meta.koguma_variant,
-    koguma_track_label_vi: meta.koguma_track_label_vi,
-    moet_themes: meta.moet_themes,
-    items: enrichedItems,
+    moet_themes: getPublicMoetThemesForDuration(curriculum.duration_weeks),
   };
 }
 
-export async function copySystemCurriculumWithKoguma(
+export async function copySystemCurriculumNormalized(
   context: PersonalCurriculumCallerContext,
   input: CopySystemCurriculumInput
 ) {
@@ -758,16 +615,11 @@ export async function copySystemCurriculumWithKoguma(
     system_curriculum_code: canonicalCode,
   });
 
-  const meta = parseKogumaProgramMeta(canonicalCode, curriculum.duration_weeks);
+  const { roadmap_code } = normalizeCurriculumRoadmapCode(canonicalCode);
 
   return {
     ...curriculum,
-    roadmap_code: meta.roadmap_code,
-    is_koguma: meta.is_koguma,
-    koguma_track: meta.koguma_track,
-    koguma_stage: meta.koguma_stage,
-    koguma_variant: meta.koguma_variant,
-    koguma_track_label_vi: meta.koguma_track_label_vi,
-    moet_themes: meta.moet_themes,
+    roadmap_code,
+    moet_themes: getPublicMoetThemesForDuration(curriculum.duration_weeks),
   };
 }

@@ -140,22 +140,6 @@ export function layoutPanItems(
   return placed;
 }
 
-export function drawWeightedPanItems(
-  ctx: CanvasRenderingContext2D,
-  rs: RenderSystem,
-  pan: SceneBox,
-  items: readonly WeightedAssetItem[],
-  maxWeight: number,
-  unit?: number
-): void {
-  for (const placed of layoutPanItems(pan, items, maxWeight, unit)) {
-    drawSlotItem(ctx, rs, slotAtPoint(placed.x, placed.y, placed.size), {
-      id: placed.item.item_id,
-      asset: placed.item.asset,
-    });
-  }
-}
-
 function drawPanItemsWithFallback(
   ctx: CanvasRenderingContext2D,
   rs: RenderSystem,

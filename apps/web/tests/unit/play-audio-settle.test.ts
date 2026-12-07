@@ -1,3 +1,4 @@
+import { AudioController } from "@mindkid/game-engine";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePlayAudio } from "~/composables/play/use-play-audio";
 
@@ -47,7 +48,7 @@ describe("usePlayAudio — playInstructionNarration onSettled (BR-PNR-09, BR-PNR
     const instances: MockAudioInstance[] = [];
     vi.stubGlobal("Audio", makeMockAudioClass(instances));
     const onSettled = vi.fn();
-    const mockEngine = { audio: { speakPrompt: vi.fn() } };
+    const mockEngine = { audio: new AudioController(true) };
 
     const { setInstructionAudio, playInstructionNarration } = usePlayAudio({
       getEngine: () => mockEngine as never,
@@ -78,11 +79,14 @@ describe("usePlayAudio — playInstructionNarration onSettled (BR-PNR-09, BR-PNR
 
   it("không có mp3, rơi xuống TTS: onSettled chỉ gọi khi TTS thật sự đọc xong, không gọi sớm", () => {
     let ttsOnEnd: (() => void) | undefined;
-    const speakPrompt = vi.fn((_text: string, onEnd?: () => void) => {
-      ttsOnEnd = onEnd;
-      return true;
-    });
-    const mockEngine = { audio: { speakPrompt } };
+    const audio = new AudioController(true);
+    const speakPrompt = vi
+      .spyOn(audio, "speakPrompt")
+      .mockImplementation((_text, onEnd) => {
+        ttsOnEnd = onEnd;
+        return true;
+      });
+    const mockEngine = { audio };
     const onSettled = vi.fn();
 
     const { playInstructionNarration } = usePlayAudio({
@@ -100,8 +104,9 @@ describe("usePlayAudio — playInstructionNarration onSettled (BR-PNR-09, BR-PNR
   });
 
   it("cả mp3 và TTS đều không báo xong: quá hạn dự phòng vẫn settle đúng một lần (Cấm — NEVER treo vô hạn)", () => {
-    const speakPrompt = vi.fn(() => true); // không bao giờ gọi onEnd — mô phỏng treo
-    const mockEngine = { audio: { speakPrompt } };
+    const audio = new AudioController(true);
+    vi.spyOn(audio, "speakPrompt").mockReturnValue(true); // không bao giờ gọi onEnd — mô phỏng treo
+    const mockEngine = { audio };
     const onSettled = vi.fn();
 
     const { playInstructionNarration } = usePlayAudio({
@@ -126,11 +131,14 @@ describe("usePlayAudio — playInstructionNarration onSettled (BR-PNR-09, BR-PNR
     };
     vi.stubGlobal("Audio", FailingAudio);
     let ttsOnEnd: (() => void) | undefined;
-    const speakPrompt = vi.fn((_text: string, onEnd?: () => void) => {
-      ttsOnEnd = onEnd;
-      return true;
-    });
-    const mockEngine = { audio: { speakPrompt } };
+    const audio = new AudioController(true);
+    const speakPrompt = vi
+      .spyOn(audio, "speakPrompt")
+      .mockImplementation((_text, onEnd) => {
+        ttsOnEnd = onEnd;
+        return true;
+      });
+    const mockEngine = { audio };
     const onSettled = vi.fn();
 
     const { setInstructionAudio, playInstructionNarration } = usePlayAudio({
@@ -164,8 +172,9 @@ describe("usePlayAudio — playInstructionNarration onSettled (BR-PNR-09, BR-PNR
       );
     };
     vi.stubGlobal("Audio", PendingAudio);
-    const speakPrompt = vi.fn(() => true);
-    const mockEngine = { audio: { speakPrompt } };
+    const audio = new AudioController(true);
+    const speakPrompt = vi.spyOn(audio, "speakPrompt").mockReturnValue(true);
+    const mockEngine = { audio };
 
     const { setInstructionAudio, playInstructionNarration } = usePlayAudio({
       getEngine: () => mockEngine as never,
@@ -186,7 +195,7 @@ describe("usePlayAudio — playInstructionNarration onSettled (BR-PNR-09, BR-PNR
     const instances: MockAudioInstance[] = [];
     vi.stubGlobal("Audio", makeMockAudioClass(instances));
     const onSettledRoundOpen = vi.fn();
-    const mockEngine = { audio: { speakPrompt: vi.fn() } };
+    const mockEngine = { audio: new AudioController(true) };
 
     const { setInstructionAudio, playInstructionNarration } = usePlayAudio({
       getEngine: () => mockEngine as never,

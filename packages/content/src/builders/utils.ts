@@ -7,7 +7,7 @@ import {
   resolvePreschoolAgeGroup as mapPreschoolAgeGroup,
   type PreschoolAgeGroup,
   pickAgeBandPrompt as selectAgeBandPrompt,
-} from "#src/inventories/koguma-pedagogy";
+} from "#src/inventories/preschool-prompts";
 import {
   resolveThemeContainers as mapThemeContainers,
   type VnContainerPair,

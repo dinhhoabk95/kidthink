@@ -12,7 +12,7 @@ export const NotificationPreferencesPatchSchema = z
   })
   .strict();
 
-export const NotificationPreferencesResponseSchema = z
+const NotificationPreferencesResponseSchema = z
   .object({
     weekly_progress: z.boolean(),
     content_new: z.boolean(),

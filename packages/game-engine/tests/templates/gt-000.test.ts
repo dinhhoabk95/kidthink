@@ -106,7 +106,7 @@ describe("GT-000 Concept Intro Session (M0 & M1 Acceptance)", () => {
     expect(action).toBeNull();
   });
 
-  it("M1: Bước present đọc trọn storyLine + narration_line rồi nối sang audio_path (không nuốt lời dẫn); bước không lời dẫn riêng ưu tiên thẳng audio_path", () => {
+  it("M1: Bước present ưu tiên phát thẳng audio_path từ kho giọng cô (không ghép storyLine)", () => {
     const contentWithAudio: GT000Content = {
       ...fixture.content,
       assets: fixture.content.assets.map((a) =>
@@ -131,8 +131,8 @@ describe("GT-000 Concept Intro Session (M0 & M1 Acceptance)", () => {
     const session = new GT000Session(contentWithAudio, fixture.difficulty);
     const playPromptSpy = vi
       .spyOn(session.audio, "playPromptAudio")
-      .mockImplementation(() => {
-        /* giả lập phát MP3 thành công */
+      .mockImplementation((_ref, onEnd) => {
+        onEnd?.();
       });
     const speakSpy = vi
       .spyOn(session.audio, "speakPrompt")
@@ -143,20 +143,15 @@ describe("GT-000 Concept Intro Session (M0 & M1 Acceptance)", () => {
 
     session.prepareRound("3-4");
 
-    expect(speakSpy).toHaveBeenCalledTimes(1);
-    expect([speakSpy.mock.calls[0]?.[0] ?? ""].flat().join(" ")).toContain(
-      "Cô Cú"
-    );
-    expect([speakSpy.mock.calls[0]?.[0] ?? ""].flat().join(" ")).toContain(
-      "Đây là số một."
-    );
+    expect(speakSpy).not.toHaveBeenCalled();
     expect(playPromptSpy).toHaveBeenCalledWith(
       "/audio/numbers/num_1.mp3",
+      expect.any(Function),
       expect.any(Function)
     );
-    expect(session.lastTtsUsed).toBe(true);
+    expect(session.lastTtsUsed).toBe(false);
 
-    // Sang bước 1 (không có narration_line riêng, không ở mở đầu phiên): phát thẳng audio_path
+    // Sang bước 1: cũng phát thẳng audio_path
     speakSpy.mockClear();
     playPromptSpy.mockClear();
     session.dispatch({ type: "commit", intent: "advance", timeMs: 10 });

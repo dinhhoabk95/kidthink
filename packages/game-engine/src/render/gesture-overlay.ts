@@ -65,6 +65,8 @@ export interface ActiveGestureVisualState {
   readonly isDragging: boolean;
   readonly trailPoints: readonly { readonly x: number; readonly y: number }[];
   readonly flight: GestureTransitionFlight | null;
+  readonly acceptsStroke?: boolean;
+  readonly suppressDragOverlay?: boolean;
 }
 
 function entityToSlot(
@@ -229,7 +231,12 @@ function drawPressedEntityOverlay(
   rs: RenderSystem,
   active: ViewEntity | null
 ): void {
-  if (!(active && (active.glyph || active.label))) {
+  if (
+    !active ||
+    active.role === "neutral" ||
+    active.state === "correct" ||
+    !(active.glyph || active.label)
+  ) {
     return;
   }
   const radius = Math.min(active.w, active.h) / 2;
@@ -332,15 +339,26 @@ export function drawActiveGestureOverlay(
     return;
   }
 
-  if (active && active.role === "source" && (active.glyph || active.label)) {
+  if (state.suppressDragOverlay) {
+    return;
+  }
+
+  if (
+    active &&
+    active.state !== "correct" &&
+    (active.role === "source" || active.draggable === true) &&
+    (active.glyph || active.label || active.spokenLabel)
+  ) {
     drawDraggingSourceOverlay(ctx, rs, active, state, nowMs);
     return;
   }
 
-  drawTrailRibbon(
-    ctx,
-    state.trailPoints,
-    designTokens.colors.montessori.amber,
-    designTokens.colors.surface[0]
-  );
+  if (state.acceptsStroke === true) {
+    drawTrailRibbon(
+      ctx,
+      state.trailPoints,
+      designTokens.colors.montessori.amber,
+      designTokens.colors.surface[0]
+    );
+  }
 }

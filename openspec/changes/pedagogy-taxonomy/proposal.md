@@ -12,7 +12,7 @@ cho mọi change sau (engine, zone, nội dung, gói). Làm trước vì mọi t
 - Thêm trục chéo `learning-approaches` (tag) và trục tuổi `age-profile` (`toddler`, `young-preschool`, `middle-preschool`, `pre-k`), chỉ là đề xuất, không khóa.
 - Thêm 3 kiểu lesson: `activity`, `studio`, `offscreen`.
 - Thêm cơ chế quan sát mốc (`milestone`) mô tả, không chấm điểm bé.
-- Bảng ánh xạ truy vết `legacy`: C1-C6 và Koguma-100 sang domain/strand mới.
+- Bảng ánh xạ truy vết `legacy`: C1-C6 sang domain/strand mới.
 - **BREAKING**: tuổi hợp lệ của hồ sơ bé đổi từ 3-6 sang 2-6; mã competency C1-C6 bị thay bằng slug domain (không cần migration dữ liệu vì chưa có người dùng thật). Trạng thái: phần đổi tuổi đã áp dụng; phần thay mã mới ở bước cộng thêm `taxonomy_key`, chưa thay hẳn (task 4.2, `design.md` mục "Ghi chú review").
 
 ## Capabilities

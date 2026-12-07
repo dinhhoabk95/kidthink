@@ -27,7 +27,7 @@
               class="w-4 h-4 shrink-0"
               name="i-lucide-sparkles"
             />
-            <span>Koguma-kai / Kuno 100 Học phần × 10 Chủ đề GDMN</span>
+            <span>6 Miền năng lực × 10 Chủ đề GDMN</span>
           </span>
         </div>
         <h1
@@ -75,13 +75,13 @@
       >
         <div>
           <span class="block text-sm text-surface-500 dark:text-surface-400">
-            Hệ Koguma-VN (HK1 · HK2 · 36w Chặng 1/2)
+            Hệ Toàn diện / Chuyên sâu
           </span>
           <span
             class="font-heading text-2xl font-bold text-warning-700 dark:text-warning-300 tabular-nums"
-            data-testid="admin-curricula-koguma-count"
+            data-testid="admin-curricula-toan-dien-count"
           >
-            {{ kogumaSummaryText }}
+            {{ toanDienSummaryText }}
           </span>
         </div>
         <div
@@ -121,7 +121,7 @@
       </div>
     </div>
 
-    <!-- Koguma-VN Track Quick Filter Pills -->
+    <!-- Track Quick Filter Pills -->
     <div
       class="p-4 rounded-2xl bg-white dark:bg-surface-800 border-2 border-surface-200 dark:border-surface-700 shadow-xs space-y-4 min-w-0"
     >
@@ -170,7 +170,7 @@
           <input
             class="w-full min-h-11 px-3.5 py-2 text-base rounded-2xl border-2 border-surface-200 dark:border-surface-600 bg-white dark:bg-surface-900 text-surface-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
             id="filter-curriculum-q"
-            placeholder="Nhập mã RM-3-4-koguma... hoặc tiêu đề..."
+            placeholder="Nhập mã RM-3-4-toan-dien... hoặc tiêu đề..."
             type="text"
             v-model="filters.q"
             @input="fetchCurricula"
@@ -267,7 +267,7 @@
             <tr>
               <th class="px-5 py-3.5">Mã và Hệ lộ trình</th>
               <th class="px-5 py-3.5">Tiêu đề và Mô tả</th>
-              <th class="px-5 py-3.5">Khung Kuno và Chủ đề GDMN</th>
+              <th class="px-5 py-3.5">Khung năng lực và Chủ đề GDMN</th>
               <th class="px-5 py-3.5">Độ tuổi và Thời lượng</th>
               <th class="px-5 py-3.5">Bậc truy cập</th>
               <th class="px-5 py-3.5 text-right">Tra cứu</th>
@@ -311,27 +311,27 @@
                 <div class="mt-1.5 flex flex-wrap gap-1.5">
                   <span
                     class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-warning-100 dark:bg-warning-900/50 text-warning-900 dark:text-warning-200 tabular-nums"
-                    data-testid="badge-koguma-36w"
-                    v-if="resolveKogumaTrack(curr) === 'year_36w'"
+                    data-testid="badge-toan-dien-36w"
+                    v-if="resolveCurriculumTrack(curr) === 'toan_dien_year'"
                   >
                     <UIcon
                       aria-hidden="true"
                       class="w-3.5 h-3.5"
                       name="i-lucide-sparkles"
                     />
-                    <span>{{ getRowKogumaBadge(curr) }}</span>
+                    <span>{{ getRowTrackBadge(curr) }}</span>
                   </span>
                   <span
                     class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-bold bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-brand-200 tabular-nums"
-                    data-testid="badge-koguma-12w"
-                    v-else-if="resolveKogumaTrack(curr) === 'core_12w'"
+                    data-testid="badge-toan-dien-12w"
+                    v-else-if="resolveCurriculumTrack(curr) === 'toan_dien_short'"
                   >
                     <UIcon
                       aria-hidden="true"
                       class="w-3.5 h-3.5"
                       name="i-lucide-sparkles"
                     />
-                    <span>{{ getRowKogumaBadge(curr) }}</span>
+                    <span>{{ getRowTrackBadge(curr) }}</span>
                   </span>
                   <span
                     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-surface-100 dark:bg-surface-700 text-surface-700 dark:text-surface-200"
@@ -359,20 +359,20 @@
               </td>
 
               <td class="px-5 py-4 align-top">
-                <div class="space-y-1.5" v-if="isKogumaCurriculum(curr)">
+                <div class="space-y-1.5" v-if="isToanDienCurriculum(curr)">
                   <div class="flex flex-wrap gap-1.5">
                     <span
                       class="px-2.5 py-0.5 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 text-sm font-semibold tabular-nums"
                     >
-                      5 trụ cột K1–K5 · {{ getKogumaUnitCountForCurr(curr) }} HP
+                      6 miền năng lực C1–C6
                     </span>
                     <span
                       class="px-2.5 py-0.5 rounded-xl bg-surface-100 dark:bg-surface-700 text-surface-700 dark:text-surface-200 text-sm font-semibold tabular-nums"
                     >
                       {{
-                        resolveKogumaTrack(curr) === "year_36w"
+                        resolveCurriculumTrack(curr) === "toan_dien_year"
                           ? "10 chủ đề Bộ GD và ĐT"
-                          : "Xoắn ốc học kỳ Jibutsu · Taiwa"
+                          : "Nhịp 5 buổi/tuần chuyên sâu"
                       }}
                     </span>
                   </div>
@@ -432,7 +432,7 @@
     </div>
 
     <!-- Read-Only Detail Modal -->
-    <CurriculumKogumaDetailModal
+    <CurriculumDetailModal
       :item="selectedCurriculum"
       @close="selectedCurriculum = null"
     />
@@ -442,11 +442,9 @@
 <script lang="ts" setup>
   import { computed, onMounted, ref } from "vue";
   import { definePageMeta, useHead } from "#imports";
-  import CurriculumKogumaDetailModal, {
+  import CurriculumDetailModal, {
     type AdminCurriculumRecord,
-    type AdminKogumaTrack,
-    type AdminKogumaVariant,
-  } from "~/components/curriculum-koguma-detail-modal.vue";
+  } from "~/components/curriculum-detail-modal.vue";
   import { apiFetch } from "~/composables/use-api-client";
 
   definePageMeta({
@@ -459,12 +457,11 @@
 
   type TrackFilterValue =
     | "all"
-    | "koguma_all"
-    | "year_01"
-    | "year_02"
-    | "sem_01"
-    | "sem_02"
+    | "toan_dien_year"
+    | "toan_dien_short"
     | "standard";
+
+  type CurriculumTrackKind = "toan_dien_year" | "toan_dien_short";
 
   interface TrackFilterOption {
     readonly value: TrackFilterValue;
@@ -484,58 +481,24 @@
     access_tier: "",
   });
 
-  const STAGE_2_CODE_REGEX = /koguma(?:-year)?-0?2(?:-|$)/i;
-
-  function resolveAdminKogumaVariant(
-    record: AdminCurriculumRecord
-  ): AdminKogumaVariant | null {
-    const isKgm =
-      record.is_koguma ?? record.code.toLowerCase().includes("koguma");
-    if (!isKgm) {
-      return null;
-    }
-    if (record.koguma_variant) {
-      return record.koguma_variant;
-    }
-    const duration = record.duration_weeks ?? record.durationWeeks ?? 12;
-    const isYear =
-      record.koguma_track === "year_36w" ||
-      record.code.toLowerCase().includes("year") ||
-      duration >= 30;
-    const isStage2 =
-      record.koguma_stage === 2 || STAGE_2_CODE_REGEX.test(record.code);
-    if (isYear) {
-      return isStage2 ? "year-02" : "year-01";
-    }
-    return isStage2 ? "02" : "01";
-  }
-
-  function isKogumaCurriculum(curr: AdminCurriculumRecord): boolean {
-    return resolveAdminKogumaVariant(curr) !== null;
-  }
-
-  function resolveKogumaTrack(
+  function resolveCurriculumTrack(
     curr: AdminCurriculumRecord
-  ): AdminKogumaTrack | null {
-    const variant = resolveAdminKogumaVariant(curr);
-    if (!variant) {
+  ): CurriculumTrackKind | null {
+    if (!curr.code.toLowerCase().includes("toan-dien")) {
       return null;
     }
-    return variant.startsWith("year") ? "year_36w" : "core_12w";
+    const duration = curr.duration_weeks ?? curr.durationWeeks ?? 12;
+    return duration >= 30 ? "toan_dien_year" : "toan_dien_short";
   }
 
-  function getRowKogumaBadge(curr: AdminCurriculumRecord): string {
-    const variant: AdminKogumaVariant | null = resolveAdminKogumaVariant(curr);
-    if (variant === "year-02") {
-      return "Koguma 36w · C2";
-    }
-    if (variant === "year-01") {
-      return "Koguma 36w · C1";
-    }
-    if (variant === "02") {
-      return "Koguma 12w · HK2";
-    }
-    return "Koguma 12w · HK1";
+  function isToanDienCurriculum(curr: AdminCurriculumRecord): boolean {
+    return resolveCurriculumTrack(curr) !== null;
+  }
+
+  function getRowTrackBadge(curr: AdminCurriculumRecord): string {
+    return resolveCurriculumTrack(curr) === "toan_dien_year"
+      ? "Toàn diện 36w"
+      : "Chuyên sâu 12w";
   }
 
   function matchesTrackFilterValue(
@@ -545,23 +508,14 @@
     if (filter === "all") {
       return true;
     }
-    const variant = resolveAdminKogumaVariant(curr);
-    if (filter === "koguma_all") {
-      return variant !== null;
+    const track = resolveCurriculumTrack(curr);
+    if (filter === "toan_dien_year") {
+      return track === "toan_dien_year";
     }
-    if (filter === "year_01") {
-      return variant === "year-01";
+    if (filter === "toan_dien_short") {
+      return track === "toan_dien_short";
     }
-    if (filter === "year_02") {
-      return variant === "year-02";
-    }
-    if (filter === "sem_01") {
-      return variant === "01";
-    }
-    if (filter === "sem_02") {
-      return variant === "02";
-    }
-    return variant === null;
+    return track === null;
   }
 
   const trackFilterOptions = computed<readonly TrackFilterOption[]>(() => {
@@ -575,29 +529,14 @@
         count: curriculaList.value.length,
       },
       {
-        value: "koguma_all",
-        label: "Tất cả Koguma-VN",
-        count: countFor("koguma_all"),
+        value: "toan_dien_year",
+        label: "Toàn diện 36w · Năm học",
+        count: countFor("toan_dien_year"),
       },
       {
-        value: "year_01",
-        label: "Koguma 36w · Chặng 1",
-        count: countFor("year_01"),
-      },
-      {
-        value: "year_02",
-        label: "Koguma 36w · Chặng 2",
-        count: countFor("year_02"),
-      },
-      {
-        value: "sem_01",
-        label: "Koguma 12w · Học kỳ 1",
-        count: countFor("sem_01"),
-      },
-      {
-        value: "sem_02",
-        label: "Koguma 12w · Học kỳ 2",
-        count: countFor("sem_02"),
+        value: "toan_dien_short",
+        label: "Chuyên sâu 12w · 5b/tuần",
+        count: countFor("toan_dien_short"),
       },
       {
         value: "standard",
@@ -640,20 +579,6 @@
     return `${min}–${max} tuổi`;
   }
 
-  function getKogumaUnitCountForCurr(curr: AdminCurriculumRecord): number {
-    const band = resolveAgeBandCode(curr);
-    if (band === "3-4") {
-      return 28;
-    }
-    if (band === "4-5") {
-      return 34;
-    }
-    if (band === "5-6") {
-      return 38;
-    }
-    return 100;
-  }
-
   function formatMoetPreview(curr: AdminCurriculumRecord): string {
     if (curr.moet_themes && curr.moet_themes.length > 0) {
       const names = curr.moet_themes.slice(0, 4).map((entry) => {
@@ -682,29 +607,29 @@
     });
   });
 
-  const kogumaTotalCount = computed<number>(
-    () => curriculaList.value.filter((c) => isKogumaCurriculum(c)).length
+  const toanDienTotalCount = computed<number>(
+    () => curriculaList.value.filter((c) => isToanDienCurriculum(c)).length
   );
 
-  const kogumaSummaryText = computed<string>(() => {
+  const toanDienSummaryText = computed<string>(() => {
     const k12 = curriculaList.value.filter(
-      (c) => resolveKogumaTrack(c) === "core_12w"
+      (c) => resolveCurriculumTrack(c) === "toan_dien_short"
     ).length;
     const k36 = curriculaList.value.filter(
-      (c) => resolveKogumaTrack(c) === "year_36w"
+      (c) => resolveCurriculumTrack(c) === "toan_dien_year"
     ).length;
     return `${k12 + k36} (${k12} × 12w · ${k36} × 36w)`;
   });
 
   const standardCount = computed<number>(
-    () => curriculaList.value.filter((c) => !isKogumaCurriculum(c)).length
+    () => curriculaList.value.filter((c) => !isToanDienCurriculum(c)).length
   );
 
   const headerSummaryDescription = computed<string>(() => {
     if (curriculaList.value.length > 0) {
-      return `Tra cứu ${curriculaList.value.length} lộ trình sư phạm cho trẻ 3–6 tuổi (${kogumaTotalCount.value} lộ trình Koguma-VN Học kỳ 1/2 và Năm học Chặng 1/2 cùng ${standardCount.value} lộ trình cơ bản Mầm · Chồi · Lá) nạp từ seeder.`;
+      return `Tra cứu ${curriculaList.value.length} lộ trình sư phạm cho trẻ 3–6 tuổi (${toanDienTotalCount.value} lộ trình Toàn diện / Chuyên sâu cùng ${standardCount.value} lộ trình cơ bản Mầm · Chồi · Lá) nạp từ seeder.`;
     }
-    return "Tra cứu danh mục lộ trình sư phạm cho trẻ 3–6 tuổi (hệ Koguma-VN Học kỳ 1/2, Năm học Chặng 1/2 và hệ cơ bản Mầm · Chồi · Lá) nạp từ seeder.";
+    return "Tra cứu danh mục lộ trình sư phạm cho trẻ 3–6 tuổi (hệ Toàn diện / Chuyên sâu và hệ cơ bản Mầm · Chồi · Lá) nạp từ seeder.";
   });
 
   function getProgramTypeLabel(type?: string): string {

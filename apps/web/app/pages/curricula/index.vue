@@ -20,12 +20,11 @@
           <h1
             class="text-2xl sm:text-3xl font-heading font-extrabold text-surface-900 dark:text-white"
           >
-            Lộ trình Koguma-kai và Lộ trình cá nhân
+            Lộ trình học và Lộ trình cá nhân
           </h1>
           <p class="text-surface-600 dark:text-surface-300 text-base mt-1">
-            Kích hoạt ngay lộ trình Koguma-kai Học kỳ 12 tuần (HK1/HK2) hoặc Năm
-            học 36 tuần (Chặng 1/Chặng 2) cho bé, hoặc tự xây dựng lộ trình
-            riêng.
+            Chọn lộ trình mẫu theo độ tuổi hoặc tự xây dựng lộ trình riêng cho
+            bé.
           </p>
         </div>
 
@@ -78,13 +77,6 @@
           <UIcon class="w-5 h-5" name="i-lucide-x" />
         </button>
       </div>
-
-      <!-- Khối kích hoạt nhanh Koguma-kai 12 tuần vs 36 tuần -->
-      <KogumaEnrollmentPanel
-        class="mt-8"
-        :children-list="childrenList"
-        @enrolled="onKogumaEnrolled"
-      />
 
       <section class="mt-8" data-testid="personal-curricula-section">
         <div class="text-center py-12" v-if="pending">
@@ -232,8 +224,6 @@
         </div>
       </section>
 
-      <KogumaProgramBanner class="mt-10" compact show-explore-link />
-
       <section
         class="mt-10 pt-8 border-t border-surface-200 dark:border-surface-700"
         data-testid="system-curricula-library"
@@ -246,13 +236,13 @@
             <h2
               class="text-xl sm:text-2xl font-heading font-extrabold text-surface-900 dark:text-white leading-relaxed"
             >
-              Thư viện lộ trình mẫu Koguma-kai và Mầm · Chồi · Lá
+              Thư viện lộ trình mẫu Mầm · Chồi · Lá và Toàn diện
             </h2>
             <p
               class="text-surface-600 dark:text-surface-300 text-base mt-1 leading-relaxed"
             >
-              Chọn chương trình Tư duy Koguma-kai 100 Học phần hoặc lộ trình
-              theo lớp Mầm, Chồi, Lá để sao chép riêng cho bé.
+              Chọn chương trình Toàn diện hoặc lộ trình theo lớp Mầm, Chồi, Lá
+              để sao chép riêng cho bé.
             </p>
           </div>
           <NuxtLink
@@ -290,7 +280,7 @@
             v-for="prog in filteredSystemPrograms"
             :key="prog.code"
             :class="
-              isKogumaProgramCode(prog.code)
+              isToanDienProgramCode(prog.code)
                 ? 'border-warning-400 dark:border-warning-600'
                 : 'border-surface-200 dark:border-surface-700'
             "
@@ -308,9 +298,9 @@
                   </span>
                   <span
                     class="px-2.5 py-0.5 rounded-full bg-warning-100 text-warning-900 dark:bg-warning-900/50 dark:text-warning-200 text-sm font-bold"
-                    v-if="isKogumaProgramCode(prog.code)"
+                    v-if="isToanDienProgramCode(prog.code)"
                   >
-                    {{ getKogumaBadge(prog.code, prog.duration_weeks) }}
+                    {{ getProgramTrackBadge(prog.duration_weeks) }}
                   </span>
                 </div>
               </div>
@@ -394,15 +384,9 @@
     ProgramCardPublic,
     ProgramListPublicResponse,
   } from "@mindkid/shared/client";
-  import {
-    isKogumaProgramCode,
-    normalizeCurriculumRoadmapCode,
-    parseKogumaProgramMeta,
-  } from "@mindkid/taxonomy";
+  import { normalizeCurriculumRoadmapCode } from "@mindkid/taxonomy";
   import { computed, ref } from "vue";
   import { definePageMeta, useFetch, useRouter, useSeoMeta } from "#imports";
-  import KogumaEnrollmentPanel from "~/components/koguma-enrollment-panel.vue";
-  import KogumaProgramBanner from "~/components/koguma-program-banner.vue";
   import PersonalCurriculumModals, {
     type CopyCurriculumFormState,
     type CreateCurriculumFormState,
@@ -436,10 +420,8 @@
   type ModalKind = PersonalCurriculumModalKind;
   type LibraryTrackFilter =
     | "all"
-    | "year-01"
-    | "year-02"
-    | "sem-01"
-    | "sem-02"
+    | "toan-dien-year"
+    | "toan-dien-short"
     | "standard";
 
   const MODAL_TITLES: Record<Exclude<ModalKind, null>, string> = {
@@ -479,6 +461,10 @@
 
   const selectedLibraryTrack = ref<LibraryTrackFilter>("all");
 
+  function isToanDienProgramCode(code: string): boolean {
+    return code.toLowerCase().includes("toan-dien");
+  }
+
   function matchLibraryTrack(
     prog: ProgramCardPublic,
     filter: LibraryTrackFilter
@@ -486,20 +472,14 @@
     if (filter === "all") {
       return true;
     }
-    const meta = parseKogumaProgramMeta(prog.code, prog.duration_weeks);
-    if (filter === "year-01") {
-      return meta.is_koguma && meta.koguma_variant === "year-01";
+    const isToanDien = isToanDienProgramCode(prog.code);
+    if (filter === "toan-dien-year") {
+      return isToanDien && prog.duration_weeks >= 30;
     }
-    if (filter === "year-02") {
-      return meta.is_koguma && meta.koguma_variant === "year-02";
+    if (filter === "toan-dien-short") {
+      return isToanDien && prog.duration_weeks < 30;
     }
-    if (filter === "sem-01") {
-      return meta.is_koguma && meta.koguma_variant === "01";
-    }
-    if (filter === "sem-02") {
-      return meta.is_koguma && meta.koguma_variant === "02";
-    }
-    return !meta.is_koguma;
+    return !isToanDien;
   }
 
   const libraryTrackTabs = computed(() => {
@@ -512,24 +492,14 @@
         count: systemPrograms.value.length,
       },
       {
-        value: "year-01" as const,
-        label: "Năm học 36w · Chặng 1",
-        count: countFor("year-01"),
+        value: "toan-dien-year" as const,
+        label: "Toàn diện 36w · Năm học",
+        count: countFor("toan-dien-year"),
       },
       {
-        value: "year-02" as const,
-        label: "Năm học 36w · Chặng 2",
-        count: countFor("year-02"),
-      },
-      {
-        value: "sem-01" as const,
-        label: "Học kỳ 1 · 12w",
-        count: countFor("sem-01"),
-      },
-      {
-        value: "sem-02" as const,
-        label: "Học kỳ 2 · 12w",
-        count: countFor("sem-02"),
+        value: "toan-dien-short" as const,
+        label: "Chuyên sâu 12w · 5b/tuần",
+        count: countFor("toan-dien-short"),
       },
       {
         value: "standard" as const,
@@ -550,18 +520,10 @@
     return roadmap_code.startsWith("RM-") ? roadmap_code : code;
   }
 
-  function getKogumaBadge(code: string, durationWeeks: number): string {
-    const meta = parseKogumaProgramMeta(code, durationWeeks);
-    if (meta.koguma_variant === "year-02") {
-      return "Koguma 36w · Chặng 2";
-    }
-    if (meta.koguma_variant === "year-01") {
-      return "Koguma 36w · Chặng 1";
-    }
-    if (meta.koguma_variant === "02") {
-      return "Koguma 12w · HK2";
-    }
-    return "Koguma 12w · HK1";
+  function getProgramTrackBadge(durationWeeks: number): string {
+    return durationWeeks >= 30
+      ? "Toàn diện 36w · Năm học"
+      : "Chuyên sâu 12w · 5 buổi/tuần";
   }
 
   function formatSafeViLabel(value: string): string {
@@ -578,10 +540,6 @@
   const modalTitle = computed(() =>
     activeModal.value ? MODAL_TITLES[activeModal.value] : null
   );
-
-  function onKogumaEnrolled(payload: { title: string }): void {
-    bannerMessage.value = `Đã kích hoạt ${payload.title} cho bé thành công.`;
-  }
 
   function closeModals() {
     activeModal.value = null;

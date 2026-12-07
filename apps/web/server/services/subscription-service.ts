@@ -509,54 +509,43 @@ function resolveSellableRecurringOffer(
   };
 }
 
-export async function optInUserRecurringSubscription(
-  input: OptInRecurringSubscriptionInput
-) {
-  const repos = useOwnerRepositories();
-  const userRecord = await repos.users.findById(input.userId);
-
-  if (!userRecord) {
-    throw new UnauthenticatedError();
+async function ensurePackageCatalogSynced(
+  repos: ReturnType<typeof useOwnerRepositories>,
+  pkg: ReturnType<typeof resolveSellableRecurringOffer>["pkg"],
+  hasExistingDbPackage: boolean
+): Promise<void> {
+  if (hasExistingDbPackage) {
+    return;
   }
+  await repos.packages.upsertCatalog({
+    code: pkg.code,
+    name: pkg.name,
+    description: pkg.description,
+    audience: pkg.audience,
+    offers: pkg.offers.map((o) => ({
+      offer_code: o.offer_code,
+      billing_period: o.billing_period,
+      price_vnd: o.price_vnd,
+      duration_days: o.duration_days,
+    })),
+    isPublic: pkg.is_public,
+    status:
+      pkg.status === "retired"
+        ? PACKAGE_STATUS.RETIRED
+        : PACKAGE_STATUS_CODEC.toCode(pkg.status),
+  });
+}
 
-  assertUnrestrictedUser(USER_STATUS_CODEC.toLabel(userRecord.status));
-
-  const existingDbPackage = await repos.packages.findByCode(input.packageCode);
-  const dbOffers = parsePackageOffersFromDb(existingDbPackage?.offers);
-
-  const { pkg, matchedOffer, resolvedOfferCode } =
-    resolveSellableRecurringOffer(
-      input.packageCode,
-      input.billingPeriod,
-      input.offerCode,
-      dbOffers
-    );
-
-  if (!existingDbPackage) {
-    await repos.packages.upsertCatalog({
-      code: pkg.code,
-      name: pkg.name,
-      description: pkg.description,
-      audience: pkg.audience,
-      offers: pkg.offers.map((o) => ({
-        offer_code: o.offer_code,
-        billing_period: o.billing_period,
-        price_vnd: o.price_vnd,
-        duration_days: o.duration_days,
-      })),
-      isPublic: pkg.is_public,
-      status:
-        pkg.status === "retired"
-          ? PACKAGE_STATUS.RETIRED
-          : PACKAGE_STATUS_CODEC.toCode(pkg.status),
-    });
-  }
-
-  const now = new Date();
+async function assertEligibleForRecurringOptIn(
+  repos: ReturnType<typeof useOwnerRepositories>,
+  userId: number,
+  pkg: ReturnType<typeof resolveSellableRecurringOffer>["pkg"],
+  now: Date
+): Promise<void> {
   const [activeEntitlements, userOrders, existingSubs] = await Promise.all([
-    repos.entitlements.listActiveForUser(userRecord.id, now),
-    repos.orders.listByUser(userRecord.id, 100),
-    repos.recurringSubscriptions.listByUser(userRecord.id),
+    repos.entitlements.listActiveForUser(userId, now),
+    repos.orders.listByUser(userId, 100),
+    repos.recurringSubscriptions.listByUser(userId),
   ]);
 
   const hasActiveRecurring = existingSubs.some(
@@ -589,10 +578,34 @@ export async function optInUserRecurringSubscription(
         "Bạn cần thanh toán và kích hoạt gói dịch vụ trước khi bật gia hạn tự động.",
     });
   }
+}
+
+export async function optInUserRecurringSubscription(
+  input: OptInRecurringSubscriptionInput
+) {
+  const repos = useOwnerRepositories();
+  const userRecord = await repos.users.findById(input.userId);
+  if (!userRecord) {
+    throw new UnauthenticatedError();
+  }
+
+  assertUnrestrictedUser(USER_STATUS_CODEC.toLabel(userRecord.status));
+
+  const existingDbPackage = await repos.packages.findByCode(input.packageCode);
+  const { pkg, matchedOffer, resolvedOfferCode } =
+    resolveSellableRecurringOffer(
+      input.packageCode,
+      input.billingPeriod,
+      input.offerCode,
+      parsePackageOffersFromDb(existingDbPackage?.offers)
+    );
+  await ensurePackageCatalogSynced(repos, pkg, Boolean(existingDbPackage));
+
+  const now = new Date();
+  await assertEligibleForRecurringOptIn(repos, userRecord.id, pkg, now);
 
   const resolvedTermsVersion = input.termsVersion ?? "v1.0";
   const priceVnd = matchedOffer.price_vnd;
-
   const consentSnapshot = {
     package_code: pkg.code,
     offer_code: resolvedOfferCode,
@@ -616,7 +629,6 @@ export async function optInUserRecurringSubscription(
     },
     now
   );
-
   if (!subscription) {
     throw new InternalError("Không thể khởi tạo gói gia hạn tự động.");
   }
@@ -642,9 +654,9 @@ export async function optInUserRecurringSubscription(
     createdAt: now,
   });
 
-  const nextBillingIso = subscription.nextBillingAt
-    ? subscription.nextBillingAt.toISOString()
-    : subscription.currentPeriodEnd.toISOString();
+  const nextBillingIso = (
+    subscription.nextBillingAt ?? subscription.currentPeriodEnd
+  ).toISOString();
 
   return {
     subscription_id: String(subscription.id),

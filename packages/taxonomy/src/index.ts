@@ -26,48 +26,10 @@ import {
 export * from "./domains/coverage.js";
 export * from "./domains/foundation-skills.js";
 export * from "./domains/keys.js";
-export * from "./domains/koguma-orphans.js";
 export * from "./domains/required-strands.js";
 export * from "./domains/strand-approaches.js";
-export {
-  ageYearsToKogumaBand,
-  computeKogumaPillarDistribution,
-  getKogumaDomainByCode,
-  getKogumaSiblingTracksForBand,
-  getKogumaUnit,
-  getKogumaUnitByCode,
-  getKogumaUnitByLevelOrSkillCode,
-  getKogumaUnitBySkillCode,
-  getKogumaUnitSchedule,
-  getKogumaUnitsForBand,
-  getKogumaUnitsForMoetTheme,
-  getKogumaUnitsForPillar,
-  getMoetThemeById,
-  getMoetThemeForWeek,
-  getPublicMoetThemesForTrack,
-  inferKogumaMetaFromTitleOrCode,
-  isKogumaAgeBand,
-  isKogumaProgramCode,
-  KOGUMA_100_UNITS,
-  normalizeCurriculumRoadmapCode,
-  parseKogumaProgramMeta,
-  resolveKogumaUnitSummaryForItem,
-  toKogumaUnitSummary,
-  toPublicMoetTheme,
-} from "./koguma-catalog.js";
-export type * from "./koguma-schedules.js";
-export { KOGUMA_UNIT_SCHEDULES } from "./koguma-schedules.js";
-export type * from "./koguma-types.js";
-export {
-  hydrateKogumaUnit,
-  KOGUMA_DOMAINS,
-  KOGUMA_PILLARS,
-  MOET_PRESCHOOL_THEMES,
-} from "./koguma-types.js";
-export { KOGUMA_CHOI_UNITS } from "./koguma-units-choi.js";
-export { KOGUMA_LA_UNITS } from "./koguma-units-la.js";
-export { KOGUMA_MAM_UNITS } from "./koguma-units-mam.js";
 export * from "./pedagogy/lesson-gate.js";
+export * from "./preschool-themes.js";
 export * from "./product-map/index.js";
 export type * from "./types.js";
 export { COMPETENCIES, STRANDS } from "./types.js";

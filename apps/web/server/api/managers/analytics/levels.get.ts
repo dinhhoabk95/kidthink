@@ -6,7 +6,7 @@ import { requireManagerSession } from "#server/utils/admin-auth-runtime";
 const AnalyticsLevelsQuerySchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
-  limit: z.coerce.number().optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 
 export default defineEventHandler(async (event) => {

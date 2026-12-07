@@ -221,6 +221,7 @@
   import { computed, onMounted, ref } from "vue";
   import { useRoute } from "#imports";
   import { useApi } from "~/composables/use-api";
+  import { formatViDate as formatDateTime, formatVnd } from "~/utils/formatters";
 
   definePageMeta({
     middleware: ["user-auth"],
@@ -316,22 +317,6 @@
         return "Đơn đã hết hạn";
       default:
         return status;
-    }
-  }
-
-  function formatVnd(amount: number): string {
-    return `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
-  }
-
-  function formatDateTime(iso: string): string {
-    try {
-      return new Date(iso).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    } catch {
-      return iso;
     }
   }
 

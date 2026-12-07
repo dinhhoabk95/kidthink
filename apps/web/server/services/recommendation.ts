@@ -23,6 +23,7 @@ import {
   getEffectiveTier,
   resolveNextStep,
 } from "@mindkid/shared";
+import { isLevelAgeMatch, parseAgeBandRange } from "#server/utils/age-band";
 import { resolveLevelThumbnailEmoji } from "#server/utils/level-thumbnail";
 import {
   resolveRepositories,
@@ -56,30 +57,6 @@ const MAX_RECOMMENDATION_LEVEL_POOL = 2000;
  */
 export function resolveThumbnailEmoji(emoji?: string | null): string {
   return emoji || "🎮";
-}
-
-function isLevelAgeMatch(
-  levelAgeMin: number | null | undefined,
-  levelAgeMax: number | null | undefined,
-  targetMin: number,
-  targetMax: number
-): boolean {
-  const min = levelAgeMin ?? 3;
-  const max = levelAgeMax ?? 6;
-  return min <= targetMax && max >= targetMin;
-}
-
-function parseAgeBandRange(ageBand?: string): [number, number] {
-  if (ageBand === "3-4") {
-    return [3, 4];
-  }
-  if (ageBand === "4-5") {
-    return [4, 5];
-  }
-  if (ageBand === "5-6") {
-    return [5, 6];
-  }
-  return [3, 6];
 }
 
 function mapLevelIdsToCandidates(
@@ -388,6 +365,128 @@ export async function loadPlayedLevelCodes(
 /**
  * P3.6 — Recommend Next Content for Enrolled Child (BR-REC-01..08, D-MQ..D-MX).
  */
+function toRawCandidate(
+  gl: GameLevelEntity,
+  reasonCode: RawCandidateLevel["reason_code"]
+): RawCandidateLevel {
+  return {
+    level_code: gl.code,
+    title: gl.title,
+    thumbnail_emoji: resolveLevelThumbnailEmoji(gl),
+    reason_code: reasonCode,
+    access_tier: ACCESS_TIER_CODEC.toLabel(gl.accessTier),
+    age_min: gl.ageMin,
+    age_max: gl.ageMax,
+    entity_id: gl.id,
+  };
+}
+
+function buildFallbackRecommendation(
+  fallbackLevel: GameLevelEntity | undefined,
+  allowedTiers: readonly AccessTier[]
+): RecommendationsPayload {
+  if (!fallbackLevel) {
+    throw new Error("No published game levels available for recommendation");
+  }
+  const fallbackTier = ACCESS_TIER_CODEC.toLabel(fallbackLevel.accessTier);
+  return {
+    primary: formatRecommendationItem(
+      {
+        level_code: fallbackLevel.code,
+        title: fallbackLevel.title,
+        thumbnail_emoji: resolveLevelThumbnailEmoji(fallbackLevel),
+        reason_code: "revision",
+        access_tier: fallbackTier,
+      },
+      !allowedTiers.includes(fallbackTier)
+    ),
+    alternatives: [],
+  };
+}
+
+async function buildChildCandidatePool(params: {
+  repos: MindKidRepositories;
+  childId: number;
+  allowedTiers: AccessTier[];
+  targetAgeMin: number;
+  targetAgeMax: number;
+  seed: number;
+  now: Date;
+  totalPlaysCount: number;
+  allPlayedLevelCodeSet: ReadonlySet<string>;
+  allPublishedLevels: readonly GameLevelEntity[];
+}): Promise<RawCandidateLevel[]> {
+  const publishedByEntityId = new Map<number, GameLevelEntity>();
+  const publishedByCode = new Map<string, GameLevelEntity>();
+  for (const lvl of params.allPublishedLevels) {
+    publishedByEntityId.set(lvl.id, lvl);
+    publishedByCode.set(lvl.code, lvl);
+  }
+
+  const candidatePool: RawCandidateLevel[] = [];
+  const tier1 = await resolveTier1CurriculumCandidate(
+    params.repos,
+    params.childId,
+    params.allowedTiers,
+    publishedByEntityId,
+    publishedByCode
+  );
+  if (tier1) {
+    candidatePool.push(tier1);
+  }
+
+  if (params.totalPlaysCount >= 3) {
+    const masteryCandidates = await resolveMasteryTiers2To4(
+      params.repos,
+      params.childId,
+      params.targetAgeMin,
+      params.targetAgeMax,
+      publishedByEntityId,
+      params.now
+    );
+    candidatePool.push(...masteryCandidates);
+  }
+
+  const unplayedMatching = params.allPublishedLevels.filter(
+    (gl) =>
+      !params.allPlayedLevelCodeSet.has(gl.code) &&
+      isLevelAgeMatch(
+        gl.ageMin,
+        gl.ageMax,
+        params.targetAgeMin,
+        params.targetAgeMax
+      )
+  );
+  for (const gl of shuffleWithSeed(unplayedMatching, params.seed)) {
+    candidatePool.push(toRawCandidate(gl, "explore"));
+  }
+
+  candidatePool.push(
+    ...(await resolvePopularCandidates(params.repos, unplayedMatching))
+  );
+
+  const playedMatching = params.allPublishedLevels.filter(
+    (gl) =>
+      params.allPlayedLevelCodeSet.has(gl.code) &&
+      isLevelAgeMatch(
+        gl.ageMin,
+        gl.ageMax,
+        params.targetAgeMin,
+        params.targetAgeMax
+      )
+  );
+  for (const gl of shuffleWithSeed(playedMatching, params.seed + 1)) {
+    candidatePool.push(toRawCandidate(gl, "revision"));
+  }
+
+  if (candidatePool.length === 0) {
+    for (const gl of params.allPublishedLevels) {
+      candidatePool.push(toRawCandidate(gl, "revision"));
+    }
+  }
+  return candidatePool;
+}
+
 export async function getRecommendationsForChild(
   options: GetChildRecommendationsOptions
 ): Promise<RecommendationsPayload>;
@@ -408,18 +507,15 @@ export async function getRecommendationsForChild(
     : (first as GetChildRecommendationsOptions);
 
   const { childId, allowedTiers, limit = 5, now = new Date() } = options;
-
   const child = await repos.childProfiles.findById(childId);
   if (!child) {
     throw new Error("CHILD_NOT_FOUND");
   }
 
-  const currentYear = now.getFullYear();
-  const ageBand = deriveAgeBand(child.birthYear, currentYear);
+  const ageBand = deriveAgeBand(child.birthYear, now.getFullYear());
   const [targetAgeMin, targetAgeMax] = parseAgeBandRange(ageBand);
-
-  const dateIct = now.toISOString().slice(0, 10);
-  const seed = options.seed ?? generateDailySeed(childId, dateIct);
+  const seed =
+    options.seed ?? generateDailySeed(childId, now.toISOString().slice(0, 10));
 
   const [
     { totalPlaysCount, recentLevelCodes, allPlayedLevelCodeSet },
@@ -429,134 +525,31 @@ export async function getRecommendationsForChild(
     repos.gameLevels.listAllOrdered(MAX_RECOMMENDATION_LEVEL_POOL),
   ]);
 
-  const publishedByEntityId = new Map<number, GameLevelEntity>();
-  const publishedByCode = new Map<string, GameLevelEntity>();
-  for (const lvl of allPublishedLevels) {
-    publishedByEntityId.set(lvl.id, lvl);
-    publishedByCode.set(lvl.code, lvl);
-  }
-
-  const candidatePool: RawCandidateLevel[] = [];
-
-  // Tier 1
-  const tier1 = await resolveTier1CurriculumCandidate(
+  const candidates = await buildChildCandidatePool({
     repos,
     childId,
     allowedTiers,
-    publishedByEntityId,
-    publishedByCode
-  );
-  if (tier1) {
-    candidatePool.push(tier1);
-  }
-
-  // Tiers 2..4 (mastery, if played >= 3)
-  if (totalPlaysCount >= 3) {
-    const masteryCandidates = await resolveMasteryTiers2To4(
-      repos,
-      childId,
-      targetAgeMin,
-      targetAgeMax,
-      publishedByEntityId,
-      now
-    );
-    candidatePool.push(...masteryCandidates);
-  }
-
-  // Tier 5: explore
-  const unplayedMatching = allPublishedLevels.filter(
-    (gl) =>
-      !allPlayedLevelCodeSet.has(gl.code) &&
-      isLevelAgeMatch(gl.ageMin, gl.ageMax, targetAgeMin, targetAgeMax)
-  );
-
-  const shuffledExplore = shuffleWithSeed(unplayedMatching, seed);
-  for (const gl of shuffledExplore) {
-    candidatePool.push({
-      level_code: gl.code,
-      title: gl.title,
-      thumbnail_emoji: resolveLevelThumbnailEmoji(gl),
-      reason_code: "explore",
-      access_tier: ACCESS_TIER_CODEC.toLabel(gl.accessTier),
-      age_min: gl.ageMin,
-      age_max: gl.ageMax,
-      entity_id: gl.id,
-    });
-  }
-
-  // Tier 6: popular
-  const popularCandidates = await resolvePopularCandidates(
-    repos,
-    unplayedMatching
-  );
-  candidatePool.push(...popularCandidates);
-
-  // Tier 7: revision
-  const playedMatching = allPublishedLevels.filter(
-    (gl) =>
-      allPlayedLevelCodeSet.has(gl.code) &&
-      isLevelAgeMatch(gl.ageMin, gl.ageMax, targetAgeMin, targetAgeMax)
-  );
-
-  const shuffledRevision = shuffleWithSeed(playedMatching, seed + 1);
-  for (const gl of shuffledRevision) {
-    candidatePool.push({
-      level_code: gl.code,
-      title: gl.title,
-      thumbnail_emoji: resolveLevelThumbnailEmoji(gl),
-      reason_code: "revision",
-      access_tier: ACCESS_TIER_CODEC.toLabel(gl.accessTier),
-      age_min: gl.ageMin,
-      age_max: gl.ageMax,
-      entity_id: gl.id,
-    });
-  }
-
-  if (candidatePool.length === 0 && allPublishedLevels.length > 0) {
-    for (const gl of allPublishedLevels) {
-      candidatePool.push({
-        level_code: gl.code,
-        title: gl.title,
-        thumbnail_emoji: resolveLevelThumbnailEmoji(gl),
-        reason_code: "revision",
-        access_tier: ACCESS_TIER_CODEC.toLabel(gl.accessTier),
-        age_min: gl.ageMin,
-        age_max: gl.ageMax,
-        entity_id: gl.id,
-      });
-    }
-  }
+    targetAgeMin,
+    targetAgeMax,
+    seed,
+    now,
+    totalPlaysCount,
+    allPlayedLevelCodeSet,
+    allPublishedLevels,
+  });
 
   const assembled = assembleRecommendations({
-    candidates: candidatePool,
+    candidates,
     allowedTiers,
     recentLevelCodes,
     limit,
     seed,
   });
 
-  if (assembled) {
-    return assembled;
-  }
-
-  const fallbackLevel = allPublishedLevels[0];
-  if (!fallbackLevel) {
-    throw new Error("No published game levels available for recommendation");
-  }
-  const fallbackTier = ACCESS_TIER_CODEC.toLabel(fallbackLevel.accessTier);
-  return {
-    primary: formatRecommendationItem(
-      {
-        level_code: fallbackLevel.code,
-        title: fallbackLevel.title,
-        thumbnail_emoji: resolveLevelThumbnailEmoji(fallbackLevel),
-        reason_code: "revision",
-        access_tier: fallbackTier,
-      },
-      !allowedTiers.includes(fallbackTier)
-    ),
-    alternatives: [],
-  };
+  return (
+    assembled ??
+    buildFallbackRecommendation(allPublishedLevels[0], allowedTiers)
+  );
 }
 
 /**

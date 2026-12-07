@@ -308,32 +308,3 @@ export function formatPluralNoun(
   }
   return `các ${promptLabel}`;
 }
-
-/**
- * Sinh câu lệnh / câu hỏi sư phạm chuẩn mầm non:
- */
-export function formatChildPrompt(
-  action: "select" | "touch" | "find" | "recall" | "present" | "echo",
-  label: string,
-  opts?: TerminologyOptions
-): string {
-  const promptLabel = formatPromptLabel(label, opts);
-  const spokenLabel = formatSpokenLabel(label, opts);
-
-  switch (action) {
-    case "present":
-      return `Đây là ${promptLabel}`;
-    case "echo":
-      return `Bé nói theo cô nhé: ${spokenLabel}`;
-    case "select":
-      return `Bé hãy chọn ${promptLabel} nhé!`;
-    case "touch":
-      return `Bé hãy chạm vào ${promptLabel} nhé!`;
-    case "find":
-      return `Bé hãy tìm ${promptLabel} nhé!`;
-    case "recall":
-      return `Đâu là ${promptLabel}?`;
-    default:
-      return `Bé hãy chọn ${promptLabel} nhé!`;
-  }
-}

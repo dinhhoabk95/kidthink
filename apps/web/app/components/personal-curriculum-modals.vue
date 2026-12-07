@@ -156,7 +156,7 @@
           <input
             class="w-full px-4 py-2.5 rounded-2xl border-2 border-surface-300 dark:border-surface-600 bg-surface-50 dark:bg-surface-900 text-surface-900 dark:text-white text-base focus:outline-none min-h-11"
             id="copy-system-curriculum-code"
-            placeholder="VD: CUR-RM-3-4-koguma-year-01"
+            placeholder="VD: CUR-RM-3-4-toan-dien-year-01"
             required
             type="text"
             :value="copyForm.system_curriculum_code"
@@ -173,7 +173,7 @@
           <input
             class="w-full px-4 py-2.5 rounded-2xl border-2 border-surface-300 dark:border-surface-600 bg-surface-50 dark:bg-surface-900 text-surface-900 dark:text-white text-base focus:outline-none min-h-11"
             id="copy-system-curriculum-title"
-            placeholder="VD: Bản sao Koguma lớp Mầm của bé"
+            placeholder="VD: Lộ trình lớp Mầm của bé"
             type="text"
             :value="copyForm.title"
             @input="updateCopyField('title', $event)"

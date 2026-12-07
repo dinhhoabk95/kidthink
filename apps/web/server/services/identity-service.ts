@@ -26,7 +26,9 @@ import {
   TokenExpiredError,
 } from "@mindkid/errors/auth";
 import { NotFoundError, ValidationError } from "@mindkid/errors/common";
+import { ModerationBlockedError } from "@mindkid/errors/content";
 import { LastLoginMethodError } from "@mindkid/errors/social";
+import { moderateText } from "@mindkid/moderation";
 import { dispatchTransactionalEmail } from "@mindkid/notification";
 import { allowedTiers, type EntitlementKey } from "@mindkid/shared";
 import { buildAccountActionUrl } from "#server/utils/account-action-url";
@@ -314,6 +316,12 @@ export async function updateUserProfile(
   userId: number,
   displayName: string
 ): Promise<{ readonly display_name: string }> {
+  const modResult = moderateText(displayName, {
+    allowNegativeAssertions: true,
+  });
+  if (!modResult.passed) {
+    throw new ModerationBlockedError("Tên hiển thị chứa từ ngữ không phù hợp.");
+  }
   const repos = useOwnerRepositories();
   const updated = await repos.users.updateProfile(userId, { displayName });
   if (!updated) {

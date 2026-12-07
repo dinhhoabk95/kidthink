@@ -991,6 +991,32 @@ CREATE TABLE IF NOT EXISTS `users` (
 	`updated_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS `child_program_plans` (
+	`id` integer PRIMARY KEY AUTOINCREMENT,
+	`child_id` integer NOT NULL,
+	`source_type` text DEFAULT 'static' NOT NULL,
+	`program_key` text,
+	`user_program_id` integer,
+	`is_active` integer DEFAULT true NOT NULL,
+	`created_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	`updated_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	CONSTRAINT `fk_child_program_plans_child_id_child_profiles_id_fk` FOREIGN KEY (`child_id`) REFERENCES `child_profiles`(`id`) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS `child_activity_progress` (
+	`id` integer PRIMARY KEY AUTOINCREMENT,
+	`child_id` integer NOT NULL,
+	`unit_key` text NOT NULL,
+	`activity_key` text NOT NULL,
+	`status` text DEFAULT 'not_started' NOT NULL,
+	`completed_count` integer DEFAULT 0 NOT NULL,
+	`last_played_at` integer,
+	`created_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	`updated_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	CONSTRAINT `fk_child_activity_progress_child_id_child_profiles_id_fk` FOREIGN KEY (`child_id`) REFERENCES `child_profiles`(`id`) ON DELETE CASCADE,
+	CONSTRAINT `uq_child_activity_progress_child_unit_activity` UNIQUE(`child_id`,`unit_key`,`activity_key`)
+);
+
 CREATE INDEX IF NOT EXISTS `idx_ai_credit_ledger_user_created` ON `ai_credit_ledger` (`user_id`,`created_at`);
 
 CREATE INDEX IF NOT EXISTS `idx_ai_credit_ledger_ref` ON `ai_credit_ledger` (`ref_type`,`ref_id`);
@@ -1186,6 +1212,16 @@ CREATE INDEX IF NOT EXISTS `idx_user_two_factors_secret` ON `user_two_factors` (
 CREATE INDEX IF NOT EXISTS `idx_user_verifications_identifier` ON `user_verifications` (`identifier`);
 
 CREATE INDEX IF NOT EXISTS `idx_users_status_purge_at` ON `users` (`status`,`purge_at`) WHERE "users"."purge_at" IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS `uq_child_program_plans_child_active` ON `child_program_plans` (`child_id`) WHERE "is_active" = 1;
+
+CREATE INDEX IF NOT EXISTS `idx_child_program_plans_child_id` ON `child_program_plans` (`child_id`);
+
+CREATE INDEX IF NOT EXISTS `idx_child_program_plans_program_key` ON `child_program_plans` (`program_key`) WHERE "program_key" IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS `idx_child_activity_progress_child_id` ON `child_activity_progress` (`child_id`);
+
+CREATE INDEX IF NOT EXISTS `idx_child_activity_progress_child_unit` ON `child_activity_progress` (`child_id`,`unit_key`);
 
 CREATE TRIGGER IF NOT EXISTS `trg_prevent_consent_logs_update` BEFORE UPDATE ON `consent_logs` BEGIN SELECT RAISE(ABORT, 'BR-DM-05: consent_logs is INSERT-only'); END;
 

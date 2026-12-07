@@ -358,6 +358,7 @@
   import LoadingState from "~/components/loading-state.vue";
   import { useAdminAuth } from "~/composables/use-admin-auth";
   import { apiFetch } from "~/composables/use-api-client";
+  import { formatDateShort as formatDate } from "~/utils/formatters";
 
   definePageMeta({
     layout: "manager",
@@ -474,18 +475,6 @@
       return [];
     }
     return Object.entries(quotas);
-  }
-
-  function formatDate(isoDate: string): string {
-    try {
-      return new Date(isoDate).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    } catch {
-      return isoDate;
-    }
   }
 
   function formatMoney(amount: number): string {

@@ -13,5 +13,15 @@ export default defineEventHandler(async (event) => {
   const userId = Number(user.user_id);
   const job = await getExportJobByUuid(userId, uuid);
 
-  return job;
+  return {
+    uuid: job.uuid,
+    kind: job.kind,
+    ref_id: job.ref_id,
+    status: job.status,
+    page_count: job.page_count,
+    download_url: job.download_url,
+    expires_at: job.expires_at,
+    error: job.error,
+    created_at: job.created_at,
+  };
 });

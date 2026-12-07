@@ -122,7 +122,7 @@
         </div>
       </section>
 
-      <!-- Khối 5: Chương trình Tư duy Koguma-kai / Kuno 100 Học phần & Lộ trình theo độ tuổi -->
+      <!-- Khối 5: Lộ trình học tư duy theo độ tuổi -->
       <section
         aria-labelledby="programs-title"
         class="programs-section"
@@ -131,14 +131,13 @@
         <div class="section-container">
           <div class="section-header">
             <h2 class="section-title dark:text-surface-50" id="programs-title">
-              Chương trình Tư duy Koguma-kai và Lộ trình Mầm · Chồi · Lá
+              Lộ trình học tư duy theo độ tuổi Mầm · Chồi · Lá
             </h2>
             <p class="section-subtitle dark:text-surface-300">
-              100 học phần Kuno thực hành vật thật gắn với 10 chủ đề tuổi thơ
-              Việt Nam
+              Lộ trình bài bản gắn với 10 chủ đề tuổi thơ Việt Nam, nuôi dưỡng 6
+              năng lực tư duy
             </p>
           </div>
-          <KogumaProgramBanner class="mb-8" compact show-explore-link />
           <div class="programs-grid">
             <div
               class="program-card dark:bg-surface-800 dark:border-surface-700"
@@ -151,7 +150,7 @@
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-warning-100 dark:bg-warning-900/50 text-warning-900 dark:text-warning-200 text-sm font-bold"
                 >
                   <UIcon class="w-3.5 h-3.5" name="i-lucide-sparkles" />
-                  <span>Koguma · Kuno</span>
+                  <span>6 Năng lực</span>
                 </span>
               </div>
               <h3 class="program-title dark:text-surface-50">
@@ -163,9 +162,9 @@
               <div class="flex flex-col gap-1.5 pt-1">
                 <NuxtLink
                   class="program-link dark:text-warning-300"
-                  :to="`/programs/RM-${prog.age_band}-koguma-year-01`"
+                  :to="`/programs/RM-${prog.age_band}-toan-dien-year-01`"
                 >
-                  Koguma-kai Năm học 36 tuần (Chặng 1 và 2)
+                  Lộ trình Toàn diện Năm học 36 tuần
                   <UIcon
                     aria-hidden="true"
                     class="w-4 h-4 ml-1 inline-block"
@@ -174,9 +173,9 @@
                 </NuxtLink>
                 <NuxtLink
                   class="program-link dark:text-brand-300"
-                  :to="`/programs/RM-${prog.age_band}-koguma-01`"
+                  :to="`/programs/RM-${prog.age_band}-toan-dien-toan-logic-01`"
                 >
-                  Koguma-kai Học kỳ 12 tuần (HK1 và HK2)
+                  Lộ trình Toán và Logic 12 tuần
                   <UIcon
                     aria-hidden="true"
                     class="w-4 h-4 ml-1 inline-block"
@@ -262,7 +261,6 @@
   import BrandEmoji from "@mindkid/ui/brand-emoji";
   import { computed } from "vue";
   import { useFetch, useHead, useSeoMeta } from "#imports";
-  import KogumaProgramBanner from "~/components/koguma-program-banner.vue";
   import LandingHero from "~/components/landing-hero.vue";
   import PublicNavbar from "~/components/public-navbar.vue";
 

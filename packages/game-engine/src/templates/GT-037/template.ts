@@ -226,15 +226,6 @@ export const GT037DifficultySchema = z.object({
   finish_mode: z.enum(["auto", "declare"]).optional(),
 });
 
-export const GT037_DIFFICULTY_DEFAULTS = {
-  item_count: 16,
-  target_copies: 4,
-  hint_after_ms: 8000,
-  allow_retry: true,
-  show_target_counter: true,
-  finish_mode: "auto" as const,
-};
-
 export type GT037Content = z.infer<typeof GT037ContentSchema>;
 export type GT037Difficulty = z.infer<typeof GT037DifficultySchema>;
 

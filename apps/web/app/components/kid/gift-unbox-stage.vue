@@ -74,10 +74,7 @@
     playSfx("gift_rustle");
     playSfx("gift_pop");
     isUnboxed.value = true;
-    emit(
-      "unboxed",
-      `Tùng dinh dinh! Hộp quà mây mở tặng bé ${props.sticker.label}!`
-    );
+    emit("unboxed", props.sticker.label);
   }
 
   function handleKeydown(event: KeyboardEvent): void {

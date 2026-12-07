@@ -229,50 +229,6 @@ export interface UserSessionData {
   pending_email?: string | null;
 }
 
-export function applyInitialSettingsData(
-  target: {
-    setUserEmail: (v: string) => void;
-    setDisplayName: (v: string) => void;
-    setHasPassword: (v: boolean) => void;
-    setPendingEmail: (v: string) => void;
-    setProviders: (v: ProviderItem[]) => void;
-    setLinkedIdentities: (v: LinkedIdentityItem[]) => void;
-    setNotifWeekly: (v: boolean) => void;
-    setNotifContent: (v: boolean) => void;
-  },
-  payload: {
-    user: UserSessionData | null;
-    prov: { providers: ProviderItem[] } | null;
-    ident: { items: LinkedIdentityItem[] } | null;
-    notif: { weekly_progress?: boolean; content_new?: boolean } | null;
-  }
-): void {
-  if (payload.user?.email) {
-    target.setUserEmail(payload.user.email);
-  }
-  if (payload.user?.display_name) {
-    target.setDisplayName(payload.user.display_name);
-  }
-  if (typeof payload.user?.has_password === "boolean") {
-    target.setHasPassword(payload.user.has_password);
-  }
-  if (typeof payload.user?.pending_email === "string") {
-    target.setPendingEmail(payload.user.pending_email);
-  }
-  if (payload.prov?.providers) {
-    target.setProviders(payload.prov.providers);
-  }
-  if (payload.ident?.items) {
-    target.setLinkedIdentities(payload.ident.items);
-  }
-  if (typeof payload.notif?.weekly_progress === "boolean") {
-    target.setNotifWeekly(payload.notif.weekly_progress);
-  }
-  if (typeof payload.notif?.content_new === "boolean") {
-    target.setNotifContent(payload.notif.content_new);
-  }
-}
-
 export function validatePasswordForm(params: {
   hasPassword: boolean;
   currentPassword: string;

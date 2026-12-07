@@ -7,6 +7,7 @@ export * from "./child.ts";
 export * from "./child-stickers.ts";
 export * from "./columns.ts";
 export * from "./curriculum.ts";
+export * from "./curriculum-v2.ts";
 export * from "./custom-game.ts";
 export * from "./exports.ts";
 export * from "./game.ts";

@@ -356,6 +356,7 @@
   import ForbiddenState from "~/components/forbidden-state.vue";
   import { useAdminAuth } from "~/composables/use-admin-auth";
   import { apiFetch } from "~/composables/use-api-client";
+  import { formatDate, formatVnd } from "~/utils/formatters";
 
   definePageMeta({
     layout: "manager",
@@ -701,21 +702,6 @@
 
   function statusBadgeClass(status: string): string {
     return STATUS_BADGE_MAP[status] ?? "bg-surface-100 text-surface-700";
-  }
-
-  function formatVnd(amount: number): string {
-    return `${Number(amount || 0).toLocaleString("vi-VN")} ₫`;
-  }
-
-  function formatDate(isoStr: string | null): string {
-    if (!isoStr) {
-      return "—";
-    }
-    try {
-      return new Date(isoStr).toLocaleString("vi-VN");
-    } catch {
-      return isoStr;
-    }
   }
 
   onMounted(() => {

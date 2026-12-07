@@ -20,10 +20,8 @@ import {
   C1_PATTERN_UNIT_INVENTORY,
   C1_QUANTITY_REP_INVENTORY,
   countPromptWords,
-  getKogumaScaffoldingHint,
   getMoetTopicForTheme,
   isChildSafePrompt,
-  KOGUMA_CONCRETE_DOMAINS,
   resolveThemeContainers,
   sanitizeChildPrompt,
   VN_MOET_PRESCHOOL_TOPICS,
@@ -83,7 +81,7 @@ const SAMPLE_DATASET: SkillDataset = {
   ],
 };
 
-describe("Sư phạm Koguma-kai (Jibutsu/Taiwa) & Văn hoá Mầm non Việt Nam", () => {
+describe("Sư phạm Vật thật & Văn hoá Mầm non Việt Nam", () => {
   const emojiSource = loadVerifiedEmojiCatalogSource();
 
   it("10 chủ đề Bộ GD&ĐT phủ trọn 16 canonical themes và 100% emoji có trong @mindkid/emoji", () => {
@@ -94,7 +92,7 @@ describe("Sư phạm Koguma-kai (Jibutsu/Taiwa) & Văn hoá Mầm non Việt Nam
     const coveredThemes = new Set<string>();
     for (const topic of VN_MOET_PRESCHOOL_TOPICS) {
       expect(topic.dong_dao_rhythm.length).toBeGreaterThan(8);
-      expect(topic.koguma_concrete_materials.length).toBeGreaterThan(8);
+      expect(topic.concrete_materials_vi.length).toBeGreaterThan(8);
       expect(topic.manipulative_items.length).toBeGreaterThanOrEqual(4);
       expect(topic.dong_dao_rhythm.toLowerCase()).not.toContain("không");
 
@@ -114,36 +112,6 @@ describe("Sư phạm Koguma-kai (Jibutsu/Taiwa) & Văn hoá Mầm non Việt Nam
     }
 
     expect(coveredThemes.size).toBe(CONTENT_THEMES.length);
-  });
-
-  it("5 trụ cột Kuno (K1..K5) và gợi ý bắc cầu Mầm/Chồi/Lá đạt chuẩn Cổng 4", () => {
-    expect(KOGUMA_CONCRETE_DOMAINS).toHaveLength(5);
-    expect(KOGUMA_CONCRETE_DOMAINS.map((d) => d.kuno_pillar)).toEqual([
-      "K1",
-      "K2",
-      "K3",
-      "K4",
-      "K5",
-    ]);
-
-    for (const domain of KOGUMA_CONCRETE_DOMAINS) {
-      for (const group of ["mam", "choi", "la"] as const) {
-        const hints = domain.scaffolding_hints[group];
-        expect(hints.length).toBeGreaterThanOrEqual(2);
-        for (const hint of hints) {
-          expect(
-            isChildSafePrompt(hint),
-            `${domain.code} (${group}): ${hint}`
-          ).toBe(true);
-        }
-      }
-      expect(
-        isChildSafePrompt(getKogumaScaffoldingHint(domain.code, "3-4", 0))
-      ).toBe(true);
-      expect(
-        isChildSafePrompt(getKogumaScaffoldingHint(domain.code, "5-6", 1))
-      ).toBe(true);
-    }
   });
 
   it("Kho C1 gắn chất liệu vật thật & nhịp đồng dao Việt mà giữ nguyên kích thước bất biến", () => {

@@ -2,7 +2,7 @@ import {
   AGE_PROFILE_YEARS,
   AGE_PROFILES,
   type AgeProfile,
-} from "@mindkid/shared";
+} from "@mindkid/shared/client";
 import { DOMAINS, type Domain, parseTaxonomyKey } from "./keys.js";
 
 /**

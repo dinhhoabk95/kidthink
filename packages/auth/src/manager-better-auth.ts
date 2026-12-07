@@ -47,6 +47,7 @@ import {
   handleTwoFactorVerifyBeforeHook,
   issueTwoFactorChallengeAndRevokeSession,
   resolvePendingTwoFactorAccountId,
+  stripTrustDeviceCookieFromHeaders,
 } from "./user-auth-mfa-hooks.js";
 import {
   clearPending2faAccountByCookie,
@@ -83,6 +84,28 @@ export interface CreateMindKidManagerAuthDeps {
   readonly isProduction: boolean;
   readonly rpId?: string;
   readonly callbacks?: ManagerAuthCallbacks;
+}
+
+const DISABLED_MANAGER_PATHS: ReadonlySet<string> = new Set([
+  "/two-factor/get-totp-uri",
+  "/two-factor/disable",
+  "/two-factor/send-otp",
+  "/two-factor/verify-otp",
+]);
+
+function assertManagerAllowedAuthPath(path: string): void {
+  if (path === "/sign-up/email") {
+    throw new APIError("FORBIDDEN", {
+      code: "FORBIDDEN",
+      message: "Tài khoản quản trị không cho phép đăng ký công khai.",
+    });
+  }
+  if (DISABLED_MANAGER_PATHS.has(path)) {
+    throw new APIError("FORBIDDEN", {
+      code: "FORBIDDEN",
+      message: "Đường dẫn này đã bị vô hiệu hoá cho tài khoản quản trị.",
+    });
+  }
 }
 
 function extractUa(headers: Headers | undefined): string {
@@ -298,6 +321,15 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
       "/delete-user/callback",
       "/two-factor/get-totp-uri",
       "/two-factor/disable",
+      "/two-factor/send-otp",
+      "/two-factor/verify-otp",
+      "/request-password-reset",
+      "/reset-password",
+      "/unlink-account",
+      "/list-accounts",
+      "/get-access-token",
+      "/refresh-token",
+      "/account-info",
     ],
     database: drizzleAdapter(deps.db, {
       provider: "sqlite",
@@ -412,21 +444,9 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
         const ipAddress = extractClientIp(ctx.headers);
         const userAgent = extractUa(ctx.headers);
         const path = ctx.path ?? "";
-
-        if (path === "/sign-up/email") {
-          throw new APIError("FORBIDDEN", {
-            code: "FORBIDDEN",
-            message: "Tài khoản quản trị không cho phép đăng ký công khai.",
-          });
-        }
-        if (
-          path === "/two-factor/get-totp-uri" ||
-          path === "/two-factor/disable"
-        ) {
-          throw new APIError("FORBIDDEN", {
-            code: "FORBIDDEN",
-            message: "Đường dẫn này đã bị vô hiệu hoá cho tài khoản quản trị.",
-          });
+        assertManagerAllowedAuthPath(path);
+        if (path.startsWith("/sign-in/")) {
+          stripTrustDeviceCookieFromHeaders(ctx.headers, "mindkid-manager");
         }
         if (path === "/sign-in/email") {
           return handleManagerSignInBefore(
@@ -450,7 +470,7 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
           path === "/two-factor/verify-totp" ||
           path === "/two-factor/verify-backup-code"
         ) {
-          await handleTwoFactorVerifyBeforeHook({
+          return await handleTwoFactorVerifyBeforeHook({
             ctx,
             path,
             namespace: "manager",
@@ -468,7 +488,6 @@ export function createMindKidManagerAuth(deps: CreateMindKidManagerAuthDeps) {
                 });
               }),
           });
-          return;
         }
 
         if (path === "/two-factor/generate-backup-codes") {

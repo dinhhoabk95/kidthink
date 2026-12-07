@@ -1,4 +1,4 @@
-export const ALLOWED_AUDIO_MIME_TYPES = [
+const ALLOWED_AUDIO_MIME_TYPES = [
   "audio/mpeg",
   "audio/ogg",
   "audio/wav",

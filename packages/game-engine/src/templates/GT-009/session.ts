@@ -43,17 +43,19 @@ import {
   findGT009ViolatedClue,
   type GT009CandidateItem,
   type GT009HintState,
-  getGT009Clock,
-  resetGT009Clock,
-  resolveGT009CandidateDrawSlot,
-  resolveGT009CandidatePose,
   resolveGT009CandidateStates,
   resolveGT009HintDemoSequence,
   resolveGT009HintState,
   resolveGT009HintTargetForLevel,
+} from "./layout.js";
+import {
+  getGT009Clock,
+  resetGT009Clock,
+  resolveGT009CandidateDrawSlot,
+  resolveGT009CandidatePose,
   spawnGT009CelebrateParticles,
   stepGT009Particles,
-} from "./layout.js";
+} from "./pose-clock.js";
 import type { GT009Content, GT009Difficulty } from "./template.js";
 
 /** Khung chuyện đọc một lần ở vòng đầu (`BR-E009-07`, `BR-FBK-16`). */
@@ -408,21 +410,17 @@ export class GT009Session extends TemplateGameSession<
     return res.allSlots;
   }
 
-  setPointerOver(
-    point: { readonly x: number; readonly y: number } | null
-  ): void {
-    if (!(point && this.isAcceptingInput())) {
+  setPointerOver(x: number, y: number): void {
+    if (!this.isAcceptingInput()) {
       this.hoveredSlotIndex = null;
       return;
     }
-    const idx = findHitSlotIndex(
-      this.slots,
-      point.x,
-      point.y,
-      "square",
-      TAP_TOLERANCE_PX
-    );
+    const idx = findHitSlotIndex(this.slots, x, y, "square", TAP_TOLERANCE_PX);
     this.hoveredSlotIndex = idx >= 0 ? idx : null;
+  }
+
+  clearPointerOver(): void {
+    this.hoveredSlotIndex = null;
   }
 
   private findHitClue(

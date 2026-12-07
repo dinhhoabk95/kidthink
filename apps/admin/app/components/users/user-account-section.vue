@@ -128,6 +128,8 @@
 </template>
 
 <script lang="ts" setup>
+  import { formatDateTimeShort as formatDate } from "~/utils/formatters";
+
   defineProps<{
     account: {
       id: number;
@@ -176,17 +178,4 @@
     }
   }
 
-  function formatDate(isoDate: string): string {
-    try {
-      return new Date(isoDate).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return isoDate;
-    }
-  }
 </script>

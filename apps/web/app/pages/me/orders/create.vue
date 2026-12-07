@@ -397,6 +397,7 @@
   import { computed, onMounted, ref } from "vue";
   import { useRoute } from "#imports";
   import { useApi } from "~/composables/use-api";
+  import { formatVnd } from "~/utils/formatters";
 
   definePageMeta({
     middleware: ["user-auth"],
@@ -501,10 +502,6 @@
       // Bỏ qua nếu chưa có gói đang dùng
     }
   });
-
-  function formatVnd(amount: number): string {
-    return `${new Intl.NumberFormat("vi-VN").format(amount)} ₫`;
-  }
 
   async function copyField(fieldKey: string, text: string): Promise<void> {
     try {

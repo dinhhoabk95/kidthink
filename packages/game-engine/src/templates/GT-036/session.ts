@@ -2,6 +2,7 @@ import type { AgeBand } from "#src/contracts/types";
 import {
   ACTION_CORRECT,
   ACTION_IGNORED,
+  ACTION_QUIET_OK,
   type ActionResult,
   type GameAction,
   type HintDemoStep,
@@ -281,6 +282,10 @@ export class GT036Session extends TemplateGameSession<
   }
 
   setPointerOver(x: number, y: number): void {
+    if (this.isWin || this.isWon) {
+      this.clearPointerOver();
+      return;
+    }
     const clock = getGT036Clock(this);
     if (this.isClearVisible && this.clearSlot) {
       const clearHit = findHitSlotIndex(
@@ -345,7 +350,7 @@ export class GT036Session extends TemplateGameSession<
         return this.validateRemoveElement(data);
       case "clear_track":
       case "clear":
-        return this.hasPlaced ? ACTION_CORRECT : ACTION_IGNORED;
+        return this.hasPlaced ? ACTION_QUIET_OK : ACTION_IGNORED;
       case "submit_creation":
       case "submit":
         return this.validateSubmitCreation();
@@ -566,6 +571,9 @@ export class GT036Session extends TemplateGameSession<
   }
 
   override toAction(gesture: Gesture): GameAction | null {
+    if (this.isWin || this.isWon) {
+      return null;
+    }
     return resolveGT036GestureAction({
       gesture,
       slots: this.slots,

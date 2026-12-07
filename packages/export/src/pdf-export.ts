@@ -10,11 +10,12 @@ import {
 import { createRepositories } from "@mindkid/db/repositories";
 import { ExportNotFoundError } from "@mindkid/errors/account";
 import { TokenExpiredError } from "@mindkid/errors/auth";
+import { isAppError } from "@mindkid/errors/base";
 import {
   EntitlementRequiredError,
   QuotaExceededError,
 } from "@mindkid/errors/billing";
-import { PayloadTooLargeError } from "@mindkid/errors/common";
+import { PayloadTooLargeError, ValidationError } from "@mindkid/errors/common";
 import { PersonalCurriculumNotFoundError } from "@mindkid/errors/curriculum";
 import { enqueue } from "@mindkid/queue";
 import { storage } from "@mindkid/storage";
@@ -121,27 +122,28 @@ export async function requestExportJob(
     );
   }
 
-  // 2. Monthly Quota check (BR-PDF-02)
-  const currentUsage = await getUserMonthlyExportCount(userId);
-  if (currentUsage >= MONTHLY_PDF_EXPORT_QUOTA) {
-    throw new QuotaExceededError(
-      `Đã đạt giới hạn tối đa ${MONTHLY_PDF_EXPORT_QUOTA} lượt xuất PDF trong tháng này.`
-    );
+  // 2. Validate kind & verify refId exists and belongs to user
+  if (kind !== "curriculum_plan") {
+    throw new ValidationError("Loại tài liệu xuất này hiện chưa được hỗ trợ.");
   }
+  // Throws NOT_FOUND if not found or belongs to another user
+  await loadLessonPlanForExport(userId, refId);
 
-  // 3. Verify refId exists and belongs to user
-  if (kind === "curriculum_plan") {
-    // Throws NOT_FOUND if not found or belongs to another user
-    await loadLessonPlanForExport(userId, refId);
-  } else {
-    throw new Error(`Loại xuất ${kind} chưa được hỗ trợ renderer.`);
-  }
-
-  // 4. Reserve quota & insert queued export job
-  const createdJob = await repos.exports.createJob({
-    userId,
-    kind: EXPORT_JOB_KIND_CODEC.toCode(kind),
-    refId,
+  // 3. Monthly Quota check + reserve quota atomically (BR-PDF-02)
+  const db = getDb();
+  const createdJob = await db.transaction(async (tx) => {
+    const currentUsage = await getUserMonthlyExportCount(userId, tx);
+    if (currentUsage >= MONTHLY_PDF_EXPORT_QUOTA) {
+      throw new QuotaExceededError(
+        `Đã đạt giới hạn tối đa ${MONTHLY_PDF_EXPORT_QUOTA} lượt xuất PDF trong tháng này.`
+      );
+    }
+    const txRepos = createRepositories(tx);
+    return await txRepos.exports.createJob({
+      userId,
+      kind: EXPORT_JOB_KIND_CODEC.toCode(kind),
+      refId,
+    });
   });
 
   // 5. Enqueue background job (BR-PDF-01)
@@ -335,11 +337,12 @@ export async function processPdfRenderJob(
   } catch (error) {
     // BR-IMG-14: PDF vượt giới hạn lưu trữ là lỗi xác định — thử lại không đổi kết quả.
     const isTooLarge = error instanceof PayloadTooLargeError;
-    let errorMessage = "Đã xảy ra lỗi trong quá trình xuất PDF.";
+    let errorMessage =
+      "Đã xảy ra lỗi hệ thống khi tạo tệp PDF. Vui lòng thử lại sau.";
     if (isTooLarge) {
       errorMessage =
         "Tệp PDF vượt quá giới hạn lưu trữ cho phép (khoảng 1,9 MB). Hãy rút gọn giáo án rồi xuất lại.";
-    } else if (error instanceof Error) {
+    } else if (isAppError(error)) {
       errorMessage = error.message;
     }
     await recordPdfRenderFailure(db, job, errorMessage);

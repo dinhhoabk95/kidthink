@@ -66,14 +66,6 @@ export const CELL_CEILINGS: CellCeilingTable = {
   },
 };
 
-/** Trần của một chiều ở một band; `undefined` nếu band bị cấm với engine đó. */
-export function cellCeilingOf(
-  ceiling: BandCeiling,
-  band: AgeBand
-): number | undefined {
-  return ceiling[band];
-}
-
 /** Trần chặt nhất qua mọi band được phép của chiều đó. */
 export function strictestCellCeiling(ceiling: BandCeiling): number {
   const values = Object.values(ceiling);

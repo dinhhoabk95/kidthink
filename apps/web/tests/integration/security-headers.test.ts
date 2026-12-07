@@ -101,6 +101,20 @@ describe("security-headers middleware", () => {
       false
     );
   });
+
+  it("enforces Cache-Control: private, no-store on /api/users/*, /api/managers/*, and /api/auth/*", () => {
+    for (const path of [
+      "/api/users/curricula/abc/offline-pack",
+      "/api/users/data-export",
+      "/api/managers/orders/abc/proof-url",
+      "/api/auth/users/get-session",
+    ]) {
+      expect(runMiddleware(path).get("cache-control"), path).toBe(
+        "private, no-store"
+      );
+    }
+    expect(runMiddleware("/api/guest/themes").has("cache-control")).toBe(false);
+  });
 });
 
 const SCRIPT_SRC = /"script-src":\s*\[([\s\S]*?)\]/;

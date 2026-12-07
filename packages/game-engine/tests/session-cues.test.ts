@@ -173,13 +173,12 @@ describe("BR-FBK-16 — khung chuyện đọc một lần ở vòng đầu", () 
     return runner;
   }
 
-  it("vòng đầu, mở vòng: khung chuyện đứng trước câu dẫn", () => {
+  it("vòng đầu, mở vòng: bỏ qua khung chuyện, giữ nguyên câu dẫn ngắn gọn (BR-FBK-16)", () => {
     const runner = runnerWith("Gấu Con đi chợ.", 2);
 
-    expect(runner.spokenPromptFor("Chọn quả táo", "round_open")).toEqual([
-      "Gấu Con đi chợ.",
-      "Chọn quả táo",
-    ]);
+    expect(runner.spokenPromptFor("Chọn quả táo", "round_open")).toBe(
+      "Chọn quả táo"
+    );
   });
 
   it("nghe lại chỉ đọc câu dẫn", () => {

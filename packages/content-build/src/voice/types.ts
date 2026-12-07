@@ -3,7 +3,6 @@ export const VOICE_CATEGORIES = [
   "gt000_step",
   "skill_item",
   "encouragement",
-  "koguma_guide",
   "kid_ui",
 ] as const;
 

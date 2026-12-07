@@ -40,7 +40,7 @@ const WHITESPACE_REGEX = /\s+/;
  * Generates a deterministic 1536-dimensional embedding vector for text.
  * Suitable for local integration tests and offline environments (BR-TST-03).
  */
-export function createDeterministicEmbedding(
+function createDeterministicEmbedding(
   text: string,
   dimensions = DEFAULT_EMBEDDING_DIMENSION
 ): number[] {

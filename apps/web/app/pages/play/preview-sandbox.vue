@@ -82,6 +82,9 @@
   }
 
   function handleRoundWon(): void {
+    if (engine) {
+      engine.acceptingInput = false;
+    }
     engine?.audio.playRoundCompleteSound();
     feedbackOverlay.celebrate(
       currentConfig?.age_band ?? "4-5",
@@ -508,6 +511,7 @@
     window.removeEventListener("message", handleMessage);
     window.removeEventListener("resize", handleResize);
     clearTimeout(resizeTimer);
+    gesture.destroy();
     const previous = engine;
     engine = null;
     previous?.destroy();

@@ -7,10 +7,10 @@ import {
 
 /** BR-FBK-16 + BR-E018-05 — lượt đọc mở vòng của Studio preview. */
 describe("round-open narration", () => {
-  it("khung chuyện đứng trước câu dẫn", () => {
+  it("BR-FBK-16: tắt tự động phát khung chuyện, chỉ giữ câu dẫn", () => {
     expect(
       composeRoundOpenSpeech({ storyLine: () => "Có chú mèo." }, "Chọn táo")
-    ).toEqual(["Có chú mèo.", "Chọn táo"]);
+    ).toBe("Chọn táo");
   });
 
   it("không có chuyện: chỉ câu dẫn", () => {
@@ -32,7 +32,7 @@ describe("round-open narration", () => {
       },
       { settle }
     );
-    expect(spoken).toEqual([["Chuyện.", "Chọn"], "Con mèo"]);
+    expect(spoken).toEqual(["Chọn", "Con mèo"]);
     expect(settle).toHaveBeenCalledTimes(1);
   });
 

@@ -353,7 +353,7 @@ describe("GT-025 — tìm điểm khác nhau trên bề mặt web (BR-E025, BR-P
     if (!firstObj) {
       throw new Error("Missing resolved object");
     }
-    session.setPointerOver({ x: firstObj.x, y: firstObj.y });
+    session.setPointerOver(firstObj.x, firstObj.y);
     expect(session.getView().entities[0]?.state).toBe("active");
 
     const ctx = get2DContext();

@@ -26,7 +26,7 @@ const FORBIDDEN_CLAIMS = [
 ] as const;
 
 describe("Dòng chương trình Toàn diện / Chuyên sâu (BR-CMP-01..08)", () => {
-  it("BR-CMP-01: hợp 24 lộ trình trong ALL_ROADMAPS phủ trọn 76/76 strands (0 strand bị bỏ rơi)", () => {
+  it("BR-CMP-01: hợp 18 lộ trình trong ALL_ROADMAPS phủ trọn 76/76 strands (0 strand bị bỏ rơi)", () => {
     const coveredStrands = new Set<string>();
     for (const roadmap of ALL_ROADMAPS) {
       for (const week of roadmap.weeks) {
@@ -84,7 +84,7 @@ describe("Dòng chương trình Toàn diện / Chuyên sâu (BR-CMP-01..08)", ()
     }
   });
 
-  it("BR-CMP-04 & BR-CMP-07: sổ cầu đạt 0 nợ trên cả 24 lộ trình và 6 khoá standard mới không chứa bất kỳ item premium nào", () => {
+  it("BR-CMP-04 & BR-CMP-07: sổ cầu đạt 0 nợ trên cả 18 lộ trình và 6 khoá standard mới không chứa bất kỳ item premium nào", () => {
     const ledger = loadContentDemandLedger();
     expect(ledger.summary).toHaveLength(ALL_ROADMAPS.length);
 

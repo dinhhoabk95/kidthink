@@ -10,9 +10,9 @@ import {
   type LearningApproach,
   type Lesson,
   resolveFeatureAccess,
-} from "@mindkid/shared";
+} from "@mindkid/shared/client";
 import { parseTaxonomyKey } from "../domains/keys.js";
-import { getPublicMoetThemesForTrack } from "../koguma-catalog.js";
+import { getPublicMoetThemesForDuration } from "../preschool-themes.js";
 
 /**
  * Tiến trình mở (change `product-map`, spec `progression`): free-play là mặc định,
@@ -346,7 +346,7 @@ export interface ProgramDefinition {
 export function buildThemeProgram(
   lessonKeysByTheme: Readonly<Record<string, readonly string[]>> = {}
 ): ProgramDefinition {
-  const themes = getPublicMoetThemesForTrack("year_36w");
+  const themes = getPublicMoetThemesForDuration(36);
   return {
     key: "year-theme-map",
     title_vi: "Lộ trình theo chủ đề tuần",

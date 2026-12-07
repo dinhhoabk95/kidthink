@@ -74,7 +74,7 @@ function stopMediaStream(stream: MediaStreamLike): void {
   }
 }
 
-function browserMediaDevices(): MediaDevicesLike | null {
+export function browserMediaDevices(): MediaDevicesLike | null {
   if (typeof navigator === "undefined") {
     return null;
   }

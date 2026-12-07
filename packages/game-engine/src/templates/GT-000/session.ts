@@ -4,7 +4,7 @@ import {
   type GameAction,
   TemplateGameSession,
 } from "#src/game-session";
-import type { EngineView, Gesture } from "#src/interaction";
+import type { EngineView, Gesture, PlayVerb } from "#src/interaction";
 import type { Slot } from "#src/layout/types";
 import type { GT000ResolvedVisual } from "#src/render/gt-000-scene-shapes.js";
 import {
@@ -110,13 +110,19 @@ export class GT000Session extends TemplateGameSession<
   hoveredSlotIndex: number | null = null;
   pointerHoverPoint: { readonly x: number; readonly y: number } | null = null;
   private readonly ttsMissReported = new Set<string>();
-  private storyIntroSpoken = false;
-  private readonly spokenSegmentCues = new Set<number>();
-  private pendingMilestoneLine: string | undefined;
 
-  readonly audio = new AudioController();
+  audio = new AudioController();
+  private ownsAudio = true;
   audioPromptCalled = false;
   lastTtsUsed = false;
+
+  setSharedAudio(audio: AudioController): void {
+    if (this.ownsAudio && this.audio !== audio) {
+      this.audio.dispose();
+    }
+    this.audio = audio;
+    this.ownsAudio = false;
+  }
 
   private allSteps: GT000Step[] = [];
   private normalizedSegments: GT000Segment[] = [];
@@ -191,9 +197,6 @@ export class GT000Session extends TemplateGameSession<
     this.particles.length = 0;
     this.echoReplayCounts.clear();
     this.ttsMissReported.clear();
-    this.storyIntroSpoken = false;
-    this.spokenSegmentCues.clear();
-    this.pendingMilestoneLine = undefined;
     this.advancePending = false;
     this.pageTurnMs = 0;
     this.mood.clear();
@@ -242,27 +245,7 @@ export class GT000Session extends TemplateGameSession<
   }
 
   private consumeStepLeadInPrefix(): readonly string[] | undefined {
-    const parts: string[] = [];
-    if (this.pendingMilestoneLine) {
-      parts.push(this.pendingMilestoneLine);
-      this.pendingMilestoneLine = undefined;
-    }
-    if (!this.storyIntroSpoken && this.currentStepIndex === 0) {
-      this.storyIntroSpoken = true;
-      parts.push(this.storyLine());
-    }
-    if (
-      this.currentSegmentStepIndex === 0 &&
-      !this.spokenSegmentCues.has(this.currentSegmentIndex)
-    ) {
-      this.spokenSegmentCues.add(this.currentSegmentIndex);
-      const cue =
-        this.normalizedSegments[this.currentSegmentIndex]?.scene_cue?.trim();
-      if (cue) {
-        parts.push(cue);
-      }
-    }
-    return parts.length > 0 ? parts : undefined;
+    return undefined;
   }
 
   private updateCurrentStepLayout(): void {
@@ -303,7 +286,13 @@ export class GT000Session extends TemplateGameSession<
   }
 
   override isAcceptingInput(): boolean {
-    return !(this.stepPromptPending || this.advancePending);
+    return !(this.stepPromptPending || this.advancePending || this.isWon);
+  }
+
+  override acceptedVerbs(): readonly PlayVerb[] {
+    return this.steps[this.currentStepIndex]?.action === "link"
+      ? ["tap", "drop", "commit"]
+      : ["tap", "commit"];
   }
 
   override storyLine(): string {
@@ -574,7 +563,6 @@ export class GT000Session extends TemplateGameSession<
     }
 
     if (this.currentSegmentIndex + 1 < this.normalizedSegments.length) {
-      this.pendingMilestoneLine = currentSeg?.milestone_line?.trim();
       this.currentSegmentIndex += 1;
       this.currentSegmentStepIndex = 0;
       this.pageTurnMs = BOOK_TURN_DURATION_MS;
@@ -608,7 +596,11 @@ export class GT000Session extends TemplateGameSession<
   }
 
   override destroy(): void {
-    this.audio.dispose();
+    if (this.ownsAudio) {
+      this.audio.dispose();
+    } else {
+      this.audio.stopVoice();
+    }
     super.destroy();
   }
 
@@ -784,8 +776,7 @@ export class GT000Session extends TemplateGameSession<
       this.logicSpace,
       this.stepCache.promptText,
       this.stepCache.layout?.interactiveZone,
-      resolveStoryContext(this.content)?.resolution_line ??
-        DEFAULT_COMPLETION_LINE
+      DEFAULT_COMPLETION_LINE
     );
   }
 

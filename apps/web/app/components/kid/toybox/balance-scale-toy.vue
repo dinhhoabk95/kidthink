@@ -328,7 +328,7 @@
 <script lang="ts" setup>
   /**
    * Bàn Cân Gỗ Bập Bênh Quả Quê (`balance-scale`, `montessori-toybox.md`).
-   * Phủ hoạt động *Omosa Hikaku* (`重さの比較`, `KGM-029` & `KGM-063`):
+   * Phủ hoạt động so sánh nặng nhẹ trực quan:
    * ẩn toàn bộ chữ số cân nặng trừu tượng (`BR-TBX-05`), không trạng thái sai (`BR-TBX-01`).
    */
   import BrandEmoji from "@mindkid/ui/brand-emoji";

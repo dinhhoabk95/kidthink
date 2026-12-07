@@ -478,20 +478,3 @@ export function drawMirroredSlotItem(
     drawCheckMark(ctx, slot);
   }
 }
-
-export function drawSlotItems(
-  ctx: CanvasRenderingContext2D,
-  rs: RenderSystem,
-  slots: readonly Slot[],
-  items: readonly RenderItem[],
-  shape: "circle" | "square" = "circle"
-): void {
-  const count = Math.min(slots.length, items.length);
-  for (let i = 0; i < count; i++) {
-    const slot = slots[i];
-    const item = items[i];
-    if (slot && item) {
-      drawSlotItem(ctx, rs, slot, item, shape);
-    }
-  }
-}

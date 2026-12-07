@@ -72,23 +72,11 @@ export const FEEDBACK_TABLE: Record<FeedbackState, FeedbackConfig> = {
 export const COMPLIMENTS = [
   "Giỏi quá!",
   "Đúng rồi!",
-  "Bé làm được rồi!",
   "Tuyệt vời!",
-  "Bé thật chăm chỉ!",
-  "Khéo tay quá nha!",
-  "Mắt tinh quá ta!",
-  "Hay quá bé ơi!",
-  "Hoan hô bé ngoan!",
+  "Hoan hô!",
 ] as const;
 
-export const RETRY_ENCOURAGEMENTS = [
-  "Thử lại nhé!",
-  "Gần đúng rồi!",
-  "Bé thử chỗ khác xem?",
-  "Chậm rãi thử lại nha!",
-  "Bình tĩnh nhìn kỹ nhé!",
-  "Cố lên nào bé ơi!",
-] as const;
+export const RETRY_ENCOURAGEMENTS = ["Thử lại nhé!", "Gần đúng rồi!"] as const;
 
 /**
  * mp3 giọng cô cho từng câu của `RETRY_ENCOURAGEMENTS` (cùng chỉ số), suy từ chính

@@ -7,14 +7,13 @@ mvp: false
 phase: P4
 reviewed: 2026-11-18
 owns:
-  - Dòng chương trình Toàn diện / Chuyên sâu (MOET × Koguma × Montessori) gồm 9 lộ trình nhịp 5 buổi/tuần cho ba độ tuổi 3-4, 4-5, 5-6
+  - Dòng chương trình Toàn diện / Chuyên sâu (MOET × Montessori) gồm 9 lộ trình nhịp 5 buổi/tuần cho ba độ tuổi 3-4, 4-5, 5-6
   - Luật phủ trọn 76/76 strand trên tập hợp lộ trình chính thức (zeroRoadmapStrands === 0)
   - Luật phân tầng access_tier (standard cho khoá 12 tuần trọng tâm, premium cho lộ trình cả năm 36 tuần × 5 buổi) và an toàn bậc truy cập item bên trong khoá standard
   - Quy tắc tổ chức tiết introduce + offscreen kết hợp đồng hành cha mẹ cho nhóm kỹ năng cảm quan xúc giác và diễn đạt hội thoại mở
 depends_on:
   - CURRICULUM-MODEL
   - LEARNING-ROADMAP-MODEL
-  - KOGUMA-CURRICULUM-PROGRAM
   - PRESCHOOL-AGE-BANDS
   - CONTENT-THEME-REGISTRY
   - GAME-LEVEL-MODEL
@@ -25,9 +24,9 @@ depends_on:
 
 ## 1. Objective
 
-Mười lăm lộ trình đầu tiên trong `ALL_ROADMAPS` (gồm 9 lộ trình cơ bản và 6 lộ trình Koguma-VN nhịp 3 buổi/tuần) mới xếp lịch trực tiếp cho **110 / 443 kỹ năng** và để trống **24 / 76 nhánh kỹ năng (`STRANDS`)**, bao gồm nhiều nhánh nền tảng tiền tiểu học và kỹ năng sống mầm non Việt Nam như tách–gộp cấu tạo số (`C1.NCOMP`), số thứ tự (`C1.ORD`), dữ liệu biểu đồ (`C1.DAT`), bảng 29 chữ cái (`C5.ALP`), thanh điệu & dấu thanh (`C5.TON`, `C5.TMK`), chữ ghép & đọc tiếng–từ (`C5.DGR`, `C5.WRD`), tiền tập viết & khái niệm chữ viết (`C5.WRT`, `C5.PRN`), tư duy tập hợp & thuật toán (`C3.SET`, `C3.ALG`), tự giám sát & khởi xướng (`C6.MON`, `C6.INI`), cùng thế giới sống – an toàn giao thông – quê hương – môi trường (`C4.LIV`, `C4.SAF`, `C4.HOM`, `C4.ECO`, `C4.OBS`, `C4.TAC`, `C4.TOO`).
+Chín lộ trình cơ bản đầu tiên trong `ALL_ROADMAPS` mới xếp lịch trực tiếp cho một phần kỹ năng và để trống một số nhánh nền tảng tiền tiểu học và kỹ năng sống mầm non Việt Nam như tách–gộp cấu tạo số (`C1.NCOMP`), số thứ tự (`C1.ORD`), dữ liệu biểu đồ (`C1.DAT`), bảng 29 chữ cái (`C5.ALP`), thanh điệu & dấu thanh (`C5.TON`, `C5.TMK`), chữ ghép & đọc tiếng–từ (`C5.DGR`, `C5.WRD`), tiền tập viết & khái niệm chữ viết (`C5.WRT`, `C5.PRN`), tư duy tập hợp & thuật toán (`C3.SET`, `C3.ALG`), tự giám sát & khởi xướng (`C6.MON`, `C6.INI`), cùng thế giới sống – an toàn giao thông – quê hương – môi trường (`C4.LIV`, `C4.SAF`, `C4.HOM`, `C4.ECO`, `C4.OBS`, `C4.TAC`, `C4.TOO`).
 
-Spec này thiết lập **Dòng chương trình Toàn diện / Chuyên sâu** (*MOET × Koguma × Montessori*) gồm **9 lộ trình mới nhịp 5 buổi/tuần**:
+Spec này thiết lập **Dòng chương trình Toàn diện / Chuyên sâu** (*MOET × Montessori*) gồm **9 lộ trình mới nhịp 5 buổi/tuần**:
 
 - **3 lộ trình trọn năm học chuyên sâu (`RM-3-4-toan-dien-year-01`, `RM-4-5-toan-dien-year-01`, `RM-5-6-toan-dien-year-01`):** 36 tuần × 5 buổi/tuần = 180 buổi (`access_tier: "premium"`), bám sát 10 chủ đề năm học Giáo dục Mầm non Việt Nam và phủ sâu ~48–56 kỹ năng mỗi năm học.
 - **6 lộ trình ngắn hạn 12 tuần trọng tâm (`access_tier: "standard"`, 12 tuần × 5 buổi/tuần = 60 buổi):** chia thành hai nhánh cân bằng mỗi độ tuổi:
@@ -50,7 +49,7 @@ Spec này thiết lập **Dòng chương trình Toàn diện / Chuyên sâu** (*
 |---|---|---|
 | `packages/content/src/roadmaps/rm-*-toan-dien-*.ts` | Người biên soạn | 9 lộ trình thuộc `COMPREHENSIVE_ROADMAPS` và `ALL_ROADMAPS` |
 | `packages/content/src/skills/c1..c6/*.ts` | Người biên soạn | Bổ sung `SkillLevelPlan` chất lượng cao lấp đủ `content-demand.json` |
-| `packages/taxonomy/src/koguma-catalog.ts` | Hệ thống | Nhận diện track hiển thị lộ trình giàu thông tin và 10 chủ đề GDMN |
+| `packages/taxonomy/src/preschool-themes.ts` | Hệ thống | Cung cấp 10 chủ đề GDMN Việt Nam và chuẩn hoá mã lộ trình |
 | `/programs`, `/programs/{code}` | Guest, User | Bộ lọc dòng chương trình Toàn diện / Chuyên sâu và trang chi tiết tuần học |
 
 ## 4. Main flow
@@ -77,7 +76,7 @@ Spec này thiết lập **Dòng chương trình Toàn diện / Chuyên sâu** (*
 | `BR-CMP-03` | Sáu lộ trình ngắn hạn `RM-{band}-toan-dien-ngon-ngu-kham-pha-01` và `RM-{band}-toan-dien-toan-logic-01` có `duration_weeks = 12`, `sessions_per_week = 5`, `access_tier = "standard"`, mỗi lộ trình phủ đủ 6/6 miền năng lực (`BR-CRM-08`) và không miền nào vượt 40% (`BR-CRM-07`) | Giúp phụ huynh gói Tiêu chuẩn tiếp cận đầy đủ các nhánh Tiền đọc viết, Khám phá – An toàn, Toán cấu tạo số và Tư duy thuật toán qua các khoá 3 tháng cân bằng |
 | `BR-CMP-04` | Mọi `game_level` được gán trong `filled_by` của `content-demand.json` cho bất kỳ lộ trình nào có `access_tier = "standard"` BẮT BUỘC có `access_tier` thuộc `["free", "login", "standard"]` | Ngăn lỗi khoá giữa chừng trong `curriculum-player` khi học sinh gói `PKG-standard` gặp phải item đơn lẻ mang bậc `premium` |
 | `BR-CMP-05` | Các kỹ năng thuộc `C4.TAC` (xúc giác – trọng giác), `C5.DES` (miêu tả lời nói) và `C5.PRA` (giao tiếp hội thoại) khi đưa vào lộ trình phải gắn với tiết `introduce` và `offscreen` kèm mô tả hoạt động tương tác thực tế cùng người lớn trong mục tiêu tuần | Trung thực với giới hạn của màn hình cảm ứng 2D ở Phase 1, biến thiết bị thành cầu nối khơi gợi tương tác đời thực giữa cha mẹ và trẻ |
-| `BR-CMP-06` | Bổ sung `COMPREHENSIVE_ROADMAPS` (9 phần tử) theo nguyên tắc cộng thêm thuần tuý; CẤM xoá, đổi mã hoặc sửa danh sách tiết của 15 lộ trình đã phát hành (`BR-LRM-10`, `BR-KGM-10`) và không tạo DB migration mới | Bảo toàn lịch sử ghi danh của trẻ đang học và an toàn tuyệt đối cho vận hành cơ sở dữ liệu |
+| `BR-CMP-06` | Bổ sung `COMPREHENSIVE_ROADMAPS` (9 phần tử) theo nguyên tắc cộng thêm thuần tuý; giữ ổn định danh sách tiết của 9 lộ trình nền đã phát hành (`BR-LRM-10`) và không tạo DB migration mới | Bảo toàn lịch sử ghi danh của trẻ đang học và an toàn tuyệt đối cho vận hành cơ sở dữ liệu |
 | `BR-CMP-07` | Toàn bộ 24 lộ trình trong `ALL_ROADMAPS` BẮT BUỘC đạt `debt_cells = 0` trong `content-demand.json` và 100% game levels mới bổ sung phải vượt qua Cổng 0..9 của `check-seed-gates` | Không cho phép phát hành lộ trình rỗng hoặc màn chơi kém chất lượng để chạy theo số lượng |
 | `BR-CMP-08` | Toàn bộ `title`, `description` và `week.goal` của 9 lộ trình mới chỉ mô tả hoạt động khám phá, thực hành và đồng hành, CẤM dùng từ ngữ cam kết thành tựu hay hứa hẹn tăng trí thông minh (`BR-PSH-06`, `BR-LND-06`, `BR-PED-01`) | Giữ chuẩn mực trung thực khoa học và tuân thủ cổng kiểm duyệt ngôn ngữ trang công khai |
 
@@ -90,7 +89,7 @@ Không thay đổi schema cơ sở dữ liệu (`packages/db/`). Cấu trúc d�
   - `RM-3-4-toan-dien-ngon-ngu-kham-pha-01`, `RM-4-5-toan-dien-ngon-ngu-kham-pha-01`, `RM-5-6-toan-dien-ngon-ngu-kham-pha-01` (`12w × 5b`, `standard`)
   - `RM-3-4-toan-dien-toan-logic-01`, `RM-4-5-toan-dien-toan-logic-01`, `RM-5-6-toan-dien-toan-logic-01` (`12w × 5b`, `standard`)
 - **Mở rộng nhận diện chương trình giàu ngữ cảnh tại `@mindkid/taxonomy`:**
-  - Bổ sung hàm `isComprehensiveProgramCode(code)` và `isEnrichedSyllabusProgramCode(code)` để giao diện `/programs` phân nhóm bộ lọc và hiển thị lịch trình 10 chủ đề GDMN kèm gợi ý vật thật cho cả dòng Koguma-VN lẫn dòng Toàn diện / Chuyên sâu mà giữ nguyên chữ ký hàm `isKogumaProgramCode` hiện hữu.
+  - Sử dụng `getPublicMoetThemesForDuration(durationWeeks)` để giao diện `/programs` phân nhóm bộ lọc và hiển thị lịch trình 10 chủ đề GDMN cho dòng Toàn diện / Chuyên sâu.
 
 ## 8. API contract
 

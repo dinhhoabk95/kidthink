@@ -7,7 +7,10 @@ import {
   assertRequestBodySize,
   assertSameOriginRequest,
 } from "#server/utils/auth-runtime";
-import { readBoundedRawBody } from "#server/utils/bounded-body";
+import {
+  hasReadableRequestStream,
+  readBoundedRawBody,
+} from "#server/utils/bounded-body";
 
 /**
  * Middleware phổ quát bảo vệ request cho mọi `/api/*` — Task #264, BR-CSRF-02, BR-SEC-13.
@@ -67,13 +70,13 @@ export default defineEventHandler((event): Promise<void> | undefined => {
   const maxBytes = resolveRequestBodySizeLimit(pathname);
   if (maxBytes !== null) {
     assertRequestBodySize(event, maxBytes);
-    if (!event.node.req.headers["content-length"]) {
-      // Chặn cross-site TRƯỚC khi đọc thân: không tốn tài nguyên đọc body của kẻ tấn công.
-      assertSameOriginRequest(event);
-      return assertActualBodySize(event, maxBytes);
-    }
   }
 
   // 2. Kiểm tra same-origin / CSRF bảo vệ mutation (T3.1a, BR-CSRF-02, S1)
+  // Chặn cross-site TRƯỚC khi đọc thân: không tốn tài nguyên đọc body của kẻ tấn công.
   assertSameOriginRequest(event);
+
+  if (maxBytes !== null && hasReadableRequestStream(event)) {
+    return assertActualBodySize(event, maxBytes);
+  }
 });

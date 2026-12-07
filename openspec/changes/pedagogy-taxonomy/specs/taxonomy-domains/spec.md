@@ -2,7 +2,7 @@
 
 ### Requirement: Cây kiến thức năm cấp bằng từ khóa
 Taxonomy SHALL có năm cấp `domain → strand → skill → objective → lesson`. Khóa của mỗi nút SHALL là slug tiếng Anh kebab-case, nối cấp bằng dấu chấm (ví dụ `physical.gross-motor.balance`).
-Khóa SHALL NOT chứa chữ số định danh thứ tự (không `C1`, `W2`, `GT-001`, `KGM-001`).
+Khóa SHALL NOT chứa chữ số định danh thứ tự (không `C1`, `W2`, `GT-001`, `LV-001`).
 
 #### Scenario: Khóa hợp lệ
 - **WHEN** nạp skill có khóa `language.phonological-awareness.rhyme`
@@ -73,10 +73,3 @@ Mọi skill legacy SHALL có đúng một khóa mới tương ứng.
 #### Scenario: Skill legacy được ánh xạ
 - **WHEN** chạy bước ánh xạ trên 444 skill legacy
 - **THEN** mỗi skill có đúng một khóa mới và không skill mới nào bị trùng khóa
-
-### Requirement: Chương trình Koguma gắn theo domain
-Chương trình `koguma-vn` SHALL giữ nguyên danh sách học phần nhưng mỗi học phần SHALL gắn với một skill theo khóa mới.
-
-#### Scenario: Học phần mồ côi
-- **WHEN** một học phần Koguma không có skill chính theo khóa mới
-- **THEN** cổng chương trình báo lỗi

@@ -7,7 +7,7 @@ const FORBIDDEN_RADIUS_REGEX = /\brounded-(?:md|lg)\b/;
 const PARENT_RELATIVE_IMPORT_REGEX = /from\s+["']\.\.\//;
 const HARDCODED_15_ROADMAPS_REGEX = /\b15\s+lộ trình\b/i;
 
-describe("Admin Read-Only Curriculum Catalog — Multi-Track Koguma-VN (HK1/HK2 & 36w Stage 1/2) & D1", () => {
+describe("Admin Read-Only Curriculum Catalog — Comprehensive & Standard Tracks", () => {
   const catalogPagePath = join(
     import.meta.dirname,
     "..",
@@ -23,7 +23,7 @@ describe("Admin Read-Only Curriculum Catalog — Multi-Track Koguma-VN (HK1/HK2 
     "..",
     "app",
     "components",
-    "curriculum-koguma-detail-modal.vue"
+    "curriculum-detail-modal.vue"
   );
 
   const catalogPageSource = readFileSync(catalogPagePath, "utf-8");
@@ -39,18 +39,16 @@ describe("Admin Read-Only Curriculum Catalog — Multi-Track Koguma-VN (HK1/HK2 
     expect(catalogPageSource).not.toMatch(HARDCODED_15_ROADMAPS_REGEX);
   });
 
-  it("renders Koguma 12w (HK1/HK2) and 36w (Stage 1/2) badges, track filters, and Kuno/MOET read-only metadata", () => {
-    expect(catalogPageSource).toContain("Koguma 36w · Chặng 1");
-    expect(catalogPageSource).toContain("Koguma 36w · Chặng 2");
-    expect(catalogPageSource).toContain("Koguma 12w · Học kỳ 1");
-    expect(catalogPageSource).toContain("Koguma 12w · Học kỳ 2");
+  it("renders Comprehensive 12w/36w badges, track filters, and MOET read-only metadata", () => {
+    expect(catalogPageSource).toContain("Toàn diện 36w");
+    expect(catalogPageSource).toContain("Chuyên sâu 12w");
     expect(catalogPageSource).toContain("admin-track-filter-");
-    expect(catalogPageSource).toContain("5 trụ cột K1–K5");
-    expect(detailModalSource).toContain("Koguma 36w · Năm học (Chặng 1)");
-    expect(detailModalSource).toContain("Koguma 36w · Năm học (Chặng 2)");
-    expect(detailModalSource).toContain("Koguma 12w · Học kỳ 1");
-    expect(detailModalSource).toContain("Koguma 12w · Học kỳ 2");
-    expect(detailModalSource).toContain("Cấu trúc 5 trụ cột Kuno (K1–K5)");
+    expect(catalogPageSource).toContain("6 miền năng lực C1–C6");
+    expect(detailModalSource).toContain("Toàn diện 36w · Năm học");
+    expect(detailModalSource).toContain("Chuyên sâu 12w · 5 buổi/tuần");
+    expect(detailModalSource).toContain(
+      "Cân bằng 6 miền năng lực tư duy (C1–C6)"
+    );
     expect(detailModalSource).toContain("10 chủ đề Giáo dục Mầm non Việt Nam");
   });
 

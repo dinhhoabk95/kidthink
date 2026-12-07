@@ -5,7 +5,7 @@ import type {
   ConceptSegment,
   ConceptStep,
   IntroSegmentEvent,
-} from "#src/primitives/intro/concept-rules";
+} from "#src/primitives/intro/concept-step-helpers";
 import { IntroPrimitive } from "#src/primitives/intro/intro-primitive";
 import {
   INTRO_PROMPT_SETTLE_TIMEOUT_MS,
@@ -15,7 +15,7 @@ import {
 import { AudioController } from "#src/systems/audio-controller";
 import type { TeacherVoiceText } from "#src/systems/teacher-voice";
 import { GT000_FIXTURES } from "#src/templates/GT-000/fixtures";
-import { GT000_STORY_LINE, GT000Session } from "#src/templates/GT-000/session";
+import { GT000Session } from "#src/templates/GT-000/session";
 import { STEP_PROMPT_SETTLE_TIMEOUT_MS } from "#src/templates/GT-000/step-renderers";
 import type {
   GT000Content,
@@ -414,7 +414,7 @@ function expectParts(
 function expectedParts(request: IntroSpeechRequest): (string | undefined)[] {
   switch (request.kind) {
     case "card":
-      return [...request.leadIn, request.line];
+      return [undefined];
     case "prompt":
       return request.line === undefined
         ? [...request.leadIn]
@@ -746,10 +746,8 @@ describe("intro/concept giọng đọc ≡ GT-000: khoá câu hỏi (BR-E000-12)
       tickOp(12_000),
     ]);
     expect(r.pair.primitive.isAcceptingInput()).toBe(true);
-    // chọn sai: lượt "đọc đích" cắt lượt câu hỏi cũ, onEnd của lượt cũ phải bị bỏ qua
     r.run([pick("num_2")]);
-    expect(r.pair.primitive.steps.isPromptPending).toBe(true);
-    expect(r.pair.primitive.isAcceptingInput()).toBe(false);
+    expect(r.pair.primitive.isAcceptingInput()).toBe(true);
     run("token cũ 2", FLAT_CONTENT, [
       FINISH,
       intent("advance"),
@@ -771,18 +769,18 @@ describe("intro/concept giọng đọc ≡ GT-000: khoá câu hỏi (BR-E000-12)
     expect(r.pair.voice.requests.length).toBe(1);
   });
 
-  it("bước không có câu hỏi nhưng có lời dẫn (khung chuyện) vẫn khoá và đọc lời dẫn", () => {
+  it("bước không có câu hỏi và không nối khung chuyện: không khoá input", () => {
     const content: GT000Content = {
       ...FLAT_CONTENT,
       steps: [recognise("num_1", ["num_2"]), present("num_1")],
     };
     const r = run("lời dẫn", content, []);
-    expect(r.pair.primitive.steps.isPromptPending).toBe(true);
-    expect(r.pair.voice.requests[0]?.leadIn).toEqual([GT000_STORY_LINE]);
-    r.run([FINISH, pick("num_1")]);
+    expect(r.pair.primitive.steps.isPromptPending).toBe(false);
+    expect(r.pair.voice.requests).toEqual([]);
+    r.run([pick("num_1")]);
   });
 
-  it("chọn sai: đọc lại đích rồi hỏi lại, khoá tới khi hỏi xong", () => {
+  it("chọn sai không khoá lại câu hỏi hay đọc đúp (BR-FBK-13)", () => {
     const r = run("sai", FLAT_CONTENT, [
       FINISH,
       intent("advance"),
@@ -791,12 +789,9 @@ describe("intro/concept giọng đọc ≡ GT-000: khoá câu hỏi (BR-E000-12)
       FINISH,
       pick("num_2"),
     ]);
-    expect(r.pair.primitive.steps.isPromptPending).toBe(true);
-    expect(r.pair.voice.requests.at(-1)?.kind).toBe("target-then-ask");
-    r.run([FINISH]);
-    expect(r.pair.voice.requests.at(-1)?.kind).toBe("prompt");
-    expect(r.pair.primitive.steps.isPromptPending).toBe(true);
-    r.run([FINISH, pick("num_1")]);
+    expect(r.pair.primitive.steps.isPromptPending).toBe(false);
+    expect(r.pair.primitive.isAcceptingInput()).toBe(true);
+    r.run([pick("num_1")]);
     expect(r.pair.primitive.steps.stepIndex).toBe(3);
   });
 
@@ -929,7 +924,7 @@ describe("intro/concept: cổng giọng không tuân hợp đồng vẫn an toà
     expect(p.steps.isPromptPending).toBe(true);
   });
 
-  it("onEnd muộn của câu hỏi cũ không mở khoá lượt hỏi sau chọn sai", () => {
+  it("giữ cổng an toàn khi chọn sai không gọi replayTargetThenAsk", () => {
     const voice = new LazyVoice();
     const p = new IntroPrimitive(
       { variant: "concept", steps, requiresReintro: false },
@@ -938,27 +933,12 @@ describe("intro/concept: cổng giọng không tuân hợp đồng vẫn an toà
     p.dispatch(act("commit", { intent: "advance" }));
     const askEnd = required(voice.ends.at(-1), "onEnd câu hỏi");
     p.tick(12_000);
-    p.dispatch(act("tap_item", { item_id: "num_2", asset_id: "num_2" }));
-    expect(p.steps.isPromptPending).toBe(true);
-    askEnd();
-    expect(p.steps.isPromptPending).toBe(true);
-  });
-
-  it("onEnd của lượt đọc đích gọi hai lần chỉ hỏi lại một lần", () => {
-    const voice = new LazyVoice();
-    const p = new IntroPrimitive(
-      { variant: "concept", steps, requiresReintro: false },
-      { voice }
-    );
-    p.dispatch(act("commit", { intent: "advance" }));
-    p.tick(12_000);
-    p.dispatch(act("tap_item", { item_id: "num_2", asset_id: "num_2" }));
-    const targetEnd = required(voice.ends.at(-1), "onEnd đọc đích");
     const before = voice.requests.length;
-    targetEnd();
-    targetEnd();
-    expect(voice.requests.length).toBe(before + 1);
-    expect(voice.requests.at(-1)?.kind).toBe("prompt");
+    p.dispatch(act("tap_item", { item_id: "num_2", asset_id: "num_2" }));
+    expect(p.steps.isPromptPending).toBe(false);
+    expect(voice.requests.length).toBe(before);
+    askEnd();
+    expect(p.steps.isPromptPending).toBe(false);
   });
 });
 
@@ -1069,8 +1049,8 @@ describe("intro/concept giọng đọc ≡ GT-000: chế độ giọng", () => {
   ];
 
   for (const mode of ["sync", "sync-spoke", "unavailable"] as const) {
-    it(`giọng ${mode}: onEnd đồng bộ, input không bị khoá`, () => {
-      const r = run(`giọng ${mode}`, FLAT_CONTENT, WALK, {}, mode);
+    it(`giọng ${mode}: onEnd đồng bộ, input không bị khoá trước khi thắng`, () => {
+      const r = run(`giọng ${mode}`, FLAT_CONTENT, WALK.slice(0, 4), {}, mode);
       expect(r.pair.primitive.isAcceptingInput()).toBe(true);
     });
   }
@@ -1135,30 +1115,24 @@ describe("intro/concept giọng đọc ≡ GT-000: phân đoạn, lời dẫn, t
     ]);
   });
 
-  it("lời dẫn: khung chuyện + lời dẫn cảnh (đã cắt khoảng trắng) ở bước đầu, một lần", () => {
+  it("lời dẫn: bỏ khung chuyện và lời dẫn cảnh dài dòng (BR-FBK-16)", () => {
     const r = run("lời dẫn đầu", SEGMENT_CONTENT, [FINISH]);
-    expect(r.pair.voice.requests[0]?.leadIn).toEqual([
-      GT000_STORY_LINE,
-      "Cảnh một",
-    ]);
+    expect(r.pair.voice.requests[0]?.leadIn).toEqual([]);
     r.run([intent("prev"), FINISH, intent("replay"), FINISH]);
     for (const request of r.pair.voice.requests.slice(1)) {
       expect(request.leadIn).toEqual([]);
     }
   });
 
-  it("lời mốc rỗng sau cắt không được đọc; lời mốc có chữ đọc trước phân đoạn kế", () => {
+  it("lời mốc không được đọc khi chuyển phân đoạn (BR-FBK-16)", () => {
     const r = run("lời mốc", SEGMENT_CONTENT, SEG_A_TO_B);
     const first = r.pair.voice.requests.at(-1);
-    expect(first?.leadIn).toEqual(["Xong phần một", "Cảnh hai"]);
+    expect(first?.leadIn).toEqual([]);
   });
 
-  it("khung chuyện lấy hook_line của nội dung khi có", () => {
+  it("hook_line không được đọc trước câu hỏi (BR-FBK-16)", () => {
     const r = run("hook", HOOK_CONTENT, [FINISH]);
-    expect(r.pair.voice.requests[0]?.leadIn).toEqual([
-      "Chuyện của cô Cú",
-      "Cảnh một",
-    ]);
+    expect(r.pair.voice.requests[0]?.leadIn).toEqual([]);
   });
 
   it("quay lại phân đoạn trước: con trỏ phân đoạn đồng bộ, lời dẫn không đọc lại", () => {
@@ -1209,9 +1183,9 @@ describe("intro/concept giọng đọc ≡ GT-000: phân đoạn, lời dẫn, t
     });
   }
 
-  it("bắt đầu giữa chừng: khung chuyện không đọc, lời dẫn cảnh của phân đoạn đó vẫn đọc", () => {
+  it("bắt đầu giữa chừng: không đọc khung chuyện hay lời dẫn cảnh dài dòng (BR-FBK-16)", () => {
     const r = run("giữa chừng", SEGMENT_CONTENT, [], { initial: 1 });
-    expect(r.pair.voice.requests[0]?.leadIn).toEqual(["Cảnh hai"]);
+    expect(r.pair.voice.requests[0]?.leadIn).toEqual([]);
     expect(r.pair.primitive.steps.stepIndex).toBe(5);
   });
 

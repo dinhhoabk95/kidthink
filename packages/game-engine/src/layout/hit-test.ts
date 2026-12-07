@@ -24,6 +24,8 @@ interface EntityBox {
   readonly y: number;
   readonly w: number;
   readonly h: number;
+  readonly hitW?: number;
+  readonly hitH?: number;
   /** Hình vùng chạm, mặc định `circle` (token tròn). Khay chữ nhật: `square`. */
   readonly hitShape?: HitShape;
 }
@@ -133,7 +135,12 @@ export function findHitEntity<T extends EntityBox>(
       continue;
     }
     const distSq = hitDistanceSq(
-      { x: entity.x, y: entity.y, hitW: entity.w, hitH: entity.h },
+      {
+        x: entity.x,
+        y: entity.y,
+        hitW: entity.hitW ?? entity.w,
+        hitH: entity.hitH ?? entity.h,
+      },
       x,
       y,
       entity.hitShape ?? "circle",

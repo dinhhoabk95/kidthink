@@ -2,13 +2,13 @@
 
 > **Trạng thái:** Đang triển khai — Hoàn tất Pha Kiến trúc Hợp đồng & Đường dẫn băm tất định (`voice-architect`); sẵn sàng cho Pha 0 Audition, CLI Kết xuất, Đấu nối Runtime & Cổng kiểm định
 > **Contract sở hữu:** [`../specs/04-play/play-narration.md`](../specs/04-play/play-narration.md) (`BR-PNR-01..12`)
-> **Kế thừa nền tảng:** [`315-koguma-vn-curriculum-and-ui-plan.md`](315-koguma-vn-curriculum-and-ui-plan.md) · [`314-preschool-kid-world-and-gameplay-redesign-plan.md`](314-preschool-kid-world-and-gameplay-redesign-plan.md)
+> **Kế thừa nền tảng:** [`314-preschool-kid-world-and-gameplay-redesign-plan.md`](314-preschool-kid-world-and-gameplay-redesign-plan.md)
 
 ---
 
 ## 1. Bối Cảnh, Hiện Trạng & Mục Tiêu Kiến Trúc
 
-Trẻ 3–6 tuổi trên bề mặt `/play/**` chưa biết đọc chữ; âm thanh lời dẫn của cô giáo là kênh giao tiếp chính yếu (`BR-PNR-01`). Sau khi hoàn tất 100 học phần Koguma-VN ở Task `#315`, kiểm toán thực tế toàn bộ corpus cho thấy khoảng trống lớn ở tầng giọng đọc:
+Trẻ 3–6 tuổi trên bề mặt `/play/**` chưa biết đọc chữ; âm thanh lời dẫn của cô giáo là kênh giao tiếp chính yếu (`BR-PNR-01`). Kiểm toán thực tế toàn bộ corpus cho thấy khoảng trống lớn ở tầng giọng đọc:
 
 ### 1.1 Số Đo Corpus Thực Tế
 - **Quy mô nội dung:** `443` kỹ năng (`skills.code`), `2.135` game level đã xuất bản với tổng cộng **`6.192` vòng chơi** trên `38` khuôn engine (`GT-000`…`GT-037`), trong đó riêng **`106` bài làm quen khái niệm `GT-000`** mang nhiều thẻ trình bày (`present`) và thẻ đọc theo (`echo`).
@@ -59,7 +59,7 @@ Trước khi sinh hàng loạt `~6.700` file, CLI chạy chế độ `--audition
 Kết quả Pha 0 xuất ra thư mục audition kèm bảng so sánh thời lượng, LUFS và độ tự nhiên để chốt engine mặc định cho profile `teacher-v1` (và cho phép cắm đa adapter trong CLI).
 
 **Chốt 2026-11-26:** engine duy nhất là `vieneu-myduyen` (Cấu hình A, giọng Mỹ Duyên). Toàn bộ `10.546` câu
-`teacher-v1` render lại ở speed `0.94`; riêng `koguma_guide` quá `30s` render ở `1.15` (`157` câu) và `1.3`
+`teacher-v1` render lại ở speed `0.94`; riêng nhóm hướng dẫn dài quá `30s` render ở `1.15` (`157` câu) và `1.3`
 (`42` câu) — không còn câu `missing`. `742` file kho cũ `d1–d6`, `common/numbers` cũng render lại cùng giọng,
 giữ nguyên path: text lấy theo mẫu tên file (`589`), sửa tay (`49`), còn lại từ transcript Whisper đã soát (`104`).
 

@@ -3,7 +3,7 @@
  *
  * Cây `domain → strand → skill → objective → lesson`; khóa là slug tiếng Anh
  * kebab-case nối cấp bằng dấu chấm, ví dụ `physical.gross-motor.balance`.
- * Khóa KHÔNG chứa chữ số định danh thứ tự (không `c3.s12`, `gt-001`, `kgm-001`):
+ * Khóa KHÔNG chứa chữ số định danh thứ tự (không `c3.s12`, `gt-001`, `lv-001`):
  * mã số chỉ còn trong bảng truy vết `legacy-map.json`.
  */
 
@@ -69,7 +69,7 @@ function reject(reason: KeyRejection, detail: string): ParsedKey {
 
 /**
  * Phân tích một khóa ở bất kỳ cấp nào (1-3 segment). Từ chối khóa mã số
- * (`c3.s12`, `gt-001`, `kgm-001`) và mọi segment không phải kebab-case chữ thường.
+ * (`c3.s12`, `gt-001`, `lv-001`) và mọi segment không phải kebab-case chữ thường.
  */
 export function parseTaxonomyKey(raw: string): ParsedKey {
   if (raw.length === 0) {

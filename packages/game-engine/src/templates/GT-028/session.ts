@@ -203,7 +203,7 @@ export class GT028Session extends TemplateGameSession<
       }
       return this.selectedItemIds.includes(id) && !this.difficulty.allow_undo
         ? ACTION_IGNORED
-        : ACTION_CORRECT;
+        : ACTION_QUIET_OK;
     }
     if (action.type === "submit_count" || action.type === "submit") {
       return this.getCurrentCount() === this.content.target_total

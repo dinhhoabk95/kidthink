@@ -49,12 +49,14 @@ export function factoryAssertRequestBodySize(
   maxBytes = DEFAULT_MAX_JSON_BODY_BYTES
 ): void {
   const rawLength = getHeader(event, "content-length");
-  if (
-    rawLength &&
-    INTEGER_TEXT.test(rawLength) &&
-    Number(rawLength) > maxBytes
-  ) {
-    throw new PayloadTooLargeError();
+  if (rawLength !== undefined) {
+    const trimmed = rawLength.trim();
+    if (
+      trimmed !== "" &&
+      (!INTEGER_TEXT.test(trimmed) || Number(trimmed) > maxBytes)
+    ) {
+      throw new PayloadTooLargeError();
+    }
   }
 }
 

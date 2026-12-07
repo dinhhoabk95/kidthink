@@ -216,7 +216,6 @@
   import {
     getMoetThemeById,
     getMoetThemeForWeek,
-    type KogumaUnitSummary,
   } from "@mindkid/taxonomy";
   import BrandEmoji from "@mindkid/ui/brand-emoji";
   import KidMascot from "~/components/kid/mascot.vue";
@@ -227,7 +226,6 @@
     readonly thumbnail_emoji: string;
     readonly status: "not_started" | "in_progress" | "completed";
     readonly is_current: boolean;
-    readonly koguma_unit?: KogumaUnitSummary | null;
   }
 
   export interface WindingThemeWeek {

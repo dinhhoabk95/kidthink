@@ -12,7 +12,7 @@ const ErrorLogsQuerySchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
   q: z.string().optional(),
-  limit: z.coerce.number().optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 
 export default defineEventHandler(async (event) => {

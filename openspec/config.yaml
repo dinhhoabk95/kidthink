@@ -11,9 +11,9 @@ context: |
 
   Quy ước đặt tên (BẮT BUỘC):
   - Mọi cấp bậc (domain, strand, skill, objective, lesson, zone, primitive, age profile...) dùng
-    từ khóa tiếng Anh dạng slug kebab-case, KHÔNG đánh mã số (không C1, W1, GT-001, KGM-001).
+    từ khóa tiếng Anh dạng slug kebab-case, KHÔNG đánh mã số (không C1, W1, GT-001, LV-001).
     Khóa phân cấp nối bằng dấu chấm, ví dụ `physical.gross-motor.balance`.
-  - Mã cũ (C1-C6, GT-xxx, KGM-xxx) chỉ xuất hiện trong bảng ánh xạ truy vết `legacy`.
+  - Mã cũ (C1-C6, GT-xxx) chỉ xuất hiện trong bảng ánh xạ truy vết `legacy`.
   - Chuỗi hiển thị cho người dùng bằng tiếng Việt; code, slug, enum, path bằng tiếng Anh.
 
   Ràng buộc chung cho mọi spec:

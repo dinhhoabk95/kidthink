@@ -1,11 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { repoPath } from "@mindkid/config/paths";
-import {
-  ALL_SKILL_SEEDS,
-  KOGUMA_CONCRETE_DOMAINS,
-  VN_MOET_PRESCHOOL_TOPICS,
-} from "@mindkid/content";
+import { ALL_SKILL_SEEDS, VN_MOET_PRESCHOOL_TOPICS } from "@mindkid/content";
 import {
   COMPLIMENTS,
   DONG_DAO_CELEBRATION_CHANTS,
@@ -26,7 +22,7 @@ import {
   TEACHER_VOICE_PROFILE,
   toSpokenVietnameseScript,
 } from "@mindkid/shared/voice-path";
-import { KOGUMA_100_UNITS } from "@mindkid/taxonomy";
+import { decomposeVoiceText } from "@mindkid/shared/voice-segments";
 import { z } from "zod";
 import { SHIPPABLE_SEED_LEVELS } from "#src/catalog";
 import { extractKidUiFromWebFiles } from "#src/voice/catalog-web-scanner";
@@ -54,19 +50,11 @@ const Gt000StepExtractSchema = z.object({
 
 const Gt000PackExtractSchema = z.object({
   prompt: z.string().optional(),
-  story_context: z
-    .object({
-      hook_line: z.string().optional(),
-      resolution_line: z.string().optional(),
-    })
-    .optional(),
   assets: z.array(Gt000AssetExtractSchema),
   steps: z.array(Gt000StepExtractSchema).optional(),
   segments: z
     .array(
       z.object({
-        scene_cue: z.string().optional(),
-        milestone_line: z.string().optional(),
         steps: z.array(Gt000StepExtractSchema),
       })
     )
@@ -91,7 +79,6 @@ const CompactCatalogDiskSchema = z.object({
     gt000_step: CategoryStatsSchema,
     skill_item: CategoryStatsSchema,
     encouragement: CategoryStatsSchema,
-    koguma_guide: CategoryStatsSchema,
     kid_ui: CategoryStatsSchema,
   }),
   items: z.record(z.string(), z.string()),
@@ -125,6 +112,16 @@ class CatalogCollector {
   }
 
   add(rawText: string, category: VoiceCategory, sourceRef: string): void {
+    for (const part of decomposeVoiceText(rawText)) {
+      this.addSingle(part, category, sourceRef);
+    }
+  }
+
+  private addSingle(
+    rawText: string,
+    category: VoiceCategory,
+    sourceRef: string
+  ): void {
     const trimmed = rawText.trim();
     if (trimmed.length === 0) {
       return;
@@ -170,7 +167,6 @@ class CatalogCollector {
       gt000_step: { total: 0, cached: 0, missing: 0 },
       skill_item: { total: 0, cached: 0, missing: 0 },
       encouragement: { total: 0, cached: 0, missing: 0 },
-      koguma_guide: { total: 0, cached: 0, missing: 0 },
       kid_ui: { total: 0, cached: 0, missing: 0 },
     };
 
@@ -217,7 +213,6 @@ class CatalogCollector {
       gt000_step: statsMap.gt000_step,
       skill_item: statsMap.skill_item,
       encouragement: statsMap.encouragement,
-      koguma_guide: statsMap.koguma_guide,
       kid_ui: statsMap.kid_ui,
     };
 
@@ -266,36 +261,6 @@ function collectGt000Pack(
 ): void {
   if (pack.prompt) {
     collector.add(pack.prompt, "gt000_step", `${sourceRef}:prompt`);
-  }
-  if (pack.story_context?.hook_line) {
-    collector.add(
-      pack.story_context.hook_line,
-      "gt000_step",
-      `${sourceRef}:hook`
-    );
-  }
-  if (pack.story_context?.resolution_line) {
-    collector.add(
-      pack.story_context.resolution_line,
-      "gt000_step",
-      `${sourceRef}:resolution`
-    );
-  }
-  for (const [segIdx, seg] of (pack.segments ?? []).entries()) {
-    if (seg.scene_cue) {
-      collector.add(
-        seg.scene_cue,
-        "gt000_step",
-        `${sourceRef}:seg${segIdx + 1}:cue`
-      );
-    }
-    if (seg.milestone_line) {
-      collector.add(
-        seg.milestone_line,
-        "gt000_step",
-        `${sourceRef}:seg${segIdx + 1}:milestone`
-      );
-    }
   }
 
   const assetMap = new Map<string, Gt000AssetExtract>();
@@ -477,7 +442,7 @@ function collectSkillItemsAndNumbers(collector: CatalogCollector): void {
   }
 }
 
-function collectEncouragementAndKoguma(collector: CatalogCollector): void {
+function collectEncouragements(collector: CatalogCollector): void {
   for (const chant of DONG_DAO_CELEBRATION_CHANTS) {
     collector.add(chant, "encouragement", "dong_dao_chant");
   }
@@ -496,30 +461,6 @@ function collectEncouragementAndKoguma(collector: CatalogCollector): void {
   for (const phrase of RETRY_ENCOURAGEMENTS) {
     collector.add(phrase, "encouragement", "feedback:retry");
   }
-  for (const domain of KOGUMA_CONCRETE_DOMAINS) {
-    for (const [group, hints] of Object.entries(domain.scaffolding_hints)) {
-      for (const hint of hints) {
-        collector.add(
-          hint,
-          "encouragement",
-          `koguma_hint:${domain.code}:${group}`
-        );
-      }
-    }
-  }
-
-  const bands = ["3-4", "4-5", "5-6"] as const;
-  for (const unit of KOGUMA_100_UNITS) {
-    const jibutsu = unit.jibutsu_manipulative_vi;
-    const defaultLine = `Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: ${jibutsu}. Câu hỏi gợi mở: ${unit.taiwa_parent_prompt_vi}`;
-    collector.add(defaultLine, "koguma_guide", `${unit.code}:default`);
-
-    for (const band of bands) {
-      const taiwa = unit.offscreen_parent_activity[band];
-      const bandLine = `Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: ${jibutsu}. Câu hỏi gợi mở: ${taiwa}`;
-      collector.add(bandLine, "koguma_guide", `${unit.code}:${band}`);
-    }
-  }
 }
 
 const CATEGORY_TO_SHORT: Readonly<Record<VoiceCategory, string>> = {
@@ -527,7 +468,6 @@ const CATEGORY_TO_SHORT: Readonly<Record<VoiceCategory, string>> = {
   gt000_step: "gt",
   skill_item: "si",
   encouragement: "en",
-  koguma_guide: "kg",
   kid_ui: "ui",
 };
 
@@ -536,7 +476,6 @@ const SHORT_TO_CATEGORY: Readonly<Record<string, VoiceCategory>> = {
   gt: "gt000_step",
   si: "skill_item",
   en: "encouragement",
-  kg: "koguma_guide",
   ui: "kid_ui",
 };
 
@@ -652,7 +591,7 @@ export function extractVoiceCatalog(options?: {
   collectGt027RuleLines(collector);
   collectLevelsAndGt000(collector);
   collectSkillItemsAndNumbers(collector);
-  collectEncouragementAndKoguma(collector);
+  collectEncouragements(collector);
   extractKidUiFromWebFiles(collector);
 
   return collector.finalize(options?.publicWebDir ?? resolvePublicWebDir());

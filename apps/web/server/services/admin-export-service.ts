@@ -13,7 +13,7 @@ import { getPrivateSignedUrl, uploadPrivateAsset } from "@mindkid/storage";
 import { escapeCsvField } from "#server/services/audit-log-service";
 import { useOwnerRepositories } from "#server/utils/repositories";
 
-export const CLOSED_EXPORT_KINDS = [
+const CLOSED_EXPORT_KINDS = [
   "revenue",
   "subscriptions",
   "content_kpi",
@@ -375,7 +375,7 @@ async function exportCurriculumHealthCsv(options: ExportFilterOptions) {
   return { csvContent: `${lines.join("\n")}\n`, rowCount: rows.length };
 }
 
-export async function generateCsvData(
+async function generateCsvData(
   kind: string,
   options: ExportFilterOptions = {}
 ): Promise<{ csvContent: string; rowCount: number }> {

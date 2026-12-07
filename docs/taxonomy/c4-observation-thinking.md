@@ -1,7 +1,7 @@
 # C4 — Observation Thinking
 
 > Nguồn: Montessori (giáo dục cảm quan), Reggio Emilia (quan sát kỹ lưỡng, ghi
-> chép trực quan), Kogumakai (tìm điểm khác, vật ẩn).
+> chép trực quan), quan sát chi tiết (tìm điểm khác, vật ẩn).
 > Legend + quy ước mã: [`index.md`](index.md).
 
 **Strand:** 16 · **Skill đã đặt tên:** 86 · **Mục tiêu:** ~90 · **Còn thiếu:** 4

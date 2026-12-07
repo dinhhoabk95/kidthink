@@ -26,10 +26,6 @@ export const AGE_PROFILES = [
 
 export type AgeProfile = (typeof AGE_PROFILES)[number];
 
-export function isAgeProfile(value: string): value is AgeProfile {
-  return (AGE_PROFILES as readonly string[]).includes(value);
-}
-
 /** Tuổi tính theo năm hợp lệ của hồ sơ bé (BR-CPC-10): 2 đến 6. */
 export const CHILD_AGE_MIN = 2;
 export const CHILD_AGE_MAX = 6;

@@ -9,6 +9,7 @@ import {
 } from "@mindkid/db";
 import { createRepositories } from "@mindkid/db/repositories";
 import { alert } from "@mindkid/queue";
+import { storage } from "@mindkid/storage";
 import { readErrorMessage } from "#src/errors";
 import { logJobDone } from "#src/log";
 import type { Consumer, JobContext } from "./types.js";
@@ -103,6 +104,30 @@ async function readUserSessionSnapshots(
   });
 }
 
+async function readUserExportFilePaths(
+  db: OwnerDb,
+  userId: number
+): Promise<readonly string[]> {
+  if (!db.query?.exportJobs) {
+    return [];
+  }
+  const rows = await db.query.exportJobs.findMany({
+    columns: { filePath: true },
+    where: { userId },
+  });
+  return rows
+    .map((row) => row.filePath)
+    .filter((filePath): filePath is string => Boolean(filePath));
+}
+
+async function deletePurgedUserExportFiles(
+  filePaths: readonly string[]
+): Promise<void> {
+  for (const filePath of filePaths) {
+    await storage.deletePrivateAsset(filePath);
+  }
+}
+
 async function revokePurgedUserRuntimeState(
   userId: number,
   sessions: readonly PurgedUserSessionSnapshot[]
@@ -184,9 +209,13 @@ export async function runAccountPurgeSweep(options?: {
     }
 
     try {
-      const sessions = await readUserSessionSnapshots(db, user.id);
+      const [sessions, exportFilePaths] = await Promise.all([
+        readUserSessionSnapshots(db, user.id),
+        readUserExportFilePaths(db, user.id),
+      ]);
       const result = await hardPurgeUser(db, user.id, now, user.purgeAt ?? now);
       if (result.purged) {
+        await deletePurgedUserExportFiles(exportFilePaths);
         await revokePurgedUserRuntimeState(user.id, sessions);
         await recordPurgeAudit(db, {
           entityType: "user",

@@ -1,11 +1,8 @@
 import {
-  type ActionResult,
   type ActiveGestureVisualState,
   type FeedbackPoint,
-  FeedbackSystem,
   findHitEntity,
   type GameEngine,
-  type GameSession,
   type Gesture,
   type GestureTransitionFlight,
   gestureToInputEvent,
@@ -26,17 +23,12 @@ import {
   actionButtonOf,
   dispatchSessionGesture,
   dragSlopCssPx,
-  ENTITY_NAME_REPEAT_MS,
-  feedbackPointOf,
   findDropTargetsInEntities,
   HIDDEN_ACTION_BUTTON,
   playWoodClackHoverCue,
   playWoodPickupCue,
   sessionAcceptsDrag,
   sessionVerbs,
-  speakEntityKeyword,
-  speakSessionRetryVoice,
-  WRONG_COOLDOWN_MS,
 } from "~/composables/play/play-gesture-helpers";
 import {
   acceptsTouchingItem,
@@ -48,6 +40,13 @@ import {
   resolvePointerLogicPoint,
   resolveReleaseTapGesture,
 } from "~/composables/play/play-gesture-pointer";
+import {
+  createVerdictHandler,
+  getActiveSession,
+  isActionTap,
+  isSpeakerTap,
+} from "~/composables/play/play-gesture-verdict";
+import { createGestureVoiceCoordinator } from "~/composables/play/play-gesture-voice";
 
 /** Người chơi mặc định khi phiên chỉ có một người chơi và chưa khai vùng. */
 const DEFAULT_PLAYER_ID = "player-1";
@@ -120,24 +119,19 @@ export function usePlayGesture(options: GestureOptions) {
   /** Trạng thái con trỏ đang xử lý (đổi theo `pointerId` ở đầu mỗi handler). */
   let s: PointerState = newPointerState();
   let currentPlayerId = defaultPlayerId();
-
-  /** Lúc verdict sai gần nhất (ms epoch) — cửa sổ cooldown `WRONG_COOLDOWN_MS`. */
-  let lastWrongAtMs = Number.NEGATIVE_INFINITY;
-  /** Xoay vòng câu khích lệ xuyên suốt phiên chơi (không lặp liên tiếp). */
-  const retryVoice = new FeedbackSystem();
-  /** Lúc đọc tên gần nhất theo id vật — chặn đọc lặp (`ENTITY_NAME_REPEAT_MS`). */
-  const spokenNameAt = new Map<string, number>();
-  let nameSession: GameSession | null = null;
-  /**
-   * Câu khích lệ / pill của lần sai đang chờ hoặc đang đọc. Lúc này tên vật
-   * của lần chạm mới nhường — câu đã `takePillNarration()` Cấm bị cắt mất.
-   */
-  let retryPending = false;
-  /** Tăng khi lời dẫn chiếm kênh giọng: chuỗi nối của giọng cũ tự huỷ. */
-  let voiceEpoch = 0;
   let lastVerdictValid = false;
   let activeFlight: GestureTransitionFlight | null = null;
   let touchingEntityId: string | null = null;
+  const voice = createGestureVoiceCoordinator(options.onVoiceStart);
+  const handleVerdict = createVerdictHandler({
+    voice,
+    getViewEntities: () => viewEntities.value,
+    syncView,
+    onRoundWon,
+    onRetryDisallowed,
+    onVerdict,
+    onFeedback: options.onFeedback,
+  });
 
   function syncTouchingItem(nextId: string | null): void {
     touchingEntityId = nextId;
@@ -166,8 +160,12 @@ export function usePlayGesture(options: GestureOptions) {
    * dùng bàn phím. Template chạm-chọn (không có ô đích) thì tap CHÍNH là đáp án.
    */
   function isTwoStepSurface(): boolean {
+    const session = getEngine()?.activeSession;
+    if (session instanceof TemplateGameSession && session.prefersTapSelection) {
+      return false;
+    }
     return (
-      sessionVerbs(getEngine()?.activeSession).includes("drop") &&
+      sessionVerbs(session).includes("drop") &&
       viewEntities.value.some((entity) => entity.role === "target")
     );
   }
@@ -220,196 +218,12 @@ export function usePlayGesture(options: GestureOptions) {
     return resolvePointerLogicPoint(e, getCanvasRect(), getEngine());
   }
 
-  function emitFeedback(kind: OverlayFeedbackKind, gesture: Gesture): void {
-    const point = feedbackPointOf(gesture);
-    if (point) {
-      options.onFeedback?.(kind, point);
-    }
-  }
-
-  /** Lời mời sau cử chỉ không phải lần sai (GT-036 chốt khi dải chưa có luật). */
-  function speakInvitation(engine: GameEngine, session: GameSession): void {
-    const invitation =
-      session instanceof TemplateGameSession
-        ? session.takeSpokenInvitation()
-        : null;
-    if (invitation) {
-      engine.audio.speakPrompt(invitation);
-    }
-  }
-
-  /**
-   * Đọc tên vật vừa chạm (`BR-PNR-02`, `BR-PNR-13`): bỏ qua khi vừa đọc chính
-   * vật đó trong `ENTITY_NAME_REPEAT_MS`, hoặc khi câu khích lệ đang chờ (trừ
-   * khi chính lượt này mở chuỗi khích lệ — `opensRetry`). `onDone` luôn gọi.
-   */
-  function speakName(
-    engine: GameEngine,
-    entity: ViewEntity | null,
-    onDone?: () => void,
-    opensRetry = false
-  ): void {
-    if (engine.activeSession !== nameSession) {
-      nameSession = engine.activeSession ?? null;
-      spokenNameAt.clear();
-    }
-    const now = Date.now();
-    const lastAt = entity ? spokenNameAt.get(entity.id) : undefined;
-    const isRepeat =
-      lastAt !== undefined && now - lastAt < ENTITY_NAME_REPEAT_MS;
-    const hasVoice = Boolean(entity?.spokenLabel || entity?.spokenAudioPath);
-    if (!(entity && hasVoice) || isRepeat || (retryPending && !opensRetry)) {
-      onDone?.();
-      return;
-    }
-    spokenNameAt.set(entity.id, now);
-    options.onVoiceStart?.();
-    speakEntityKeyword(engine, entity, onDone);
-  }
-
-  /** Lần sai: tên vật (nếu cần) rồi khích lệ / pill, đúng một chuỗi mỗi lúc. */
-  function speakWrongVoice(
-    engine: GameEngine,
-    session: GameSession,
-    tapped: ViewEntity | null,
-    speaksRetry: boolean
-  ): void {
-    if (!speaksRetry || retryPending) {
-      speakName(engine, tapped);
-      return;
-    }
-    retryPending = true;
-    const epoch = voiceEpoch;
-    options.onVoiceStart?.();
-    speakName(
-      engine,
-      tapped,
-      () => {
-        if (epoch !== voiceEpoch) {
-          return;
-        }
-        speakSessionRetryVoice(engine, session, retryVoice, () => {
-          if (epoch === voiceEpoch) {
-            retryPending = false;
-          }
-        });
-      },
-      true
-    );
-  }
-
-  /** Lời dẫn chiếm kênh giọng: huỷ chuỗi tên → khích lệ đang chờ (`BR-PNR-13`). */
-  function cancelPendingVoice(): void {
-    voiceEpoch++;
-    retryPending = false;
-  }
-
-  function handleSilentVerdict(
-    engine: GameEngine,
-    session: GameSession,
-    tapped: ViewEntity | null
-  ): void {
-    const wasSelected = tapped?.state === "selected";
-    syncView();
-    const isQuietUnselect =
-      wasSelected &&
-      tapped !== null &&
-      viewEntities.value.find((e) => e.id === tapped.id)?.state === "idle";
-    if (!isQuietUnselect) {
-      speakName(engine, tapped);
-    }
-    speakInvitation(engine, session);
-  }
-
-  function handleVerdict(
-    verdict: ActionResult,
-    engine: GameEngine,
-    session: GameSession,
-    tapped: ViewEntity | null,
-    gesture: Gesture
-  ): void {
-    if (verdict.feedback === "none") {
-      handleSilentVerdict(engine, session, tapped);
-      return;
-    }
-
-    // Đúng thì chỉ pop/snap — đọc tên lúc này chồng lên âm ăn mừng (`BR-PNR-13`).
-    if (!verdict.valid) {
-      const speaksRetry = Date.now() - lastWrongAtMs >= WRONG_COOLDOWN_MS;
-      speakWrongVoice(engine, session, tapped, speaksRetry);
-    }
-
-    onVerdict?.(verdict.valid);
-
-    if (verdict.valid) {
-      engine.audio.playSnapSound();
-      engine.audio.playPopCelebrateSound();
-      emitFeedback("success", gesture);
-      if (typeof engine.resetScaffolding === "function") {
-        engine.resetScaffolding();
-      } else {
-        engine.scaffolding?.onSuccess();
-      }
-      syncView();
-
-      if (session.checkWinCondition()) {
-        onRoundWon();
-      }
-      return;
-    }
-
-    engine.audio.playSoftFeedbackSound();
-    emitFeedback("retry", gesture);
-    const now = Date.now();
-    if (now - lastWrongAtMs >= WRONG_COOLDOWN_MS) {
-      engine.scaffolding?.onMiss();
-    }
-    lastWrongAtMs = now;
-    syncView();
-    onRetryDisallowed?.();
-  }
-
-  function isSpeakerTap(gesture: Gesture): boolean {
-    if (gesture.type !== "tap") {
-      return false;
-    }
-    const zones = options.getStageZones?.();
-    return Boolean(
-      zones && isPointInZone(gesture.x, gesture.y, zones.promptSpeaker)
-    );
-  }
-
-  function isActionTap(
-    gesture: Gesture,
-    session: TemplateGameSession
-  ): boolean {
-    if (gesture.type !== "tap" || !session.needsCommit) {
-      return false;
-    }
-    const zones = options.getStageZones?.();
-    return Boolean(zones && isPointInZone(gesture.x, gesture.y, zones.action));
-  }
-
-  function getActiveSession(engine: GameEngine): TemplateGameSession | null {
-    if (!engine.acceptingInput) {
-      return null;
-    }
-    const session = engine.activeSession;
-    if (!(session instanceof TemplateGameSession)) {
-      return null;
-    }
-    if (!session.isAcceptingInput()) {
-      return null;
-    }
-    return session;
-  }
-
   function handleActionTap(
     gesture: Gesture,
     engine: GameEngine,
     session: TemplateGameSession
   ): boolean {
-    if (!isActionTap(gesture, session)) {
+    if (!isActionTap(gesture, session, options.getStageZones?.())) {
       return false;
     }
     if (session.canCommit?.() === false) {
@@ -432,7 +246,7 @@ export function usePlayGesture(options: GestureOptions) {
       return;
     }
     options.onInputEvent?.(gestureToInputEvent(gesture, currentPlayerId));
-    if (isSpeakerTap(gesture)) {
+    if (isSpeakerTap(gesture, options.getStageZones?.())) {
       options.onPromptSpeakerTap?.();
       return;
     }
@@ -472,7 +286,7 @@ export function usePlayGesture(options: GestureOptions) {
       return;
     }
     const session = getActiveSession(engine);
-    if (!session) {
+    if (!(session && sessionVerbs(session).includes("stroke"))) {
       return;
     }
     if (session instanceof TemplateGameSession && session.needsTray) {
@@ -536,6 +350,34 @@ export function usePlayGesture(options: GestureOptions) {
     return true;
   }
 
+  function maybePlayWoodPickup(
+    engine: GameEngine,
+    openSession: TemplateGameSession
+  ): void {
+    const entity = s.activeDragEntity;
+    if (
+      s.dragEnabled &&
+      sessionVerbs(openSession).includes("drop") &&
+      entity?.role === "source" &&
+      entity.state !== "correct"
+    ) {
+      playWoodPickupCue(engine);
+    }
+  }
+
+  function shouldEnableDrag(
+    openSession: TemplateGameSession,
+    entity: ViewEntity | null
+  ): boolean {
+    if (!sessionAcceptsDrag(openSession)) {
+      return false;
+    }
+    if (sessionVerbs(openSession).includes("stroke")) {
+      return true;
+    }
+    return entity?.state !== "correct" && entity?.role !== "neutral";
+  }
+
   function handlePointerDown(e: PointerEvent): void {
     if (tracks.has(e.pointerId)) {
       return;
@@ -550,36 +392,31 @@ export function usePlayGesture(options: GestureOptions) {
     s.activePointerId = e.pointerId;
     s.startClientX = e.clientX;
     s.startClientY = e.clientY;
-    s.isDragging = false;
+    s.startLogicX = downPt.x;
+    s.startLogicY = downPt.y;
+    s.currentLogicX = downPt.x;
+    s.currentLogicY = downPt.y;
 
-    const pt = downPt;
-    s.startLogicX = pt.x;
-    s.startLogicY = pt.y;
-    s.currentLogicX = pt.x;
-    s.currentLogicY = pt.y;
-    s.activeDragEntity = findHitEntity(viewEntities.value, pt.x, pt.y);
-    syncTouchingItem(s.activeDragEntity?.id ?? null);
-    s.hoveredTargetEntity = null;
     const engine = getEngine();
     const openSession = engine ? getActiveSession(engine) : null;
-    s.dragEnabled = sessionAcceptsDrag(engine?.activeSession);
-    if (
-      openSession &&
-      s.dragEnabled &&
-      s.activeDragEntity?.role === "source" &&
-      s.activeDragEntity.state !== "correct"
-    ) {
-      playWoodPickupCue(engine);
+    if (engine && openSession) {
+      s.activeDragEntity = findHitEntity(
+        viewEntities.value,
+        downPt.x,
+        downPt.y
+      );
+      syncTouchingItem(s.activeDragEntity?.id ?? null);
+      s.dragEnabled = shouldEnableDrag(openSession, s.activeDragEntity);
+      maybePlayWoodPickup(engine, openSession);
+      s.trailPoints = [{ x: downPt.x, y: downPt.y }];
+      s.lastMazeCellId = s.activeDragEntity?.id.startsWith("cell_")
+        ? s.activeDragEntity.id
+        : null;
+    } else {
+      s.dragEnabled = false;
     }
-    s.trailPoints = [{ x: pt.x, y: pt.y }];
-    s.lastMazeCellId = s.activeDragEntity?.id.startsWith("cell_")
-      ? s.activeDragEntity.id
-      : null;
-    s.didLiveMazeStep = false;
 
-    if (canvasRef.value) {
-      canvasRef.value.setPointerCapture?.(e.pointerId);
-    }
+    canvasRef.value?.setPointerCapture?.(e.pointerId);
   }
 
   function updateDragHoverFeedback(pt: { x: number; y: number }): void {
@@ -625,6 +462,12 @@ export function usePlayGesture(options: GestureOptions) {
     if (!selectTrack(e.pointerId)) {
       return;
     }
+    const engine = getEngine();
+    if (!(engine && getActiveSession(engine))) {
+      releasePointerFeedback();
+      resetPointerTracking();
+      return;
+    }
     const pt = getLogicPoint(e);
     s.currentLogicX = pt.x;
     s.currentLogicY = pt.y;
@@ -653,6 +496,7 @@ export function usePlayGesture(options: GestureOptions) {
   function releasePointerFeedback(): void {
     syncTouchingItem(null);
     const session = getEngine()?.activeSession;
+    session?.clearPointerOver?.();
     if (session instanceof TemplateGameSession) {
       session.onPointerRelease();
     }
@@ -664,6 +508,9 @@ export function usePlayGesture(options: GestureOptions) {
     dragged: ViewEntity | null,
     endPt: { x: number; y: number }
   ): void {
+    const acceptsDrop = sessionVerbs(getEngine()?.activeSession).includes(
+      "drop"
+    );
     const nextFlight = computePostReleaseFlight({
       wasTap,
       state: s,
@@ -673,6 +520,7 @@ export function usePlayGesture(options: GestureOptions) {
       endPt,
       valid: lastVerdictValid,
       startMs: nowClockMs(),
+      acceptsDrop,
     });
     if (nextFlight) {
       activeFlight = nextFlight;
@@ -716,7 +564,8 @@ export function usePlayGesture(options: GestureOptions) {
       getEngine()?.activeSession,
       viewEntities.value,
       to,
-      timeMs
+      timeMs,
+      options.getStageZones?.()
     );
   }
 
@@ -796,9 +645,9 @@ export function usePlayGesture(options: GestureOptions) {
       activeFlight = null;
     }
     const v = visualPointerState();
-    const acceptsDrop = sessionVerbs(getEngine()?.activeSession).includes(
-      "drop"
-    );
+    const session = getEngine()?.activeSession;
+    const verbs = sessionVerbs(session);
+    const acceptsDrop = verbs.includes("drop");
     const staged = acceptsDrop
       ? (viewEntities.value.find(
           (ent) => ent.role === "source" && ent.state === "selected"
@@ -819,6 +668,11 @@ export function usePlayGesture(options: GestureOptions) {
       isDragging: v.isDragging,
       trailPoints: v.trailPoints,
       flight: activeFlight,
+      acceptsStroke: verbs.includes("stroke"),
+      suppressDragOverlay:
+        session instanceof TemplateGameSession
+          ? session.suppressDragOverlay
+          : false,
     };
   }
 
@@ -856,6 +710,10 @@ export function usePlayGesture(options: GestureOptions) {
   }
 
   function handleAccessibleEntityTap(entity: ViewEntity): void {
+    const engine = getEngine();
+    if (!(engine && getActiveSession(engine)) || entity.state === "correct") {
+      return;
+    }
     currentPlayerId = defaultPlayerId();
     const timeMs = Date.now();
     const staged = stagedSourceEntity.value;
@@ -895,12 +753,17 @@ export function usePlayGesture(options: GestureOptions) {
     dispatchGesture({ type: "commit", timeMs });
   }
 
-  function destroy(): void {
+  function resetForNewRound(): void {
     syncTouchingItem(null);
     tracks.clear();
     cachedCanvasRect = null;
     s = newPointerState();
     activeFlight = null;
+    stagedSourceEntity.value = null;
+  }
+
+  function destroy(): void {
+    resetForNewRound();
   }
 
   return {
@@ -916,7 +779,8 @@ export function usePlayGesture(options: GestureOptions) {
     handlePointerCancel,
     handleAccessibleEntityTap,
     getGestureVisualState,
-    cancelPendingVoice,
+    cancelPendingVoice: voice.cancelPendingVoice,
+    resetForNewRound,
     destroy,
   };
 }

@@ -21,6 +21,17 @@ function isApiPath(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/");
 }
 
+function isAuthenticatedOrAuthApiPath(pathname: string): boolean {
+  return (
+    pathname === "/api/auth" ||
+    pathname.startsWith("/api/auth/") ||
+    pathname === "/api/users" ||
+    pathname.startsWith("/api/users/") ||
+    pathname === "/api/managers" ||
+    pathname.startsWith("/api/managers/")
+  );
+}
+
 export default defineEventHandler((event) => {
   setHeader(event, "X-Content-Type-Options", "nosniff");
   setHeader(event, "X-Frame-Options", "DENY");
@@ -39,5 +50,8 @@ export default defineEventHandler((event) => {
   setHeader(event, "Permissions-Policy", permissionsPolicyHeader(pathname));
   if (isApiPath(pathname)) {
     setHeader(event, "Content-Security-Policy", JSON_RESPONSE_CSP);
+  }
+  if (isAuthenticatedOrAuthApiPath(pathname)) {
+    setHeader(event, "Cache-Control", "private, no-store");
   }
 });

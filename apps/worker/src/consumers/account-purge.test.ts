@@ -3,13 +3,18 @@ import { invalidateUserEntitlementsCache } from "@mindkid/cache";
 import {
   CHILD_STATUS,
   childProfiles,
+  EXPORT_JOB_KIND,
+  EXPORT_JOB_STATUS,
+  exportJobs,
   getOwnerDb,
   USER_STATUS,
   userSessions,
   users,
+  userVerifications,
 } from "@mindkid/db";
 import { alert } from "@mindkid/queue";
-import { inArray, sql } from "drizzle-orm";
+import { storage } from "@mindkid/storage";
+import { eq, inArray, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { accountPurge } from "./account-purge.js";
 import type { JobContext } from "./types.js";
@@ -27,6 +32,12 @@ vi.mock("@mindkid/cache", () => ({
 }));
 
 vi.mock("@mindkid/queue", () => ({ alert: vi.fn() }));
+
+vi.mock("@mindkid/storage", () => ({
+  storage: {
+    deletePrivateAsset: vi.fn(async () => undefined),
+  },
+}));
 
 function ctx(signal: AbortSignal): JobContext {
   return { jobId: "account:purge:test", attempt: 1, signal };
@@ -147,6 +158,7 @@ describe("accountPurge — tôn trọng ctx.signal & thu hồi AuthStore (job-qu
     mockKeyspaceDel.mockReset();
     mockKeyspaceDel.mockResolvedValue(1);
     vi.mocked(invalidateUserEntitlementsCache).mockClear();
+    vi.mocked(storage.deletePrivateAsset).mockClear();
     seeded = await seedDueRows();
   });
 
@@ -241,5 +253,59 @@ describe("accountPurge — tôn trọng ctx.signal & thu hồi AuthStore (job-qu
       "Child profile purge job failed",
       expect.objectContaining({ childId: seeded.boomChildId })
     );
+  });
+
+  it("Nghị định 13/2023: xoá cứng tài khoản cũng xoá file PDF export riêng tư và token user_verifications gắn userId", async () => {
+    const db = getOwnerDb();
+    const targetUserId = seeded.userIds[0];
+    if (!targetUserId) {
+      throw new Error("missing seeded user");
+    }
+    const exportPath = `exports/${targetUserId}/sample-purge.pdf`;
+    await db.insert(exportJobs).values({
+      userId: targetUserId,
+      kind: EXPORT_JOB_KIND.CURRICULUM_PLAN,
+      refId: "plan-uuid",
+      status: EXPORT_JOB_STATUS.DONE,
+      filePath: exportPath,
+    });
+    const future = new Date("2030-01-01T00:00:00Z");
+    await db.insert(userVerifications).values([
+      {
+        identifier: `two-factor-purge-${targetUserId}`,
+        value: String(targetUserId),
+        expiresAt: future,
+      },
+      {
+        identifier: `email_change:purge-hash-${targetUserId}`,
+        value: JSON.stringify({
+          userId: targetUserId,
+          newEmail: "new@example.com",
+        }),
+        expiresAt: future,
+      },
+    ]);
+
+    await accountPurge(
+      { userId: targetUserId },
+      ctx(new AbortController().signal)
+    );
+
+    expect(storage.deletePrivateAsset).toHaveBeenCalledWith(exportPath);
+    const remaining2fa = await db
+      .select()
+      .from(userVerifications)
+      .where(eq(userVerifications.value, String(targetUserId)));
+    expect(remaining2fa).toHaveLength(0);
+    const remainingEmailChange = await db
+      .select()
+      .from(userVerifications)
+      .where(
+        eq(
+          userVerifications.identifier,
+          `email_change:purge-hash-${targetUserId}`
+        )
+      );
+    expect(remainingEmailChange).toHaveLength(0);
   });
 });

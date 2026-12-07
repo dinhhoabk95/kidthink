@@ -1,6 +1,6 @@
 import type { AgeProfile } from "@mindkid/shared/age-bands";
 import { TOUCH_FLOOR_BY_AGE_PROFILE } from "@mindkid/shared/touch-floors";
-// Subpath hẹp: barrel `@mindkid/taxonomy` kéo cả catalog Koguma (~145 KB min) xuống client.
+// Subpath hẹp: barrel `@mindkid/taxonomy` kéo cả catalog taxonomy xuống client.
 import { visibleZones, type ZoneKey } from "@mindkid/taxonomy/zones";
 
 /**

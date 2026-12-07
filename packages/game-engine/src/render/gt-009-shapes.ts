@@ -8,8 +8,8 @@ import {
   type GT009NumPred,
   resolveGT009AttrColor,
   resolveGT009AttrIconKind,
-  resolveGT009ClueScaleX,
 } from "#src/templates/GT-009/layout";
+import { resolveGT009ClueScaleX } from "#src/templates/GT-009/pose-clock";
 import {
   getCachedGradient,
   getContextGeneration,

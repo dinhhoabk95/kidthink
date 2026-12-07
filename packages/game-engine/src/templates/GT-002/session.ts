@@ -40,10 +40,7 @@ import type { DegradationState } from "#src/systems/degradation";
 import { MoodPulse } from "#src/systems/mood-pulse";
 import type { Particle, RenderSystem } from "#src/systems/render-system";
 import { WrongFlash } from "#src/systems/wrong-flash";
-import {
-  GT002_DEFAULT_STORY_LINE,
-  resolveGT002ThemeProfile,
-} from "#src/templates/GT-002/gt002-story-lines";
+import { resolveGT002ThemeProfile } from "#src/templates/GT-002/gt002-story-lines";
 import {
   computeGT002StageLayout,
   type GT002StageLayout,
@@ -121,9 +118,6 @@ function hasSpokenWordPriority(item: TargetItem): boolean {
     item.asset.kind === "text"
   );
 }
-
-/** Hằng khung chuyện mặc định giữ tương thích ngược (`BR-E002-05`). */
-export const GT002_STORY_LINE = GT002_DEFAULT_STORY_LINE;
 
 /** Mascot reo ngắn sau mỗi lần chọn vật (`BR-E002-05`). */
 export const GT002_CHEER_MS = 800;
@@ -208,7 +202,7 @@ export class GT002Session extends TemplateGameSession<
   }
 
   override isAcceptingInput(): boolean {
-    return !this.isRoundClosed;
+    return !(this.isWon || this.isRoundClosed);
   }
 
   override canCommit(): boolean {

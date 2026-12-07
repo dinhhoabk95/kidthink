@@ -4,8 +4,6 @@ import { OFFLINE_PACK_CACHE_NAME } from "@mindkid/shared/client";
 import { resetInMemoryTelemetryBuffer } from "~/composables/play/use-play-telemetry";
 
 export const SESSION_ASSETS_CACHE_NAME = "session-assets-v1";
-export const OFFLINE_PACK_DB_NAME = "mindkid_offline_play";
-export const OFFLINE_PACK_STORE_NAME = "telemetry_events";
 export const CLEAR_OFFLINE_PACKS_MESSAGE_TYPE = "CLEAR_OFFLINE_PACKS";
 
 export type OfflinePackPurgeReason =

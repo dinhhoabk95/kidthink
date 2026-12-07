@@ -1,4 +1,5 @@
 import type { GameEngine, TeacherVoiceText } from "@mindkid/game-engine";
+import { stopTeacherVoice } from "~/composables/play/teacher-voice-player";
 
 export interface PlayAudioOptions {
   readonly getEngine: () => GameEngine | null;
@@ -22,7 +23,6 @@ const NARRATION_SETTLE_TIMEOUT_MS = 12_000;
 
 export function usePlayAudio(options: PlayAudioOptions) {
   const { getEngine, onFallbackCue } = options;
-  let activeNarrationAudio: HTMLAudioElement | null = null;
   let currentInstructionAudio: string | null = null;
   let pendingSettleTimer: ReturnType<typeof setTimeout> | null = null;
   /**
@@ -51,26 +51,16 @@ export function usePlayAudio(options: PlayAudioOptions) {
     const previousSettle = pendingSettleCallback;
     pendingSettleCallback = null;
     previousSettle?.();
-
-    if (activeNarrationAudio) {
-      try {
-        activeNarrationAudio.pause();
-        activeNarrationAudio.currentTime = 0;
-      } catch {
-        // Safe ignore
-      }
-      activeNarrationAudio = null;
-    }
+    stopTeacherVoice();
+    getEngine()?.audio.stopVoice?.();
   }
 
   /**
-   * Phát câu dẫn vòng, đi qua ba bậc dự phòng của `play-narration.md` §7.2.
+   * Phát câu dẫn vòng qua duy nhất `AudioController` (`BR-PNR-13`).
    *
    * `onSettled` — nếu có — gọi ĐÚNG MỘT LẦN khi chuỗi phát đã tới điểm cuối:
-   * mp3 phát xong, TTS đọc xong, tín hiệu thị giác đã kích hoạt, hoặc quá
-   * hạn `NARRATION_SETTLE_TIMEOUT_MS` (Cấm — NEVER treo vô hạn, `BR-PNR-09`).
-   * Bề mặt chơi dùng tín hiệu này để mở lại `engine.acceptingInput` và gọi
-   * `RoundRunner.notePromptSettled()` (`BR-PNR-11`).
+   * mp3 phát xong, fallback text đọc xong, tín hiệu thị giác đã kích hoạt,
+   * hoặc quá hạn `NARRATION_SETTLE_TIMEOUT_MS` (`BR-PNR-09`).
    */
   function playInstructionNarration(
     promptText?: TeacherVoiceText,
@@ -80,7 +70,6 @@ export function usePlayAudio(options: PlayAudioOptions) {
     const engine = getEngine();
     // Một kênh giọng (`BR-PNR-13`): lời dẫn cắt tên vật / khích lệ đang đọc.
     options.onNarrationStart?.();
-    engine?.audio.stopAll?.();
 
     let settled = false;
     const settleOnce = () => {
@@ -99,17 +88,28 @@ export function usePlayAudio(options: PlayAudioOptions) {
       pendingSettleTimer = setTimeout(settleOnce, NARRATION_SETTLE_TIMEOUT_MS);
     }
 
-    // Bậc mp3 rơi xuống bậc TTS đúng một lần: file hỏng phát CẢ sự kiện
-    // `error` LẪN reject `play()`. Gọi TTS hai lần thì lần hai `cancel()` lần
-    // một, lần một báo xong/lỗi và settle sớm — cổng mở khi máy còn đang đọc
-    // (Task #274, E3).
+    if (!engine) {
+      settleOnce();
+      return;
+    }
+
+    if (typeof engine.audio.playPromptAudioWithFallback === "function") {
+      engine.audio.playPromptAudioWithFallback(
+        currentInstructionAudio,
+        promptText,
+        settleOnce,
+        onFallbackCue
+      );
+      return;
+    }
+
     let fellBack = false;
     const speakOrSettle = () => {
       if (fellBack) {
         return;
       }
       fellBack = true;
-      if (promptText && engine) {
+      if (promptText) {
         engine.audio.speakPrompt(promptText, settleOnce, () => {
           onFallbackCue();
           settleOnce();
@@ -118,35 +118,23 @@ export function usePlayAudio(options: PlayAudioOptions) {
       }
       settleOnce();
     };
-
     if (currentInstructionAudio) {
-      try {
-        const aud = new Audio(currentInstructionAudio);
-        activeNarrationAudio = aud;
-        // Lỗi của một mp3 đã bị `stopNarrationAudio()` thay (trẻ bấm "Nghe
-        // lại" khi `play()` còn chờ → trình duyệt reject `AbortError`) không
-        // được rơi xuống TTS: lượt đó đã settle, TTS của nó sẽ đè lượt mới.
-        const failAudio = () => {
-          if (activeNarrationAudio !== aud) {
-            return;
+      let mp3Failed = false;
+      engine.audio.playPromptAudio(
+        currentInstructionAudio,
+        () => {
+          if (!mp3Failed) {
+            settleOnce();
           }
-          activeNarrationAudio = null;
+        },
+        () => {
+          mp3Failed = true;
           speakOrSettle();
-        };
-        aud.onended = () => {
-          if (activeNarrationAudio === aud) {
-            activeNarrationAudio = null;
-          }
-          settleOnce();
-        };
-        aud.onerror = failAudio;
-        aud.play().catch(failAudio);
-      } catch {
-        speakOrSettle();
-      }
-    } else {
-      speakOrSettle();
+        }
+      );
+      return;
     }
+    speakOrSettle();
   }
 
   /**
@@ -155,32 +143,21 @@ export function usePlayAudio(options: PlayAudioOptions) {
    * không đụng — lúc đó cổng cử chỉ đang đóng (`BR-PNR-11`).
    */
   function yieldNarrationToVoice(): void {
-    if (pendingSettleCallback || !activeNarrationAudio) {
+    if (pendingSettleCallback) {
       return;
     }
-    try {
-      activeNarrationAudio.pause();
-    } catch {
-      // Safe ignore
-    }
-    activeNarrationAudio = null;
+    getEngine()?.audio.stopVoice?.();
   }
 
   /** Dừng lời dẫn đang phát (mp3 giọng cô) và đồng hồ chờ settle (Task #313 B5). */
   function pauseNarration(): void {
     clearPendingSettleTimer();
-    try {
-      activeNarrationAudio?.pause();
-    } catch {
-      // Safe ignore
-    }
     getEngine()?.audio.pauseVoice();
   }
 
   /** Phát tiếp lời dẫn; settle còn chờ thì hẹn lại hạn dự phòng đầy đủ. */
   function resumeNarration(): void {
     getEngine()?.audio.resumeVoice();
-    activeNarrationAudio?.play().catch(() => undefined);
     const settle = pendingSettleCallback;
     if (settle) {
       pendingSettleTimer = setTimeout(settle, NARRATION_SETTLE_TIMEOUT_MS);

@@ -70,7 +70,7 @@ describe("GT-000 — present: chạm chỉ để nghe lại (BR-E000-14)", () =>
     session.dispatch(tapEntity(session, "num_1"));
     expect(session.currentStepIndex).toBe(before);
     expect(spoken.length).toBe(n + 1);
-    expect(spoken.at(-1)).toContain("số một");
+    expect(spoken.at(-1)?.toLowerCase()).toContain("số một");
   });
 
   it("nút Tiếp tục (commit advance) mới đi tiếp", () => {
@@ -85,7 +85,7 @@ describe("GT-000 — recognise sai: không báo sai, chạy lại present rồi 
   const idx =
     source.content.steps?.findIndex((s) => s.action === "recognise") ?? -1;
 
-  it("chạm sai không đặt trạng thái wrong, không đổi bước, đọc lại mục tiêu rồi hỏi lại", () => {
+  it("chạm sai không đặt trạng thái wrong, không đổi bước, không nói đúp (BR-FBK-13)", () => {
     const { session, spoken } = makeSession();
     advanceTo(session, idx);
     spoken.length = 0;
@@ -97,8 +97,7 @@ describe("GT-000 — recognise sai: không báo sai, chạy lại present rồi 
     expect(session.getView().entities.map((e) => e.state)).not.toContain(
       "wrong"
     );
-    expect(spoken[0]).toContain("số một");
-    expect(spoken.at(-1)).toBe("Bé hãy chỉ cho cô số một nhé!");
+    expect(spoken).toHaveLength(0);
     expect(session.isAcceptingInput()).toBe(true);
   });
 
@@ -132,7 +131,7 @@ describe("GT-000 — link sai: không im lặng (BR-E000-14)", () => {
     requires_reintro: false,
   };
 
-  it("nối sai chạy lại present của mục tiêu rồi hỏi lại, không đổi bước", () => {
+  it("nối sai không đặt trạng thái wrong, không đổi bước, không nói đúp", () => {
     const { session, spoken } = makeSession(content);
     advanceTo(session, 1);
     spoken.length = 0;
@@ -142,8 +141,7 @@ describe("GT-000 — link sai: không im lặng (BR-E000-14)", () => {
       data: { source_id: "num_1", target_id: "num_3" },
     });
     expect(session.currentStepIndex).toBe(1);
-    expect(spoken[0]).toContain("số hai");
-    expect(spoken.at(-1)).toBe("Nối hai thẻ nhé");
+    expect(spoken).toHaveLength(0);
     expect(session.getView().entities.map((e) => e.state)).not.toContain(
       "wrong"
     );

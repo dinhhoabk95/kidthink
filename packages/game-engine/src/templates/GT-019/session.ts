@@ -2,6 +2,7 @@ import type { AgeBand } from "#src/contracts/types";
 import {
   ACTION_CORRECT,
   ACTION_IGNORED,
+  ACTION_QUIET_OK,
   ACTION_RETRY,
   type ActionResult,
   type GameAction,
@@ -225,7 +226,7 @@ export class GT019Session extends TemplateGameSession<
     return pieceId &&
       this.pieceTransforms.has(pieceId) &&
       !this.placedPieceIds.has(pieceId)
-      ? ACTION_CORRECT
+      ? ACTION_QUIET_OK
       : ACTION_IGNORED;
   }
 

@@ -110,6 +110,7 @@ type FeedbackSpy = (
 function makeMockAudio(speakPrompt = vi.fn()) {
   return {
     playSnapSound: vi.fn(),
+    stopVoice: vi.fn(),
     playPopCelebrateSound: vi.fn(),
     playSoftFeedbackSound: vi.fn(),
     speakEncouragement: vi.fn(),
@@ -294,7 +295,7 @@ describe("usePlayGesture — chạm ngoài slot và chạm lại minh hoạ (Tas
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  it("chạm trúng thẻ sai vẫn đọc tên thẻ, phát âm mềm và tính miss (hành vi cũ giữ nguyên)", () => {
+  it("chạm trúng thẻ sai phát âm mềm và tính miss, không đọc lại tên thẻ (BR-FBK-13)", () => {
     const { gesture, session, onMiss, speakPrompt, engine } =
       makeTapSelectHarness([
         { id: "opt-1", role: "source" },
@@ -304,13 +305,7 @@ describe("usePlayGesture — chạm ngoài slot và chạm lại minh hoạ (Tas
     gesture.dispatchGesture({ type: "tap", x: 300, y: 100, timeMs: 0 });
 
     expect(session.dispatched).toHaveLength(1);
-    // Tap sai: tên thẻ đọc kèm callback "đọc xong" để câu khích lệ nối sau,
-    // không cắt ngang tên (BR-FBK-13).
-    expect(speakPrompt).toHaveBeenCalledWith(
-      "nhãn-opt-2",
-      expect.any(Function),
-      expect.any(Function)
-    );
+    expect(speakPrompt).not.toHaveBeenCalled();
     expect(engine.audio.playSoftFeedbackSound).toHaveBeenCalledTimes(1);
     expect(onMiss).toHaveBeenCalledTimes(1);
   });
@@ -326,7 +321,7 @@ describe("usePlayGesture — chạm ngoài slot và chạm lại minh hoạ (Tas
 
     expect(session.dispatched).toHaveLength(1);
     expect(speakPrompt).not.toHaveBeenCalled();
-    expect(engine.audio.playSnapSound).toHaveBeenCalledTimes(1);
+    expect(engine.audio.playPopCelebrateSound).toHaveBeenCalledTimes(1);
     expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 
@@ -367,10 +362,11 @@ describe("usePlayGesture — chạm ngoài slot và chạm lại minh hoạ (Tas
   });
 
   it("từ khoá: giọng cô trước, mp3 riêng của asset chỉ khi giọng cô lỗi (Task #316)", () => {
-    const { gesture, speakPrompt, engine } = makeTapSelectHarness([
+    const { gesture, session, speakPrompt, engine } = makeTapSelectHarness([
       { id: "opt-1", role: "source" },
       { id: "opt-2", role: "source" },
     ]);
+    session.markWon();
     const playPromptAudio = vi.fn();
     Object.assign(engine.audio, { playPromptAudio });
     gesture.viewEntities.value = gesture.viewEntities.value.map((e) =>

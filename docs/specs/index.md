@@ -33,11 +33,11 @@ ghi trong cột **Task mở** của từng bảng dưới. Thêm, xoá hay chuy�
 | `02-public` | 9 | 9 | 3 |
 | `03-account` | 23 | 19 | 18 |
 | `04-play` | 24 | 14 | 9 |
-| `05-content` | 20 | 8 | 7 |
+| `05-content` | 19 | 8 | 7 |
 | `06-admin` | 19 | 18 | 10 |
 | `07-addon` | 5 | 0 | 2 |
 | `08-quality` | 11 | 9 | 8 |
-| **Tổng** | **170** | **126** | **74** |
+| **Tổng** | **169** | **126** | **74** |
 
 Một outcome một file là chủ ý — xem [`CONVENTIONS.md`](CONVENTIONS.md) §1. Lịch sử thêm
 từng spec nằm trong git và ở `docs/tasks/`, không chép lại ở đây.
@@ -193,7 +193,6 @@ từng spec nằm trong git và ở `docs/tasks/`, không chép lại ở đây.
 | [round-set-corpus-depth](05-content/round-set-corpus-depth.md) | P4 | Sàn vòng thật có trong corpus, vòng gọi lại, bậc thang 4 mức |  |
 | [curriculum-model](05-content/curriculum-model.md) | P3 | Thứ tự prerequisite, cân bằng |  |
 | **[learning-roadmap-model](05-content/learning-roadmap-model.md)** | P4 | Lộ trình theo lứa tuổi là nguồn cầu; sổ cầu nội dung; cấm gán tiết bằng phép chia lấy dư |  |
-| **[koguma-curriculum-program](05-content/koguma-curriculum-program.md)** | P4 | Chương trình tư duy 100 học phần Koguma-kai / Kuno Method (5 trụ cột K1..K5, 6 lộ trình RM-*-koguma-*, bản địa hoá 10 chủ đề GDMN Việt Nam) |  |
 | [engine-content-depth](05-content/engine-content-depth.md) | P4 | Sàn level mỗi engine, bậc thang 4 mức |  |
 | [content-theme-registry](05-content/content-theme-registry.md) | P4 | Trục theme đóng, trần tập trung chủ đề |  |
 | [montessori-corpus-mapping](05-content/montessori-corpus-mapping.md) | P3 | Ánh xạ 21 workbook sang strand, band tuổi, khuôn; ranh giới lô A và lô B |  |

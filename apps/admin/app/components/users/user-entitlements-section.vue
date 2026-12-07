@@ -438,6 +438,7 @@
   import { normalizeApiError } from "@mindkid/errors/client";
   import { computed, reactive, ref } from "vue";
   import { apiFetch } from "~/composables/use-api-client";
+  import { formatDateShort as formatDate } from "~/utils/formatters";
 
   export interface EntitlementItem {
     id: number;
@@ -570,17 +571,6 @@
     }
   }
 
-  function formatDate(isoDate: string): string {
-    try {
-      return new Date(isoDate).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      });
-    } catch {
-      return isoDate;
-    }
-  }
 </script>
 
 <style scoped></style>

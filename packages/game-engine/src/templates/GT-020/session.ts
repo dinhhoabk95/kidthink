@@ -215,7 +215,7 @@ export class GT020Session extends TemplateGameSession<
       TAP_TOLERANCE_PX
     );
     const hovered =
-      hitIdx === null ? null : (this.displayCards[hitIdx]?.cardId ?? null);
+      hitIdx < 0 ? null : (this.displayCards[hitIdx]?.cardId ?? null);
     getGT020Clock(this).hoveredCardId = hovered;
   }
 
@@ -246,6 +246,9 @@ export class GT020Session extends TemplateGameSession<
   }
 
   override toAction(gesture: Gesture): GameAction | null {
+    if (!this.isAcceptingInput()) {
+      return null;
+    }
     if (gesture.type === "tap") {
       const hitIdx = findHitSlotIndex(
         this.slots.slice(0, this.displayCards.length),
@@ -254,7 +257,7 @@ export class GT020Session extends TemplateGameSession<
         "square",
         TAP_TOLERANCE_PX
       );
-      if (hitIdx !== null) {
+      if (hitIdx >= 0) {
         const card = this.displayCards[hitIdx];
         if (card) {
           return { type: "tap_card", data: { card_id: card.cardId } };

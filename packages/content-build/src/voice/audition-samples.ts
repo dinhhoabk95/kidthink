@@ -131,7 +131,7 @@ export const AUDITION_SAMPLES_12: readonly AuditionSampleSpec[] = [
   {
     id: "S01",
     category: "round_instruction",
-    note_vi: "Câu dẫn đếm vật thật C1 (Koguma Jibutsu)",
+    note_vi: "Câu dẫn đếm vật thật C1",
     raw_text: "Bé hãy chạm đếm xem trên khay gỗ có mấy quả táo đỏ nhé!",
   },
   {
@@ -184,8 +184,8 @@ export const AUDITION_SAMPLES_12: readonly AuditionSampleSpec[] = [
   },
   {
     id: "S10",
-    category: "koguma_guide",
-    note_vi: "Câu dài Góc Ba Mẹ (Koguma Jibutsu & Taiwa đối thoại)",
+    category: "kid_ui",
+    note_vi: "Câu dài Góc Ba Mẹ thực hành cùng con ở nhà",
     raw_text:
       "Góc ba mẹ chơi cùng bé. Đồ vật quanh nhà: Đôi đũa tre và bát ăn cơm. Câu hỏi gợi mở: Đố bé ghép hai chiếc đũa thành mấy đôi nhỉ?",
   },

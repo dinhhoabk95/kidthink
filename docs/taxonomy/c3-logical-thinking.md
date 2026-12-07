@@ -1,6 +1,6 @@
 # C3 — Logical Thinking
 
-> Nguồn: Dienes (logic blocks — phân loại đa thuộc tính), Kogumakai (suy luận,
+> Nguồn: Dienes (logic blocks — phân loại đa thuộc tính), suy luận trực quan,
 > loại trừ), Visible Thinking (làm rõ quá trình suy luận).
 > Legend + quy ước mã: [`index.md`](index.md).
 

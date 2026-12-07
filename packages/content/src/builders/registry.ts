@@ -83,10 +83,3 @@ export const ALL_BUILDERS: Record<string, Projection> = {
   "GT-036": projectGT036,
   "GT-037": projectGT037,
 };
-
-export const BUILDER_TEMPLATE_CODES: readonly string[] =
-  Object.keys(ALL_BUILDERS);
-
-export function getBuilder(templateCode: string): Projection | undefined {
-  return ALL_BUILDERS[templateCode];
-}

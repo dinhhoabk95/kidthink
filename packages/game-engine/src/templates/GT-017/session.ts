@@ -2,6 +2,7 @@ import type { AgeBand } from "#src/contracts/types";
 import {
   ACTION_CORRECT,
   ACTION_IGNORED,
+  ACTION_QUIET_OK,
   ACTION_RETRY,
   type ActionResult,
   type GameAction,
@@ -13,6 +14,7 @@ import type {
   EngineView,
   EntityVisual,
   Gesture,
+  PlayVerb,
   ViewEntity,
 } from "#src/interaction";
 import { resolveAssetLabels } from "#src/labels/spoken-keyword";
@@ -239,7 +241,15 @@ export class BlockStackSession extends TemplateGameSession<
     return false;
   }
 
+  override acceptedVerbs(): readonly PlayVerb[] {
+    return this.difficulty.allow_rotate ? ["tap", "adjust"] : ["tap"];
+  }
+
   setPointerOver(x: number, y: number): void {
+    if (this.isWon || this.roundLocked) {
+      this.clearPointerOver();
+      return;
+    }
     const allSlots =
       this.slots.length > 0 ? this.slots : this.computeSlots("5-6");
     const optionSlots =
@@ -354,7 +364,7 @@ export class BlockStackSession extends TemplateGameSession<
 
   validateAction(action: GameAction): ActionResult {
     if (action.type === "rotate_model") {
-      return this.difficulty.allow_rotate ? ACTION_CORRECT : ACTION_IGNORED;
+      return this.difficulty.allow_rotate ? ACTION_QUIET_OK : ACTION_IGNORED;
     }
     if (action.type === "select_option") {
       if (this.isWon || this.roundLocked || typeof action.data !== "string") {

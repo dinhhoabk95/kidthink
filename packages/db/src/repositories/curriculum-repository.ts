@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, not, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import {
   type AccessTier,
   type ContentEntityType,
@@ -13,7 +13,6 @@ import {
 import { BaseRepository } from "#src/repositories/base-repository";
 import {
   andConditions,
-  ciLike,
   ciSearchAny,
   clampLimit,
   dateRangeConditions,
@@ -72,10 +71,6 @@ export interface ListCurriculaFilter {
 
 export interface ListCurriculaPaginatedFilter extends ListCurriculaFilter {
   readonly search?: string;
-  readonly isKoguma?: boolean;
-  readonly kogumaTrack?: "core_12w" | "year_36w";
-  readonly kogumaStage?: 1 | 2;
-  readonly kogumaVariant?: "01" | "02" | "year-01" | "year-02";
   readonly page?: number;
   readonly limit?: number;
 }
@@ -185,9 +180,6 @@ export class CurriculaRepository extends BaseRepository {
   private buildManagerConditions(
     filter: ListCurriculaPaginatedFilter
   ): SQL | undefined {
-    const isKogumaCode = ciLike(curricula.code, "%koguma%");
-    const isKogumaYear = ciLike(curricula.code, "%koguma-year%");
-    const isKogumaStage2 = ciLike(curricula.code, "%koguma%-02");
     return andConditions([
       ciSearchAny([curricula.code, curricula.title], filter.search),
       filter.programType === undefined
@@ -196,17 +188,6 @@ export class CurriculaRepository extends BaseRepository {
       filter.accessTier === undefined
         ? null
         : eq(curricula.accessTier, filter.accessTier),
-      filter.isKoguma === true ? isKogumaCode : null,
-      filter.isKoguma === false ? not(isKogumaCode) : null,
-      filter.kogumaTrack === "year_36w" ? isKogumaYear : null,
-      filter.kogumaTrack === "core_12w"
-        ? and(isKogumaCode, not(isKogumaYear))
-        : null,
-      filter.kogumaStage === 2 ? isKogumaStage2 : null,
-      filter.kogumaStage === 1 ? and(isKogumaCode, not(isKogumaStage2)) : null,
-      filter.kogumaVariant === undefined
-        ? null
-        : ciLike(curricula.code, `%-koguma-${filter.kogumaVariant}`),
     ]);
   }
 

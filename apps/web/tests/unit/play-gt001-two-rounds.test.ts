@@ -2,6 +2,7 @@ import {
   computeStageZones,
   createGameSessionSync,
   DEFAULT_LOGIC_SPACE,
+  GameEngine,
   preloadGameSession,
   type RoundConfig,
   RoundRunner,
@@ -10,7 +11,10 @@ import {
 } from "@mindkid/game-engine";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
+import { createTimerBag } from "~/composables/play/play-round-token";
+import { createPlayRoundRunner } from "~/composables/play/play-session-rounds";
 import { usePlayGesture } from "~/composables/play/use-play-gesture";
+import type { JsonObject } from "~/composables/play/use-play-session";
 
 /**
  * Task #277 S3 — Test hai vòng liên tiếp GT-001 trên trang chơi.
@@ -138,6 +142,7 @@ describe("GT-001 — hai vòng liên tiếp trên trang chơi (Task #277 S3)", (
         playSoftFeedbackSound: vi.fn(),
         speakPrompt: vi.fn(),
         playItemAudio: vi.fn(),
+        stopVoice: vi.fn(),
       },
       renderSystem: {
         LOGIC_WIDTH: 960,
@@ -245,5 +250,56 @@ describe("GT-001 — hai vòng liên tiếp trên trang chơi (Task #277 S3)", (
     expect(onRoundCompletedCalls).toEqual([0, 1]);
     expect(runner.getState().roundsCompleted).toBe(2);
     expect(runner.getState().isFinished).toBe(true);
+  });
+
+  it("Round 0 khởi tạo với engine.acceptingInput === false cho tới khi câu dẫn đọc xong (BR-PNR-11)", () => {
+    const engine = new GameEngine();
+    const timers = createTimerBag();
+    const runner = createPlayRoundRunner({
+      payload: {
+        level_code: "GL-TEST",
+        code: "GL-TEST",
+        template_code: "GT-001",
+        theme_id: "default",
+      },
+      rounds: [
+        {
+          round_index: 0,
+          content_pack: (roundConfigs[0]?.content_pack ?? {}) as JsonObject,
+          difficulty_params: (roundConfigs[0]?.difficulty_params ??
+            {}) as JsonObject,
+        },
+      ],
+      engineConfig: {
+        level_code: "GL-TEST",
+        content_version: 1,
+        template_code: "GT-001",
+        content_pack: roundConfigs[0]?.content_pack ?? {},
+        difficulty_params: roundConfigs[0]?.difficulty_params ?? {},
+        theme_id: "default",
+        age_band: "4-5",
+        reduced_motion: false,
+        audio_enabled: false,
+      },
+      layoutSeed: 1,
+      roundTimers: timers,
+      audioController: engine.audio,
+      getEngine: () => engine,
+      getRunner: () => runner,
+      setInstructionAudio: vi.fn(),
+      playInstructionNarration: vi.fn(),
+      applyRoundZones: vi.fn(),
+      syncView: vi.fn(),
+      onRoundStartedState: vi.fn(),
+      onRoundCompletedState: vi.fn(),
+      onUploadTelemetry: vi.fn(),
+      onAllRoundsCompleted: vi.fn(),
+    });
+
+    runner.startFirstRound();
+    expect(engine.acceptingInput).toBe(false);
+    timers.clearAll();
+    runner.destroy();
+    engine.destroy();
   });
 });

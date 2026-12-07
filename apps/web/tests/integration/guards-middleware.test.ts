@@ -292,4 +292,36 @@ describe("middleware/01-guards", () => {
       );
     }
   });
+
+  it("BR-SEC-13 ca âm: Content-Length sai định dạng (-1, phẩy, chữ) ném 413 PayloadTooLargeError", () => {
+    for (const badLength of ["-1", "10, 999999", "abc"]) {
+      const event = makeEvent({
+        path: "/api/users/collections",
+        method: "POST",
+        headers: {
+          "content-length": badLength,
+          "sec-fetch-site": "same-origin",
+          origin: "https://mindkid.test",
+        },
+      });
+      expect(() => guardsMiddleware(event)).toThrow(PayloadTooLargeError);
+    }
+  });
+
+  it("BR-SEC-13 ca âm: khai gian Content-Length nhỏ nhưng stream thực tế 200 KiB vẫn bị cắt 413", async () => {
+    const event = makeEvent({
+      path: "/api/users/collections",
+      method: "POST",
+      headers: {
+        "content-length": "10",
+        "sec-fetch-site": "same-origin",
+        origin: "https://mindkid.test",
+      },
+      body: Buffer.alloc(200 * 1024, 97),
+    });
+
+    await expect(
+      Promise.resolve().then(() => guardsMiddleware(event))
+    ).rejects.toBeInstanceOf(PayloadTooLargeError);
+  });
 });

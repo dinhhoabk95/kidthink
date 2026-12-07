@@ -258,6 +258,7 @@
   import { reactive, ref } from "vue";
   import { useApi } from "~/composables/use-api";
   import { useUserAuthClient } from "~/composables/use-auth-client";
+  import { formatViDateTime as formatDate } from "~/utils/formatters";
 
   export interface PasskeyListItem {
     id: string;
@@ -315,20 +316,6 @@
     reauthModal.totp = "";
     reauthModal.error = "";
     reauthModal.pendingAction = null;
-  }
-
-  function formatDate(iso: string): string {
-    try {
-      return new Date(iso).toLocaleDateString("vi-VN", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return iso;
-    }
   }
 
   function formatDeviceType(raw: string | null | undefined): string {
