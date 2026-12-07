@@ -70,18 +70,33 @@
           bé để bắt đầu hành trình mỗi ngày nhé.
         </p>
       </div>
-      <NuxtLink
-        class="min-h-16 min-w-16 px-7 py-4 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-lg font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-1"
-        data-testid="today-assign-plan-link"
-        :to="`/me/children/${encodeURIComponent(childUuid)}`"
-      >
-        <UIcon
-          aria-hidden="true"
-          class="w-6 h-6 shrink-0"
-          name="i-lucide-sparkles"
-        />
-        <span>Chọn chương trình cho bé</span>
-      </NuxtLink>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <NuxtLink
+          class="min-h-16 min-w-16 px-7 py-4 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-lg font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-1"
+          data-testid="today-assign-plan-link"
+          :to="`/me/children/${encodeURIComponent(childUuid)}`"
+        >
+          <UIcon
+            aria-hidden="true"
+            class="w-6 h-6 shrink-0"
+            name="i-lucide-sparkles"
+          />
+          <span>Chọn chương trình cho bé</span>
+        </NuxtLink>
+
+        <NuxtLink
+          class="min-h-16 min-w-16 px-6 py-4 rounded-2xl border-[3px] border-brand-300 bg-brand-50 text-brand-800 font-heading text-lg font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-1"
+          data-testid="today-go-explore-link"
+          to="/play/explore"
+        >
+          <UIcon
+            aria-hidden="true"
+            class="w-6 h-6 shrink-0"
+            name="i-lucide-compass"
+          />
+          <span>Khám phá tự do</span>
+        </NuxtLink>
+      </div>
     </section>
 
     <!-- Đang chơi một LearningUnit cụ thể -->
@@ -128,9 +143,13 @@
         </button>
 
         <LockedUnitPrompt
+          back-label="Hôm nay của bé"
           :access-tier="selectedUnit.required_tier"
+          :is-authenticated="true"
           :unit-summary="selectedUnit.unit.summary_vi"
           :unit-title="selectedUnit.unit.title_vi"
+          @back="handleBackToList"
+          @request-upgrade="emit('request-upgrade')"
         />
       </div>
     </div>
@@ -276,6 +295,7 @@
 
   const emit = defineEmits<{
     "no-active-child": [];
+    "request-upgrade": [];
   }>();
 
   const api = useApi();

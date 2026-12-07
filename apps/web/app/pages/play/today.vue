@@ -8,7 +8,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <KidParentLockButton
           data-testid="today-parent-lock"
-          @unlock="showParentGate = true"
+          @unlock="openParentGate('/me')"
         />
 
         <NuxtLink
@@ -26,18 +26,7 @@
         </NuxtLink>
       </div>
 
-      <div
-        class="bg-brand-50 border-[3px] border-brand-200 px-5 py-2.5 rounded-2xl flex items-center gap-2"
-      >
-        <UIcon
-          aria-hidden="true"
-          class="w-5 h-5 text-brand-700 shrink-0"
-          name="i-lucide-sun"
-        />
-        <span class="font-heading font-bold text-brand-900 text-lg">
-          Hôm nay của bé
-        </span>
-      </div>
+      <PlayModeSwitcher active-mode="today" />
     </header>
 
     <main class="flex-1 flex flex-col w-full max-w-5xl mx-auto">
@@ -50,13 +39,14 @@
         v-else
         :child-uuid="activeChildId"
         @no-active-child="handleNoActiveChild"
+        @request-upgrade="openParentGate('/me/subscription')"
       />
     </main>
 
     <ParentGateModal
       v-if="showParentGate"
       :client-only="false"
-      @cancel="showParentGate = false"
+      @cancel="cancelParentGate"
       @verified="leavePlay"
     />
   </div>
@@ -64,6 +54,7 @@
 
 <script lang="ts" setup>
   import { computed, ref } from "vue";
+  import PlayModeSwitcher from "~/components/curriculum/play-mode-switcher.vue";
   import TodayPlayView from "~/components/curriculum/today-play-view.vue";
   import KidChildSelectGate from "~/components/kid/child-select-gate.vue";
   import KidParentLockButton from "~/components/kid/parent-lock-button.vue";
@@ -75,6 +66,7 @@
   const activeChildCookie = useCookie<string | null>("active_child_id");
 
   const showParentGate = ref<boolean>(false);
+  const pendingAdultRoute = ref<string>("/me");
   const needsChildSelect = ref<boolean>(false);
 
   const activeChildId = computed<string | null>(() => {
@@ -93,8 +85,20 @@
     needsChildSelect.value = true;
   }
 
+  function openParentGate(targetRoute: string): void {
+    pendingAdultRoute.value = targetRoute;
+    showParentGate.value = true;
+  }
+
+  function cancelParentGate(): void {
+    showParentGate.value = false;
+    pendingAdultRoute.value = "/me";
+  }
+
   function leavePlay(): void {
     showParentGate.value = false;
-    router.push("/me");
+    const targetRoute = pendingAdultRoute.value;
+    pendingAdultRoute.value = "/me";
+    router.push(targetRoute);
   }
 </script>

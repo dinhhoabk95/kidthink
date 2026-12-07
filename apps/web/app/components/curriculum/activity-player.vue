@@ -59,7 +59,8 @@
           class="w-5 h-5 shrink-0"
           name="i-lucide-layers"
         />
-        <span>Hoạt động {{ currentStepIndex + 1 }} / {{ unit.activities.length }}</span>
+        <span v-if="isSingleActivityActive">Hoạt động mở lẻ</span>
+        <span v-else>Hoạt động {{ currentStepIndex + 1 }} / {{ unit.activities.length }}</span>
       </div>
     </header>
 
@@ -189,7 +190,7 @@
             class="w-5 h-5 shrink-0"
             name="i-lucide-arrow-left"
           />
-          <span>Quay lại Hôm nay của bé</span>
+          <span>{{ backLabel }}</span>
         </button>
 
         <NuxtLink
@@ -212,7 +213,7 @@
     <template v-else-if="currentActivity">
       <div
         class="flex flex-wrap items-center justify-between gap-3"
-        v-if="currentStepIndex > 0"
+        v-if="!isSingleActivityActive && currentStepIndex > 0"
       >
         <button
           class="min-h-16 min-w-16 px-5 py-3 rounded-2xl border-[3px] border-surface-300 bg-surface-0 text-surface-800 font-heading text-base font-bold inline-flex items-center gap-2 transition-transform duration-150 active:translate-y-0.5 cursor-pointer"
@@ -310,6 +311,8 @@
       adultNote?: string | null;
       useBackButton?: boolean;
       initialCompletedActivityKeys?: readonly string[];
+      initialActivityKey?: string | null;
+      singleActivityMode?: boolean;
     }>(),
     {
       isGuest: true,
@@ -318,6 +321,8 @@
       adultNote: null,
       useBackButton: false,
       initialCompletedActivityKeys: () => [],
+      initialActivityKey: null,
+      singleActivityMode: false,
     }
   );
 
@@ -327,11 +332,30 @@
     back: [];
   }>();
 
-  const currentStepIndex = ref<number>(0);
+  function resolveInitialStepIndex(): number {
+    if (!props.initialActivityKey) {
+      return 0;
+    }
+    const matchedIndex = props.unit.activities.findIndex(
+      (act) => act.key === props.initialActivityKey
+    );
+    return matchedIndex >= 0 ? matchedIndex : 0;
+  }
+
+  const currentStepIndex = ref<number>(resolveInitialStepIndex());
   const completedActivityKeys = ref<string[]>([
     ...props.initialCompletedActivityKeys,
   ]);
   const isUnitFinished = ref<boolean>(false);
+
+  const isSingleActivityActive = computed<boolean>(() => {
+    if (!(props.singleActivityMode && props.initialActivityKey)) {
+      return false;
+    }
+    return props.unit.activities.some(
+      (act) => act.key === props.initialActivityKey
+    );
+  });
 
   const stageLabel = computed<string>(
     () => AGE_STAGE_LABELS[props.unit.age_stage]
@@ -342,16 +366,21 @@
   );
 
   watch(
-    () => props.unit.key,
+    () =>
+      [
+        props.unit.key,
+        props.initialActivityKey,
+        props.singleActivityMode,
+      ] as const,
     () => {
-      currentStepIndex.value = 0;
+      currentStepIndex.value = resolveInitialStepIndex();
       completedActivityKeys.value = [...props.initialCompletedActivityKeys];
       isUnitFinished.value = false;
     }
   );
 
   function handlePrevActivity(): void {
-    if (currentStepIndex.value <= 0) {
+    if (isSingleActivityActive.value || currentStepIndex.value <= 0) {
       return;
     }
     playCurriculumSound("tap");
@@ -367,6 +396,12 @@
     }
     emit("activity-complete", activityKey);
 
+    if (isSingleActivityActive.value) {
+      isUnitFinished.value = true;
+      emit("unit-complete", props.unit.key);
+      return;
+    }
+
     if (currentStepIndex.value < props.unit.activities.length - 1) {
       currentStepIndex.value += 1;
       return;
@@ -378,7 +413,7 @@
 
   function handleReplay(): void {
     playCurriculumSound("tap");
-    currentStepIndex.value = 0;
+    currentStepIndex.value = resolveInitialStepIndex();
     completedActivityKeys.value = [];
     isUnitFinished.value = false;
   }

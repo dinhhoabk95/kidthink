@@ -50,9 +50,30 @@
       </p>
     </div>
 
+    <div
+      class="rounded-2xl bg-brand-50 border-2 border-brand-200 p-4 space-y-2"
+      data-testid="locked-adult-only-notice"
+      v-if="isAuthenticated"
+    >
+      <span
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-100 text-brand-800 text-sm font-bold"
+      >
+        <UIcon
+          aria-hidden="true"
+          class="w-4 h-4 shrink-0"
+          name="i-lucide-shield-check"
+        />
+        <span>Dành cho người lớn</span>
+      </span>
+      <p class="text-base leading-relaxed text-brand-900">
+        {{ tierContent.description }}
+      </p>
+    </div>
+
     <p
       class="text-base leading-relaxed text-surface-700"
       data-testid="locked-prompt-description"
+      v-else
     >
       {{ tierContent.description }}
     </p>
@@ -72,7 +93,37 @@
       </li>
     </ul>
 
-    <div class="flex flex-wrap items-center gap-3 pt-2">
+    <div class="flex flex-wrap items-center gap-3 pt-2" v-if="isAuthenticated">
+      <button
+        class="min-h-16 min-w-16 px-6 py-3 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-transform duration-150 active:translate-y-0.5 cursor-pointer"
+        data-testid="locked-back-btn"
+        type="button"
+        @click="emit('back')"
+      >
+        <UIcon
+          aria-hidden="true"
+          class="w-5 h-5 shrink-0"
+          name="i-lucide-arrow-left"
+        />
+        <span>{{ backLabel }}</span>
+      </button>
+
+      <button
+        class="min-h-16 min-w-16 px-6 py-3 rounded-2xl border-[3px] border-brand-300 bg-brand-50 text-brand-800 font-heading text-base font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-0.5 cursor-pointer"
+        data-testid="locked-adult-upgrade-btn"
+        type="button"
+        @click="emit('request-upgrade')"
+      >
+        <UIcon
+          aria-hidden="true"
+          class="w-5 h-5 shrink-0"
+          name="i-lucide-lock"
+        />
+        <span>Phụ huynh xem gói nâng cấp</span>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-2" v-else>
       <NuxtLink
         class="min-h-12 min-w-12 px-6 py-3 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-transform duration-150 active:translate-y-0.5"
         data-testid="locked-cta-register"
@@ -195,14 +246,23 @@
       unitSummary?: string;
       ageStageLabel?: string;
       showBackToOverview?: boolean;
+      isAuthenticated?: boolean;
+      backLabel?: string;
     }>(),
     {
       unitTitle: undefined,
       unitSummary: undefined,
       ageStageLabel: undefined,
       showBackToOverview: false,
+      isAuthenticated: false,
+      backLabel: "Quay lại khám phá",
     }
   );
+
+  const emit = defineEmits<{
+    "request-upgrade": [];
+    back: [];
+  }>();
 
   const tierContent = computed<TierCopy>(() => TIER_COPY_MAP[props.accessTier]);
 </script>

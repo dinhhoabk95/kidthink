@@ -1,13 +1,18 @@
 import type {
   AccessTier,
   ActivityKindKey,
+  ActivityKindMetadata,
   ActivityProgressStatus,
+  AgeStageDefinition,
   AgeStageKey,
   BalanceMetrics,
+  DomainDefinition,
+  DomainKey,
   HydratedLearningUnit,
   ProgramBlueprint,
   ProgramKey,
   StrippedLearningUnit,
+  ThemeDefinition,
   ThemeKey,
   UnitPhase,
 } from "@mindkid/curriculum";
@@ -124,4 +129,64 @@ export interface RecordChildProgressResponse {
     readonly completed_activity_count: number;
     readonly total_activity_count: number;
   };
+}
+
+export interface ExploreActivityItemDto {
+  readonly activity_key: string;
+  readonly title_vi: string;
+  readonly summary_vi: string;
+  readonly kind: ActivityKindKey;
+  readonly phase: UnitPhase;
+  readonly access_tier: AccessTier;
+  readonly estimated_minutes: number;
+  readonly locked: boolean;
+  readonly required_tier: Exclude<AccessTier, "free"> | null;
+  readonly status: ActivityProgressStatus;
+  readonly completed_count: number;
+  readonly last_played_at: string | null;
+}
+
+export type ExplorePlayUnitDto =
+  | {
+      readonly locked: false;
+      readonly required_tier: null;
+      readonly unit: HydratedLearningUnit;
+      readonly status: ActivityProgressStatus;
+      readonly completed_activity_count: number;
+      readonly total_activity_count: number;
+      readonly activity_items: readonly ExploreActivityItemDto[];
+    }
+  | {
+      readonly locked: true;
+      readonly required_tier: Exclude<AccessTier, "free">;
+      readonly unit: StrippedLearningUnit;
+      readonly status: ActivityProgressStatus;
+      readonly completed_activity_count: number;
+      readonly total_activity_count: number;
+      readonly activity_items: readonly ExploreActivityItemDto[];
+    };
+
+export interface ExploreAppliedFilterDto {
+  readonly theme: ThemeKey | null;
+  readonly domain: DomainKey | null;
+  readonly activity_kind: ActivityKindKey | null;
+  readonly age_stage: AgeStageKey | null;
+}
+
+export interface ExploreFilterOptionsDto {
+  readonly themes: readonly ThemeDefinition[];
+  readonly domains: readonly DomainDefinition[];
+  readonly activity_kinds: readonly ActivityKindMetadata[];
+  readonly age_stages: readonly AgeStageDefinition[];
+}
+
+export interface ChildExplorePlayResponse {
+  readonly child: ChildSummaryDto;
+  readonly user_access_tier: AccessTier;
+  readonly applied_filter: ExploreAppliedFilterDto;
+  readonly filter_options: ExploreFilterOptionsDto;
+  readonly total_units_count: number;
+  readonly unlocked_units_count: number;
+  readonly locked_units_count: number;
+  readonly units: readonly ExplorePlayUnitDto[];
 }
