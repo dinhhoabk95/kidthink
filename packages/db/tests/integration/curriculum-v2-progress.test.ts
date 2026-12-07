@@ -7,7 +7,9 @@ import {
   createRepositories,
   getOwnerDb,
   hardPurgeChildProfile,
+  hardPurgeUser,
   USER_STATUS,
+  userPrograms,
   users,
 } from "#src/index";
 
@@ -238,5 +240,130 @@ describe("Curriculum V2 Plan & Activity Progress Integration Tests", () => {
 
     expect(plansB).toHaveLength(1);
     expect(progressB).toHaveLength(1);
+  });
+
+  it("supports UserProgram CRUD, ownership scoping, multi-child sharing, and cascade/purge cleanup", async () => {
+    const { db, parent, childA, childB } = await seedParentAndTwoChildren();
+    const { curriculumV2 } = createRepositories(db);
+
+    const [otherParent] = await db
+      .insert(users)
+      .values({
+        email: `cv2-other-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`,
+        displayName: "Phụ Huynh Khác",
+        emailVerified: true,
+        status: USER_STATUS.ACTIVE,
+        emailVerifiedAt: new Date("2026-09-01T00:00:00Z"),
+      })
+      .returning();
+    if (!otherParent) {
+      throw new Error("Failed to insert otherParent");
+    }
+
+    const created = await curriculumV2.createUserProgram({
+      userId: parent.id,
+      title: "Lộ trình chữ cái buổi tối",
+      baseProgramKey: "pre-k-readiness-5-6",
+      patchJson: JSON.stringify({ weekly_target: 5 }),
+      now: new Date("2026-10-05T08:00:00Z"),
+    });
+    expect(created.uuid).toBeTruthy();
+    expect(created.title).toBe("Lộ trình chữ cái buổi tối");
+
+    expect(await curriculumV2.countUserProgramsByUser(parent.id)).toBe(1);
+    expect(await curriculumV2.countUserProgramsByUser(otherParent.id)).toBe(0);
+    expect(
+      await curriculumV2.findUserProgramByUuidForUser(
+        created.uuid,
+        otherParent.id
+      )
+    ).toBeNull();
+    expect(
+      (await curriculumV2.findUserProgramByUuidForUser(created.uuid, parent.id))
+        ?.id
+    ).toBe(created.id);
+    expect((await curriculumV2.findUserProgramById(created.id))?.id).toBe(
+      created.id
+    );
+
+    const updated = await curriculumV2.updateUserProgram({
+      id: created.id,
+      userId: parent.id,
+      title: "Lộ trình chữ cái mới",
+      patchJson: JSON.stringify({
+        weekly_target: 6,
+        hidden_unit_keys: ["prek-traffic-logic-premium"],
+      }),
+      now: new Date("2026-10-05T09:00:00Z"),
+    });
+    expect(updated?.title).toBe("Lộ trình chữ cái mới");
+
+    expect(
+      await curriculumV2.updateUserProgram({
+        id: created.id,
+        userId: otherParent.id,
+        title: "Không được sửa",
+      })
+    ).toBeNull();
+
+    expect(await curriculumV2.listUserProgramsByUser(parent.id)).toHaveLength(
+      1
+    );
+
+    await curriculumV2.upsertUserProgramPlanForChild({
+      childId: childA.id,
+      userProgramId: created.id,
+    });
+    await curriculumV2.upsertUserProgramPlanForChild({
+      childId: childB.id,
+      userProgramId: created.id,
+    });
+
+    const activePlans = await curriculumV2.listActivePlansForUserPrograms([
+      created.id,
+    ]);
+    expect(activePlans).toHaveLength(2);
+    expect(await curriculumV2.listActivePlansForUserPrograms([])).toEqual([]);
+
+    await curriculumV2.recordActivityProgress({
+      childId: childA.id,
+      unitKey: "prek-vietnamese-letters-garden",
+      activityKey: "prek-garden-explore-card",
+      status: "completed",
+    });
+    expect(await curriculumV2.listProgressForChild(childA.id)).toHaveLength(1);
+    expect(await curriculumV2.listProgressForChild(childB.id)).toHaveLength(0);
+
+    expect(
+      await curriculumV2.deleteUserProgram(created.id, otherParent.id)
+    ).toBe(false);
+    expect(await curriculumV2.deleteUserProgram(created.id, parent.id)).toBe(
+      true
+    );
+
+    expect(await curriculumV2.findActivePlanForChild(childA.id)).toBeNull();
+    expect(await curriculumV2.findActivePlanForChild(childB.id)).toBeNull();
+    expect(await curriculumV2.listProgressForChild(childA.id)).toHaveLength(1);
+
+    const secondProgram = await curriculumV2.createUserProgram({
+      userId: parent.id,
+      title: "Lộ trình sẽ purge",
+      baseProgramKey: "mam-discovery-3-4",
+      patchJson: "{}",
+    });
+    expect(secondProgram.id).toBeGreaterThan(0);
+
+    await hardPurgeUser(
+      db,
+      parent.id,
+      new Date("2026-11-10T00:00:00Z"),
+      new Date("2026-11-01T00:00:00Z")
+    );
+
+    const remainingPrograms = await db
+      .select()
+      .from(userPrograms)
+      .where(eq(userPrograms.userId, parent.id));
+    expect(remainingPrograms).toHaveLength(0);
   });
 });

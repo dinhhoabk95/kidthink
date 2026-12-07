@@ -991,6 +991,18 @@ CREATE TABLE `users` (
 	`updated_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE `user_programs` (
+	`id` integer PRIMARY KEY AUTOINCREMENT,
+	`uuid` text NOT NULL UNIQUE,
+	`user_id` integer NOT NULL,
+	`title` text NOT NULL,
+	`base_program_key` text NOT NULL,
+	`patch_json` text DEFAULT '{}' NOT NULL,
+	`created_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	`updated_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
+	CONSTRAINT `fk_user_programs_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+);
+--> statement-breakpoint
 CREATE TABLE `child_program_plans` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
 	`child_id` integer NOT NULL,
@@ -1000,7 +1012,8 @@ CREATE TABLE `child_program_plans` (
 	`is_active` integer DEFAULT true NOT NULL,
 	`created_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
 	`updated_at` integer DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)) NOT NULL,
-	CONSTRAINT `fk_child_program_plans_child_id_child_profiles_id_fk` FOREIGN KEY (`child_id`) REFERENCES `child_profiles`(`id`) ON DELETE CASCADE
+	CONSTRAINT `fk_child_program_plans_child_id_child_profiles_id_fk` FOREIGN KEY (`child_id`) REFERENCES `child_profiles`(`id`) ON DELETE CASCADE,
+	CONSTRAINT `fk_child_program_plans_user_program_id_user_programs_id_fk` FOREIGN KEY (`user_program_id`) REFERENCES `user_programs`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE TABLE `child_activity_progress` (
@@ -1115,9 +1128,12 @@ CREATE INDEX `idx_user_sessions_user_id` ON `user_sessions` (`user_id`);--> stat
 CREATE INDEX `idx_user_two_factors_secret` ON `user_two_factors` (`secret`);--> statement-breakpoint
 CREATE INDEX `idx_user_verifications_identifier` ON `user_verifications` (`identifier`);--> statement-breakpoint
 CREATE INDEX `idx_users_status_purge_at` ON `users` (`status`,`purge_at`) WHERE "users"."purge_at" IS NOT NULL;--> statement-breakpoint
+CREATE INDEX `idx_user_programs_user_id` ON `user_programs` (`user_id`);--> statement-breakpoint
+CREATE INDEX `idx_user_programs_base_program_key` ON `user_programs` (`base_program_key`);--> statement-breakpoint
 CREATE UNIQUE INDEX `uq_child_program_plans_child_active` ON `child_program_plans` (`child_id`) WHERE "is_active" = 1;--> statement-breakpoint
 CREATE INDEX `idx_child_program_plans_child_id` ON `child_program_plans` (`child_id`);--> statement-breakpoint
 CREATE INDEX `idx_child_program_plans_program_key` ON `child_program_plans` (`program_key`) WHERE "program_key" IS NOT NULL;--> statement-breakpoint
+CREATE INDEX `idx_child_program_plans_user_program_id` ON `child_program_plans` (`user_program_id`) WHERE "user_program_id" IS NOT NULL;--> statement-breakpoint
 CREATE INDEX `idx_child_activity_progress_child_id` ON `child_activity_progress` (`child_id`);--> statement-breakpoint
 CREATE INDEX `idx_child_activity_progress_child_unit` ON `child_activity_progress` (`child_id`,`unit_key`);
 --> statement-breakpoint

@@ -6,7 +6,9 @@ import {
   getProgram,
   listCatalogByFilter,
   type ProgramBlueprint,
+  ProgramPatchSchema,
   resolveChildPlan,
+  stripResolvedPlanUnitForAccessTier,
 } from "#src/index";
 
 describe("Seam 1 — resolveChildPlan, computeBalanceMetrics & listCatalogByFilter", () => {
@@ -266,5 +268,196 @@ describe("Seam 1 — resolveChildPlan, computeBalanceMetrics & listCatalogByFilt
       )
     ).toEqual(["toddler-family-sounds", "mam-body-senses-login"]);
     expect(listCatalogByFilter({ program_key: "unknown-program" })).toEqual([]);
+  });
+
+  it("validates ProgramPatchSchema defaults, slug keys, adult_notes length, and weekly_target bounds", () => {
+    const emptyParsed = ProgramPatchSchema.parse({});
+    expect(emptyParsed).toEqual({
+      hidden_unit_keys: [],
+      reordered_unit_keys: [],
+      swapped_activities: {},
+      added_unit_keys: [],
+      adult_notes: {},
+    });
+
+    const validFull = ProgramPatchSchema.safeParse({
+      hidden_unit_keys: ["prek-traffic-logic-premium"],
+      reordered_unit_keys: ["prek-heritage-story-standard"],
+      swapped_activities: {
+        "prek-vietnamese-letters-garden": {
+          "prek-garden-explore-card": "choi-water-explore-card",
+        },
+      },
+      added_unit_keys: ["choi-water-float-sink"],
+      adult_notes: {
+        "prek-heritage-story-standard": "Đọc chậm cùng bé trước giờ ngủ.",
+      },
+      weekly_target: 7,
+    });
+    expect(validFull.success).toBe(true);
+
+    expect(
+      ProgramPatchSchema.safeParse({
+        hidden_unit_keys: ["Invalid_Slug!"],
+      }).success
+    ).toBe(false);
+
+    expect(
+      ProgramPatchSchema.safeParse({
+        adult_notes: {
+          "prek-heritage-story-standard": "a".repeat(501),
+        },
+      }).success
+    ).toBe(false);
+
+    expect(ProgramPatchSchema.safeParse({ weekly_target: 0 }).success).toBe(
+      false
+    );
+    expect(ProgramPatchSchema.safeParse({ weekly_target: 15 }).success).toBe(
+      false
+    );
+  });
+
+  it("tracks swapped activity progress, hides all units with EMPTY_PLAN warning, and inherits blueprint updates", () => {
+    const blueprint = getProgram("pre-k-readiness-5-6");
+    expect(blueprint).toBeDefined();
+    if (!blueprint) {
+      return;
+    }
+
+    const swappedPlan = resolveChildPlan(
+      blueprint,
+      {
+        hidden_unit_keys: ["prek-traffic-logic-premium"],
+        reordered_unit_keys: [
+          "prek-heritage-story-standard",
+          "prek-vietnamese-letters-garden",
+        ],
+        added_unit_keys: ["choi-water-float-sink"],
+        swapped_activities: {
+          "prek-vietnamese-letters-garden": {
+            "prek-garden-explore-card": "choi-water-explore-card",
+          },
+        },
+        adult_notes: {
+          "prek-heritage-story-standard": "Chuẩn bị thẻ chữ cái.",
+        },
+      },
+      [
+        {
+          unit_key: "prek-vietnamese-letters-garden",
+          activity_key: "choi-water-explore-card",
+          status: "completed",
+          completed_count: 1,
+        },
+      ]
+    );
+
+    const swappedUnit = swappedPlan.ordered_units.find(
+      (entry) => entry.unit.key === "prek-vietnamese-letters-garden"
+    );
+    expect(swappedUnit?.status).toBe("in_progress");
+    expect(swappedUnit?.completed_activity_count).toBe(1);
+    expect(swappedUnit?.activities[0]?.status).toBe("completed");
+    expect(swappedUnit?.activities[0]?.activity.key).toBe(
+      "choi-water-explore-card"
+    );
+
+    const hiddenAllPlan = resolveChildPlan(
+      blueprint,
+      {
+        hidden_unit_keys: [...blueprint.unit_keys],
+      },
+      []
+    );
+    expect(hiddenAllPlan.ordered_units).toHaveLength(0);
+    expect(hiddenAllPlan.today_units).toHaveLength(0);
+    expect(
+      hiddenAllPlan.balance.warnings.some(
+        (warning) => warning.code === "EMPTY_PLAN"
+      )
+    ).toBe(true);
+
+    const modifiedBlueprint: ProgramBlueprint = {
+      ...blueprint,
+      unit_keys: ["prek-vietnamese-letters-garden", "choi-water-float-sink"],
+    };
+    const inheritedPlan = resolveChildPlan(
+      modifiedBlueprint,
+      {
+        hidden_unit_keys: ["prek-traffic-logic-premium"],
+        reordered_unit_keys: ["prek-heritage-story-standard"],
+      },
+      []
+    );
+    expect(inheritedPlan.ordered_units.map((entry) => entry.unit.key)).toEqual([
+      "prek-vietnamese-letters-garden",
+      "choi-water-float-sink",
+    ]);
+    expect(inheritedPlan.ignored_patch_keys).toContain(
+      "reordered_unit_keys:prek-heritage-story-standard"
+    );
+  });
+
+  it("strips resolved plan units by access tier including swapped activities", () => {
+    const blueprint = getProgram("pre-k-readiness-5-6");
+    expect(blueprint).toBeDefined();
+    if (!blueprint) {
+      return;
+    }
+
+    const plan = resolveChildPlan(
+      blueprint,
+      {
+        swapped_activities: {
+          "prek-vietnamese-letters-garden": {
+            "prek-garden-explore-card": "prek-traffic-explore-card",
+          },
+        },
+      },
+      []
+    );
+
+    const freeUnitWithPremiumSwap = plan.ordered_units.find(
+      (entry) => entry.unit.key === "prek-vietnamese-letters-garden"
+    );
+    expect(freeUnitWithPremiumSwap).toBeDefined();
+    if (!freeUnitWithPremiumSwap) {
+      return;
+    }
+
+    const authorized = stripResolvedPlanUnitForAccessTier(
+      freeUnitWithPremiumSwap,
+      "premium"
+    );
+    expect(authorized.locked).toBe(false);
+    expect(authorized.unit.activities.map((activity) => activity.key)).toEqual([
+      "prek-traffic-explore-card",
+      "prek-sprout-jar-real-world",
+    ]);
+
+    const lowerTier = stripResolvedPlanUnitForAccessTier(
+      freeUnitWithPremiumSwap,
+      "free"
+    );
+    expect(lowerTier.locked).toBe(false);
+    expect(lowerTier.unit.activities.map((activity) => activity.key)).toEqual([
+      "prek-sprout-jar-real-world",
+    ]);
+
+    const premiumUnit = plan.ordered_units.find(
+      (entry) => entry.unit.key === "prek-traffic-logic-premium"
+    );
+    expect(premiumUnit).toBeDefined();
+    if (!premiumUnit) {
+      return;
+    }
+
+    const lockedResult = stripResolvedPlanUnitForAccessTier(
+      premiumUnit,
+      "free"
+    );
+    expect(lockedResult.locked).toBe(true);
+    expect(lockedResult.required_tier).toBe("premium");
   });
 });

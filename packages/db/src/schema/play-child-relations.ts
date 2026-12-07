@@ -178,6 +178,22 @@ export function buildPlayChildRelations(r: RelationsBuilder<SchemaTables>) {
         to: r.childProfiles.id,
         optional: false,
       }),
+      userProgram: r.one.userPrograms({
+        from: r.childProgramPlans.userProgramId,
+        to: r.userPrograms.id,
+        optional: true,
+      }),
+    },
+    userPrograms: {
+      user: r.one.users({
+        from: r.userPrograms.userId,
+        to: r.users.id,
+        optional: false,
+      }),
+      childProgramPlans: r.many.childProgramPlans({
+        from: r.userPrograms.id,
+        to: r.childProgramPlans.userProgramId,
+      }),
     },
     childActivityProgress: {
       childProfile: r.one.childProfiles({

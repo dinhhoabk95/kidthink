@@ -9,22 +9,28 @@ import {
   getProgram,
   getUnit,
   type ProgramBlueprint,
+  type ProgramPatch,
   type ResolvedPlanUnit,
   resolveChildPlan,
-  stripUnitForAccessTier,
+  stripResolvedPlanUnitForAccessTier,
 } from "@mindkid/curriculum";
 import {
   CHILD_STATUS,
-  CHILD_STATUS_CODEC,
   type ChildActivityProgressEntity,
   type ChildProfileEntity,
   type ChildProgramPlanEntity,
+  type UserProgramEntity,
 } from "@mindkid/db";
 import { TierLockedError } from "@mindkid/errors/billing";
 import { NoActiveChildError } from "@mindkid/errors/child";
 import { NotFoundError, ValidationError } from "@mindkid/errors/common";
 import type { H3Event } from "h3";
 import { getActiveChildUuid } from "#server/utils/auth-runtime";
+import {
+  parseUserProgramPatch,
+  resolveAccessTierFromEntitlements,
+  toChildSummaryDto,
+} from "#server/utils/curriculum-v2-helpers";
 import { resolveUserActiveEntitlements } from "#server/utils/entitlements-runtime";
 import { useRepositories } from "#server/utils/repositories";
 import type {
@@ -32,7 +38,6 @@ import type {
   AssignChildProgramPlanResponse,
   AssignedProgramPlanDto,
   ChildProgramPlanOverviewResponse,
-  ChildSummaryDto,
   ChildTodayPlayResponse,
   RecordChildProgressResponse,
   ScorelessProgressSummaryDto,
@@ -59,6 +64,20 @@ export interface AssignChildStaticProgramPlanParams {
   readonly programKey: string;
 }
 
+export interface AssignChildUserProgramPlanParams {
+  readonly event: H3Event;
+  readonly userId: number;
+  readonly childUuid: string;
+  readonly userProgramUuid: string;
+}
+
+export interface ActiveChildPlanContext {
+  readonly plan: ChildProgramPlanEntity;
+  readonly blueprint: ProgramBlueprint;
+  readonly patch: ProgramPatch | null;
+  readonly userProgram: UserProgramEntity | null;
+}
+
 export interface GetChildTodayPlayParams {
   readonly event: H3Event;
   readonly userId: number;
@@ -75,24 +94,62 @@ export interface RecordChildActivityProgressParams {
   readonly status: Exclude<ActivityProgressStatus, "not_started">;
 }
 
-function toChildSummaryDto(child: ChildProfileEntity): ChildSummaryDto {
+export async function resolveActiveChildPlanContext(
+  childId: number
+): Promise<ActiveChildPlanContext | null> {
+  const repos = useRepositories();
+  const activePlan = await repos.curriculumV2.findActivePlanForChild(childId);
+  if (!activePlan) {
+    return null;
+  }
+
+  if (activePlan.sourceType === "user_program") {
+    if (activePlan.userProgramId === null) {
+      return null;
+    }
+    const userProgram = await repos.curriculumV2.findUserProgramById(
+      activePlan.userProgramId
+    );
+    if (!userProgram) {
+      return null;
+    }
+    const blueprint = getProgram(userProgram.baseProgramKey);
+    if (!blueprint) {
+      return null;
+    }
+    return {
+      plan: activePlan,
+      blueprint,
+      patch: parseUserProgramPatch(userProgram.patchJson),
+      userProgram,
+    };
+  }
+
+  const blueprint = activePlan.programKey
+    ? getProgram(activePlan.programKey)
+    : undefined;
+  if (!blueprint) {
+    return null;
+  }
+
   return {
-    uuid: child.uuid,
-    display_name: child.displayName,
-    birth_year: child.birthYear,
-    avatar_id: child.avatarId,
-    status: CHILD_STATUS_CODEC.toLabel(child.status),
+    plan: activePlan,
+    blueprint,
+    patch: null,
+    userProgram: null,
   };
 }
 
 function toAssignedProgramPlanDto(
   plan: ChildProgramPlanEntity,
-  blueprint: ProgramBlueprint
+  blueprint: ProgramBlueprint,
+  userProgram: UserProgramEntity | null
 ): AssignedProgramPlanDto {
   return {
     source_type: plan.sourceType,
     program_key: blueprint.key,
-    program_name_vi: blueprint.name_vi,
+    user_program_uuid: userProgram ? userProgram.uuid : null,
+    program_name_vi: userProgram ? userProgram.title : blueprint.name_vi,
     program_description_vi: blueprint.description_vi,
     cadence_summary_vi: blueprint.cadence_summary_vi,
     recommended_age_stages: [...blueprint.recommended_age_stages],
@@ -220,16 +277,7 @@ export async function resolveUserAccessTier(
   userId: number
 ): Promise<AccessTier> {
   const activeKeys = await resolveUserActiveEntitlements(userId);
-  if (
-    activeKeys.includes("play_premium_games") ||
-    activeKeys.includes("access_premium_curriculum")
-  ) {
-    return "premium";
-  }
-  if (activeKeys.includes("play_standard_games")) {
-    return "standard";
-  }
-  return "login";
+  return resolveAccessTierFromEntitlements(activeKeys);
 }
 
 export async function assertActiveChild(
@@ -271,12 +319,9 @@ export async function getChildProgramPlanOverview(
     throw new NotFoundError();
   }
 
-  const activePlan = await repos.curriculumV2.findActivePlanForChild(child.id);
-  const blueprint = activePlan?.programKey
-    ? getProgram(activePlan.programKey)
-    : undefined;
+  const planContext = await resolveActiveChildPlanContext(child.id);
 
-  if (!(activePlan && blueprint)) {
+  if (!planContext) {
     return {
       child: toChildSummaryDto(child),
       assigned_plan: null,
@@ -296,8 +341,8 @@ export async function getChildProgramPlanOverview(
   const progressRows = await repos.curriculumV2.listProgressForChild(child.id);
   const lastPlayedMap = buildLastPlayedMap(progressRows);
   const resolved = resolveChildPlan(
-    blueprint,
-    null,
+    planContext.blueprint,
+    planContext.patch,
     toProgressRecords(progressRows)
   );
 
@@ -312,12 +357,17 @@ export async function getChildProgramPlanOverview(
     status: entry.status,
     completed_activity_count: entry.completed_activity_count,
     total_activity_count: entry.total_activity_count,
+    adult_note: entry.adult_note,
     activities: toActivityProgressItemDtos(entry, lastPlayedMap),
   }));
 
   return {
     child: toChildSummaryDto(child),
-    assigned_plan: toAssignedProgramPlanDto(activePlan, blueprint),
+    assigned_plan: toAssignedProgramPlanDto(
+      planContext.plan,
+      planContext.blueprint,
+      planContext.userProgram
+    ),
     available_programs: [...CURRICULUM_CATALOG.programs],
     progress_summary: computeProgressSummary(
       resolved.ordered_units,
@@ -359,7 +409,53 @@ export async function assignChildStaticProgramPlan(
 
   return {
     child_uuid: child.uuid,
-    assigned_plan: toAssignedProgramPlanDto(plan, blueprint),
+    assigned_plan: toAssignedProgramPlanDto(plan, blueprint, null),
+    age_note_vi: buildAgeNoteIfOutsideRecommended(child.birthYear, blueprint),
+    today_units_count: resolved.today_units.length,
+  };
+}
+
+export async function assignChildUserProgramPlan(
+  params: AssignChildUserProgramPlanParams
+): Promise<AssignChildProgramPlanResponse> {
+  const child = await assertActiveChild({
+    event: params.event,
+    userId: params.userId,
+    childUuid: params.childUuid,
+    requireActiveCookieMatch: false,
+  });
+
+  const repos = useRepositories();
+  const userProgram = await repos.curriculumV2.findUserProgramByUuidForUser(
+    params.userProgramUuid,
+    params.userId
+  );
+  if (!userProgram) {
+    throw new NotFoundError();
+  }
+
+  const blueprint = getProgram(userProgram.baseProgramKey);
+  if (!blueprint) {
+    throw new NotFoundError();
+  }
+
+  const plan = await repos.curriculumV2.upsertUserProgramPlanForChild({
+    childId: child.id,
+    userProgramId: userProgram.id,
+  });
+
+  const patch = parseUserProgramPatch(userProgram.patchJson);
+  const progressRows = await repos.curriculumV2.listProgressForChild(child.id);
+  const resolved = resolveChildPlan(
+    blueprint,
+    patch,
+    toProgressRecords(progressRows),
+    { today_limit: 3 }
+  );
+
+  return {
+    child_uuid: child.uuid,
+    assigned_plan: toAssignedProgramPlanDto(plan, blueprint, userProgram),
     age_note_vi: buildAgeNoteIfOutsideRecommended(child.birthYear, blueprint),
     today_units_count: resolved.today_units.length,
   };
@@ -377,12 +473,9 @@ export async function getChildTodayPlay(
 
   const userAccessTier = await resolveUserAccessTier(params.userId);
   const repos = useRepositories();
-  const activePlan = await repos.curriculumV2.findActivePlanForChild(child.id);
-  const blueprint = activePlan?.programKey
-    ? getProgram(activePlan.programKey)
-    : undefined;
+  const planContext = await resolveActiveChildPlanContext(child.id);
 
-  if (!(activePlan && blueprint)) {
+  if (!planContext) {
     return {
       child: toChildSummaryDto(child),
       has_assigned_plan: false,
@@ -403,18 +496,14 @@ export async function getChildTodayPlay(
   const progressRows = await repos.curriculumV2.listProgressForChild(child.id);
   const lastPlayedMap = buildLastPlayedMap(progressRows);
   const resolved = resolveChildPlan(
-    blueprint,
-    null,
+    planContext.blueprint,
+    planContext.patch,
     toProgressRecords(progressRows),
     { today_limit: params.todayLimit ?? 3 }
   );
 
   const todayUnits: TodayPlayUnitDto[] = resolved.today_units.map((entry) => {
-    const checked = stripUnitForAccessTier(
-      entry.unit,
-      CURRICULUM_CATALOG.activities,
-      userAccessTier
-    );
+    const checked = stripResolvedPlanUnitForAccessTier(entry, userAccessTier);
     const activityProgress = toActivityProgressItemDtos(entry, lastPlayedMap);
 
     if (checked.locked) {
@@ -447,7 +536,11 @@ export async function getChildTodayPlay(
   return {
     child: toChildSummaryDto(child),
     has_assigned_plan: true,
-    assigned_plan: toAssignedProgramPlanDto(activePlan, blueprint),
+    assigned_plan: toAssignedProgramPlanDto(
+      planContext.plan,
+      planContext.blueprint,
+      planContext.userProgram
+    ),
     user_access_tier: userAccessTier,
     today_units: todayUnits,
     all_completed: resolved.all_completed,
@@ -456,6 +549,28 @@ export async function getChildTodayPlay(
       progressRows
     ),
   };
+}
+
+async function resolveEffectiveActivityKeysForChildUnit(
+  childId: number,
+  unitKey: string,
+  defaultActivityKeys: readonly string[]
+): Promise<readonly string[]> {
+  const planContext = await resolveActiveChildPlanContext(childId);
+  if (!planContext || planContext.patch === null) {
+    return defaultActivityKeys;
+  }
+  const resolvedPlan = resolveChildPlan(
+    planContext.blueprint,
+    planContext.patch,
+    []
+  );
+  const resolvedUnit = resolvedPlan.ordered_units.find(
+    (entry) => entry.unit.key === unitKey
+  );
+  return resolvedUnit
+    ? resolvedUnit.activities.map((item) => item.activity.key)
+    : defaultActivityKeys;
 }
 
 export async function recordChildActivityProgress(
@@ -470,7 +585,22 @@ export async function recordChildActivityProgress(
 
   const unit = getUnit(params.unitKey);
   const activity = getActivity(params.activityKey);
-  if (!(unit && activity && unit.activity_keys.includes(activity.key))) {
+  if (!(unit && activity)) {
+    throw new ValidationError([
+      {
+        path: "activity_key",
+        message: "Hoạt động không thuộc bài học đã chọn.",
+      },
+    ]);
+  }
+
+  const effectiveActivityKeys = await resolveEffectiveActivityKeysForChildUnit(
+    child.id,
+    unit.key,
+    unit.activity_keys
+  );
+
+  if (!effectiveActivityKeys.includes(activity.key)) {
     throw new ValidationError([
       {
         path: "activity_key",
@@ -505,7 +635,7 @@ export async function recordChildActivityProgress(
 
   let completedActivityCount = 0;
   let hasInProgress = false;
-  for (const key of unit.activity_keys) {
+  for (const key of effectiveActivityKeys) {
     const row = rowByActivityKey.get(key);
     if (!row) {
       continue;
@@ -517,7 +647,7 @@ export async function recordChildActivityProgress(
     }
   }
 
-  const totalActivityCount = unit.activity_keys.length;
+  const totalActivityCount = effectiveActivityKeys.length;
   let unitStatus: ActivityProgressStatus = "not_started";
   if (totalActivityCount > 0 && completedActivityCount === totalActivityCount) {
     unitStatus = "completed";

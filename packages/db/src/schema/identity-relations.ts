@@ -59,6 +59,10 @@ export function buildIdentityRelations(r: RelationsBuilder<SchemaTables>) {
         from: r.users.id,
         to: r.personalCurricula.userId,
       }),
+      userPrograms: r.many.userPrograms({
+        from: r.users.id,
+        to: r.userPrograms.userId,
+      }),
       customGames: r.many.customGames({
         from: r.users.id,
         to: r.customGames.userId,

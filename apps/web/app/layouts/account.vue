@@ -20,6 +20,13 @@
         </NuxtLink>
         <div class="flex items-center gap-4">
           <NuxtLink
+            class="inline-flex min-h-11 items-center text-sm font-semibold text-surface-700 hover:text-brand-600 dark:text-surface-200 dark:hover:text-brand-400"
+            data-testid="account-nav-programs"
+            to="/me/programs"
+          >
+            Lộ trình của tôi
+          </NuxtLink>
+          <NuxtLink
             class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
             to="/play"
           >

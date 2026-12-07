@@ -11,6 +11,7 @@ import type {
   HydratedLearningUnit,
   ProgramBlueprint,
   ProgramKey,
+  ProgramPatch,
   StrippedLearningUnit,
   ThemeDefinition,
   ThemeKey,
@@ -30,6 +31,7 @@ export interface ChildSummaryDto {
 export interface AssignedProgramPlanDto {
   readonly source_type: ChildProgramSourceType;
   readonly program_key: ProgramKey;
+  readonly user_program_uuid?: string | null;
   readonly program_name_vi: string;
   readonly program_description_vi: string;
   readonly cadence_summary_vi: string;
@@ -58,6 +60,7 @@ export interface UnitProgressItemDto {
   readonly status: ActivityProgressStatus;
   readonly completed_activity_count: number;
   readonly total_activity_count: number;
+  readonly adult_note?: string | null;
   readonly activities: readonly ActivityProgressItemDto[];
 }
 
@@ -189,4 +192,75 @@ export interface ChildExplorePlayResponse {
   readonly unlocked_units_count: number;
   readonly locked_units_count: number;
   readonly units: readonly ExplorePlayUnitDto[];
+}
+
+export interface UserProgramQuotaDto {
+  readonly used: number;
+  readonly limit: number | null;
+  readonly remaining: number | null;
+  readonly is_unlimited: boolean;
+  readonly can_create: boolean;
+}
+
+export interface CustomizerCatalogActivityDto {
+  readonly key: string;
+  readonly title_vi: string;
+  readonly summary_vi: string;
+  readonly kind: ActivityKindKey;
+  readonly phase: UnitPhase;
+  readonly domain_key: DomainKey;
+  readonly age_stage: AgeStageKey;
+  readonly access_tier: AccessTier;
+  readonly estimated_minutes: number;
+  readonly locked: boolean;
+}
+
+export interface CustomizerCatalogUnitDto {
+  readonly key: string;
+  readonly title_vi: string;
+  readonly summary_vi: string;
+  readonly theme_key: ThemeKey;
+  readonly age_stage: AgeStageKey;
+  readonly primary_domain_key: DomainKey;
+  readonly domain_keys: readonly DomainKey[];
+  readonly access_tier: AccessTier;
+  readonly estimated_minutes: number;
+  readonly activity_keys: readonly string[];
+  readonly locked: boolean;
+}
+
+export interface UserProgramSummaryDto {
+  readonly uuid: string;
+  readonly title: string;
+  readonly base_program_key: ProgramKey;
+  readonly base_program_name_vi: string;
+  readonly patch: ProgramPatch;
+  readonly balance: BalanceMetrics;
+  readonly active_children: readonly ChildSummaryDto[];
+  readonly created_at: string;
+  readonly updated_at: string;
+}
+
+export interface UserCurriculumProgramsResponse {
+  readonly user_access_tier: AccessTier;
+  readonly quota: UserProgramQuotaDto;
+  readonly programs: readonly UserProgramSummaryDto[];
+  readonly base_programs: readonly ProgramBlueprint[];
+  readonly catalog_units: readonly CustomizerCatalogUnitDto[];
+  readonly catalog_activities: readonly CustomizerCatalogActivityDto[];
+  readonly children: readonly ChildSummaryDto[];
+}
+
+export interface CreateUserProgramResponse {
+  readonly program: UserProgramSummaryDto;
+  readonly quota: UserProgramQuotaDto;
+}
+
+export interface UpdateUserProgramResponse {
+  readonly program: UserProgramSummaryDto;
+}
+
+export interface DeleteUserProgramResponse {
+  readonly deleted_uuid: string;
+  readonly quota: UserProgramQuotaDto;
 }

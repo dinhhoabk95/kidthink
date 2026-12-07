@@ -36,6 +36,7 @@ export {
   type ResolvedPlanUnit,
   type ResolvedUnitActivity,
   resolveChildPlan,
+  stripResolvedPlanUnitForAccessTier,
 } from "#src/resolver/resolve-child-plan";
 export {
   type Activity,

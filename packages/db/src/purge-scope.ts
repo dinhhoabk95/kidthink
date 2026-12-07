@@ -175,6 +175,13 @@ export const PURGE_TABLE_CLASSIFICATIONS: readonly TablePurgeMetadata[] = [
     legalBasis: "BR-ADL-01",
   },
   {
+    tableName: "user_programs",
+    classification: "delete",
+    reason:
+      "Xoá chương trình học tùy chỉnh do người dùng tạo khi đóng tài khoản",
+    legalBasis: "BR-ADL-01",
+  },
+  {
     tableName: "personal_curriculum_items",
     classification: "delete",
     reason: "Xoá các mục bài học trong lộ trình cá nhân của người dùng",

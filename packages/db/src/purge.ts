@@ -9,6 +9,7 @@ import {
   recurringSubscriptions,
 } from "#src/schema/billing";
 import { childProfiles } from "#src/schema/child";
+import { userPrograms } from "#src/schema/curriculum-v2";
 import { customGames } from "#src/schema/custom-game";
 import { exportJobs } from "#src/schema/exports";
 import {
@@ -173,6 +174,7 @@ export async function hardPurgeUser(
     await tx
       .delete(personalCurricula)
       .where(eq(personalCurricula.userId, userId));
+    await tx.delete(userPrograms).where(eq(userPrograms.userId, userId));
     await tx.delete(customGames).where(eq(customGames.userId, userId));
     await tx.delete(libraryItems).where(eq(libraryItems.userId, userId));
     await tx.delete(collections).where(eq(collections.userId, userId));

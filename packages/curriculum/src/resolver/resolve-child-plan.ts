@@ -1,4 +1,8 @@
-import { CURRICULUM_CATALOG } from "#src/catalog/registry";
+import {
+  type AccessCheckedUnitResult,
+  CURRICULUM_CATALOG,
+  stripUnitForAccessTier,
+} from "#src/catalog/registry";
 import {
   type BalanceMetrics,
   computeBalanceMetrics,
@@ -13,6 +17,7 @@ import {
   type ProgramPatchInput,
   ProgramPatchSchema,
 } from "#src/schema/activity";
+import type { AccessTier } from "#src/schema/primitives";
 import type { ProgramBlueprint } from "#src/schema/registry";
 
 export interface ResolvedUnitActivity {
@@ -384,4 +389,18 @@ export function resolveChildPlan(
     ignored_patch_keys: ignoredPatchKeys,
     balance,
   };
+}
+
+export function stripResolvedPlanUnitForAccessTier(
+  resolvedUnit: ResolvedPlanUnit,
+  callerTier: AccessTier
+): AccessCheckedUnitResult {
+  const resolvedActivities = resolvedUnit.activities.map(
+    (item) => item.activity
+  );
+  const effectiveUnit: LearningUnit = {
+    ...resolvedUnit.unit,
+    activity_keys: resolvedActivities.map((activity) => activity.key),
+  };
+  return stripUnitForAccessTier(effectiveUnit, resolvedActivities, callerTier);
 }

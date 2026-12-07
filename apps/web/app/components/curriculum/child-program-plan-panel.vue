@@ -41,9 +41,18 @@
         class="flex flex-col justify-between gap-4 border-b border-surface-200 pb-5 sm:flex-row sm:items-center dark:border-surface-700"
       >
         <div class="space-y-1">
-          <p class="text-xs font-bold text-brand-700 dark:text-brand-300">
-            Lộ trình học–chơi hiện tại
-          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="text-sm font-bold text-brand-700 dark:text-brand-300">
+              Lộ trình học–chơi hiện tại
+            </p>
+            <span
+              class="inline-flex items-center rounded-full bg-brand-100 px-3 py-0.5 text-sm font-bold text-brand-800 dark:bg-brand-900/50 dark:text-brand-200"
+              data-testid="plan-user-program-badge"
+              v-if="overview.assigned_plan?.source_type === 'user_program'"
+            >
+              Lộ trình tùy chỉnh
+            </span>
+          </div>
           <h2
             class="font-heading text-xl font-bold text-surface-900 dark:text-surface-50"
             data-testid="plan-current-name"
@@ -62,15 +71,26 @@
           </p>
         </div>
 
-        <NuxtLink
-          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-cta px-5 py-2.5 text-sm font-bold text-surface-0 shadow-xs transition hover:bg-cta-hover shrink-0"
-          data-testid="plan-go-today-link"
-          to="/play/today"
-          v-if="childStatus === 'active'"
-        >
-          <UIcon class="h-4 w-4 shrink-0" name="i-lucide-sun" />
-          <span>Vào Hôm nay của bé</span>
-        </NuxtLink>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <NuxtLink
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 border-brand-600 bg-surface-0 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-50 dark:border-brand-400 dark:bg-surface-800 dark:text-brand-300"
+            data-testid="plan-customize-link"
+            to="/me/programs"
+          >
+            <UIcon class="h-4 w-4 shrink-0" name="i-lucide-sliders-horizontal" />
+            <span>Tùy chỉnh / Fork lộ trình</span>
+          </NuxtLink>
+
+          <NuxtLink
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-cta px-5 py-2.5 text-sm font-bold text-surface-0 shadow-xs transition hover:bg-cta-hover shrink-0"
+            data-testid="plan-go-today-link"
+            to="/play/today"
+            v-if="childStatus === 'active'"
+          >
+            <UIcon class="h-4 w-4 shrink-0" name="i-lucide-sun" />
+            <span>Vào Hôm nay của bé</span>
+          </NuxtLink>
+        </div>
       </div>
 
       <!-- Ghi chú gợi ý độ tuổi (không chặn) -->
@@ -225,6 +245,14 @@
               </span>
             </div>
 
+            <p
+              class="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-900 dark:bg-brand-950/40 dark:text-brand-200"
+              data-testid="plan-unit-adult-note"
+              v-if="unit.adult_note"
+            >
+              Ghi chú cho người lớn: {{ unit.adult_note }}
+            </p>
+
             <ul class="space-y-1.5">
               <li
                 class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-0 px-3 py-2 text-xs dark:bg-surface-800"
@@ -329,7 +357,10 @@
   });
 
   function isAssignedProgram(programKey: ProgramKey): boolean {
-    return overview.value?.assigned_plan?.program_key === programKey;
+    return (
+      overview.value?.assigned_plan?.source_type === "static" &&
+      overview.value?.assigned_plan?.program_key === programKey
+    );
   }
 
   function resolveAssignButtonLabel(programKey: ProgramKey): string {
