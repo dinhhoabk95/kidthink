@@ -1,0 +1,242 @@
+import type { FallbackAudioCue } from "@mindkid/curriculum";
+
+export type CurriculumSoundKind = "tap" | "complete" | "gentle-chime";
+
+export interface CurriculumNote {
+  readonly frequencyHz: number;
+  readonly delaySeconds: number;
+  readonly durationSeconds: number;
+  readonly gain: number;
+  readonly waveform: OscillatorType;
+}
+
+export type AudioPlaybackMode = "audio" | "synth" | "silent";
+
+const SOUND_PATTERNS: Record<CurriculumSoundKind, readonly CurriculumNote[]> = {
+  tap: [
+    {
+      frequencyHz: 523.25,
+      delaySeconds: 0,
+      durationSeconds: 0.14,
+      gain: 0.12,
+      waveform: "sine",
+    },
+  ],
+  "gentle-chime": [
+    {
+      frequencyHz: 523.25,
+      delaySeconds: 0,
+      durationSeconds: 0.18,
+      gain: 0.11,
+      waveform: "triangle",
+    },
+    {
+      frequencyHz: 659.25,
+      delaySeconds: 0.1,
+      durationSeconds: 0.24,
+      gain: 0.12,
+      waveform: "sine",
+    },
+  ],
+  complete: [
+    {
+      frequencyHz: 523.25,
+      delaySeconds: 0,
+      durationSeconds: 0.16,
+      gain: 0.11,
+      waveform: "triangle",
+    },
+    {
+      frequencyHz: 659.25,
+      delaySeconds: 0.11,
+      durationSeconds: 0.18,
+      gain: 0.12,
+      waveform: "triangle",
+    },
+    {
+      frequencyHz: 783.99,
+      delaySeconds: 0.22,
+      durationSeconds: 0.3,
+      gain: 0.13,
+      waveform: "sine",
+    },
+  ],
+};
+
+const FALLBACK_CUE_MAP: Readonly<Record<string, CurriculumSoundKind>> = {
+  "chime-soft": "gentle-chime",
+  "tap-wood": "tap",
+  "bell-happy": "complete",
+  "marimba-up": "complete",
+  "breeze-gentle": "gentle-chime",
+  "drum-warm": "tap",
+};
+
+let sharedAudioContext: AudioContext | null = null;
+
+function resolveAudioContextCtor(): typeof AudioContext | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  if (typeof window.AudioContext === "function") {
+    return window.AudioContext;
+  }
+  const webkitWindow: Window & { webkitAudioContext?: typeof AudioContext } =
+    window;
+  if (typeof webkitWindow.webkitAudioContext === "function") {
+    return webkitWindow.webkitAudioContext;
+  }
+  return null;
+}
+
+function getAudioContext(): AudioContext | null {
+  if (sharedAudioContext && sharedAudioContext.state !== "closed") {
+    return sharedAudioContext;
+  }
+  const Ctor = resolveAudioContextCtor();
+  if (!Ctor) {
+    return null;
+  }
+  try {
+    sharedAudioContext = new Ctor();
+    return sharedAudioContext;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeSoundKind(
+  cue?: FallbackAudioCue | CurriculumSoundKind | string
+): CurriculumSoundKind {
+  if (!cue) {
+    return "gentle-chime";
+  }
+  if (cue === "tap" || cue === "complete" || cue === "gentle-chime") {
+    return cue;
+  }
+  const mapped = FALLBACK_CUE_MAP[cue];
+  if (mapped) {
+    return mapped;
+  }
+  const lowered = cue.toLowerCase();
+  if (
+    lowered.includes("complete") ||
+    lowered.includes("bell") ||
+    lowered.includes("marimba")
+  ) {
+    return "complete";
+  }
+  if (
+    lowered.includes("tap") ||
+    lowered.includes("drum") ||
+    lowered.includes("pop")
+  ) {
+    return "tap";
+  }
+  return "gentle-chime";
+}
+
+export function playCurriculumSound(
+  kind: CurriculumSoundKind = "tap"
+): boolean {
+  const ctx = getAudioContext();
+  if (!ctx) {
+    return false;
+  }
+
+  try {
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {
+        // Autoplay restriction — fail silently without disturbing kid surface.
+      });
+    }
+
+    const baseTime = ctx.currentTime;
+    const notes = SOUND_PATTERNS[kind];
+
+    for (const note of notes) {
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+
+      oscillator.type = note.waveform;
+      oscillator.frequency.setValueAtTime(
+        note.frequencyHz,
+        baseTime + note.delaySeconds
+      );
+
+      const startAt = baseTime + note.delaySeconds;
+      const endAt = startAt + note.durationSeconds;
+
+      gainNode.gain.setValueAtTime(0.0001, startAt);
+      gainNode.gain.linearRampToValueAtTime(note.gain, startAt + 0.02);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, endAt);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      oscillator.start(startAt);
+      oscillator.stop(endAt + 0.02);
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function playCurriculumCue(
+  cue?: FallbackAudioCue | CurriculumSoundKind | string
+): boolean {
+  return playCurriculumSound(normalizeSoundKind(cue));
+}
+
+export function resolveStaticAudioUrl(assetKey: string): string {
+  if (assetKey.startsWith("/") || assetKey.startsWith("https://")) {
+    return assetKey;
+  }
+  return `/audio/curriculum/${assetKey}`;
+}
+
+export function playActivityAudioWithFallback(
+  audioAssetKey: string | undefined,
+  fallbackCue?: FallbackAudioCue | CurriculumSoundKind | string
+): AudioPlaybackMode {
+  if (typeof window === "undefined") {
+    return "silent";
+  }
+
+  if (audioAssetKey && typeof Audio === "function") {
+    try {
+      const audio = new Audio(resolveStaticAudioUrl(audioAssetKey));
+      audio.addEventListener(
+        "error",
+        () => {
+          playCurriculumCue(fallbackCue);
+        },
+        { once: true }
+      );
+      const playback = audio.play();
+      if (playback && typeof playback.catch === "function") {
+        void playback.catch(() => {
+          playCurriculumCue(fallbackCue);
+        });
+      }
+      return "audio";
+    } catch {
+      return playCurriculumCue(fallbackCue) ? "synth" : "silent";
+    }
+  }
+
+  return playCurriculumCue(fallbackCue) ? "synth" : "silent";
+}
+
+export function resetCurriculumAudioContext(): void {
+  if (sharedAudioContext && sharedAudioContext.state !== "closed") {
+    try {
+      void sharedAudioContext.close();
+    } catch {
+      // Ignore teardown errors in test environments.
+    }
+  }
+  sharedAudioContext = null;
+}

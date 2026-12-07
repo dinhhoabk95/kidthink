@@ -1,0 +1,63 @@
+import type { AgeStageDefinition } from "#src/schema/registry";
+
+export const AGE_STAGES: readonly AgeStageDefinition[] = [
+  {
+    key: "toddler-2-3",
+    name_vi: "Nhà trẻ (2–3 tuổi)",
+    short_label_vi: "Nhà trẻ · 2–3t",
+    age_range_label: "24–36 tháng",
+    cadence: "daily-rhythm",
+    cadence_label_vi: "Nhịp sinh hoạt hằng ngày",
+    session_minutes_range: [3, 5],
+    recommended_mix_vi:
+      "≥60% trải nghiệm đời thực và thẻ khám phá cùng người lớn",
+    max_objects: 3,
+    max_criteria: 1,
+    max_steps: 1,
+    max_difficulty: 1,
+  },
+  {
+    key: "mam-3-4",
+    name_vi: "Mẫu giáo Bé / Mầm (3–4 tuổi)",
+    short_label_vi: "Mầm · 3–4t",
+    age_range_label: "3–4 tuổi",
+    cadence: "theme-cycle",
+    cadence_label_vi: "Chu kỳ chủ đề gần",
+    session_minutes_range: [8, 10],
+    recommended_mix_vi:
+      "Cân bằng chơi tương tác, truyện ngắn và trải nghiệm đời thực",
+    max_objects: 4,
+    max_criteria: 1,
+    max_steps: 2,
+    max_difficulty: 2,
+  },
+  {
+    key: "choi-4-5",
+    name_vi: "Mẫu giáo Nhỡ / Chồi (4–5 tuổi)",
+    short_label_vi: "Chồi · 4–5t",
+    age_range_label: "4–5 tuổi",
+    cadence: "spiral-theme",
+    cadence_label_vi: "Vòng xoắn ốc chủ đề và STEAM",
+    session_minutes_range: [12, 15],
+    recommended_mix_vi: "Tăng cường tư duy tương tác, xưởng sáng tạo và STEAM",
+    max_objects: 6,
+    max_criteria: 2,
+    max_steps: 3,
+    max_difficulty: 3,
+  },
+  {
+    key: "pre-k-5-6",
+    name_vi: "Mẫu giáo Lớn / Tiền Tiểu Học (5–6 tuổi)",
+    short_label_vi: "Lá · 5–6t",
+    age_range_label: "5–6 tuổi",
+    cadence: "readiness-track",
+    cadence_label_vi: "Hành trang vào lớp 1 GDPT 2018",
+    session_minutes_range: [15, 25],
+    recommended_mix_vi:
+      "Bổ sung luyện âm vần–tô nét, logic sâu và tập trung dài hơi",
+    max_objects: 8,
+    max_criteria: 3,
+    max_steps: 4,
+    max_difficulty: 5,
+  },
+];

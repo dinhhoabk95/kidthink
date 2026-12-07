@@ -15,6 +15,7 @@
     "@mindkid/audit": "workspace:*",
     "@mindkid/cache": "workspace:*",
     "@mindkid/config": "workspace:*",
+    "@mindkid/curriculum": "workspace:*",
     "@mindkid/db": "workspace:*",
     "@mindkid/emoji": "workspace:*",
     "@mindkid/errors": "workspace:*",
