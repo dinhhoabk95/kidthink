@@ -7,6 +7,7 @@ import {
   CognitiveLoadSchema,
   DispositionKeySchema,
   DomainKeySchema,
+  FallbackAudioCueSchema,
   FallbackPaletteTokenSchema,
   SlugKeySchema,
   ThemeKeySchema,
@@ -155,19 +156,85 @@ export type LiteracyTraceExampleWord = z.infer<
   typeof LiteracyTraceExampleWordSchema
 >;
 
-export const LiteracyTracePayloadSchema = z.object({
-  mode: z.enum([
-    "letter-recognition",
-    "tone-mark",
-    "syllable-blend",
-    "stroke-trace",
-  ]),
+const LiteracyTraceBaseShape = {
   target_grapheme: z.string().trim().min(1),
   spoken_phoneme: z.string().trim().min(1),
-  stroke_directions: z.array(z.string().trim().min(1)).min(1),
+  prompt_vi: z.string().trim().min(1),
   example_words: z.array(LiteracyTraceExampleWordSchema).min(1),
+  success_feedback_vi: z.string().trim().min(1),
+  gentle_hint_vi: z.string().trim().min(1),
+};
+
+export const LiteracyTraceChoiceSchema = z.object({
+  choice_key: SlugKeySchema,
+  grapheme: z.string().trim().min(1),
+  spoken_text: z.string().trim().min(1),
+  is_target: z.boolean(),
 });
+export type LiteracyTraceChoice = z.infer<typeof LiteracyTraceChoiceSchema>;
+
+export const LiteracyTraceBlendSchema = z.object({
+  onset: z.string().trim().min(1),
+  rime: z.string().trim().min(1),
+  result: z.string().trim().min(1),
+  spoken_result: z.string().trim().min(1),
+});
+export type LiteracyTraceBlend = z.infer<typeof LiteracyTraceBlendSchema>;
+
+export const TracePointSchema = z.object({
+  x: z.number().min(0).max(8),
+  y: z.number().min(0).max(6),
+});
+export type TracePoint = z.infer<typeof TracePointSchema>;
+
+export const LiteracyTraceStrokeSchema = z.object({
+  stroke_key: SlugKeySchema,
+  direction_vi: z.string().trim().min(1),
+  points: z.array(TracePointSchema).min(2),
+});
+export type LiteracyTraceStroke = z.infer<typeof LiteracyTraceStrokeSchema>;
+
+export const LiteracyTraceGuideSchema = z.object({
+  cols: z.number().int().min(2).max(8),
+  rows: z.number().int().min(2).max(6),
+});
+export type LiteracyTraceGuide = z.infer<typeof LiteracyTraceGuideSchema>;
+
+export const LiteracyTraceLetterRecognitionPayloadSchema = z.object({
+  mode: z.literal("letter-recognition"),
+  ...LiteracyTraceBaseShape,
+  choices: z.array(LiteracyTraceChoiceSchema).min(2).max(6),
+});
+
+export const LiteracyTraceToneMarkPayloadSchema = z.object({
+  mode: z.literal("tone-mark"),
+  ...LiteracyTraceBaseShape,
+  base_syllable: z.string().trim().min(1),
+  choices: z.array(LiteracyTraceChoiceSchema).min(2).max(6),
+});
+
+export const LiteracyTraceSyllableBlendPayloadSchema = z.object({
+  mode: z.literal("syllable-blend"),
+  ...LiteracyTraceBaseShape,
+  blend: LiteracyTraceBlendSchema,
+  distractor_parts: z.array(z.string().trim().min(1)).min(1).max(4),
+});
+
+export const LiteracyTraceStrokeTracePayloadSchema = z.object({
+  mode: z.literal("stroke-trace"),
+  ...LiteracyTraceBaseShape,
+  guide: LiteracyTraceGuideSchema,
+  strokes: z.array(LiteracyTraceStrokeSchema).min(1).max(4),
+});
+
+export const LiteracyTracePayloadSchema = z.discriminatedUnion("mode", [
+  LiteracyTraceLetterRecognitionPayloadSchema,
+  LiteracyTraceToneMarkPayloadSchema,
+  LiteracyTraceSyllableBlendPayloadSchema,
+  LiteracyTraceStrokeTracePayloadSchema,
+]);
 export type LiteracyTracePayload = z.infer<typeof LiteracyTracePayloadSchema>;
+export type LiteracyTraceMode = LiteracyTracePayload["mode"];
 
 export const CreativeLabStickerSchema = z.object({
   sticker_key: SlugKeySchema,
@@ -176,14 +243,59 @@ export const CreativeLabStickerSchema = z.object({
 });
 export type CreativeLabSticker = z.infer<typeof CreativeLabStickerSchema>;
 
-export const CreativeLabPayloadSchema = z.object({
-  studio: z.enum(["free-draw", "music-pad", "collage-mix"]),
+export const PENTATONIC_PITCHES = ["do", "re", "mi", "sol", "la"] as const;
+export const PentatonicPitchSchema = z.enum(PENTATONIC_PITCHES);
+export type PentatonicPitch = z.infer<typeof PentatonicPitchSchema>;
+
+export const CreativeLabNoteSchema = z.object({
+  note_key: SlugKeySchema,
+  label_vi: z.string().trim().min(1),
+  pitch: PentatonicPitchSchema,
+  octave: z.union([z.literal(4), z.literal(5)]),
+  palette_token: FallbackPaletteTokenSchema,
+});
+export type CreativeLabNote = z.infer<typeof CreativeLabNoteSchema>;
+
+export const CreativeLabRhythmPadSchema = z.object({
+  pad_key: SlugKeySchema,
+  label_vi: z.string().trim().min(1),
+  cue: FallbackAudioCueSchema,
+});
+export type CreativeLabRhythmPad = z.infer<typeof CreativeLabRhythmPadSchema>;
+
+const CreativeLabBaseShape = {
   prompt_vi: z.string().trim().min(1),
   palette_tokens: z.array(FallbackPaletteTokenSchema).min(1),
-  sound_notes: z.array(z.string().trim().min(1)).optional(),
-  stickers: z.array(CreativeLabStickerSchema).optional(),
+  completion_message_vi: z.string().trim().min(1),
+};
+
+export const CreativeLabFreeDrawPayloadSchema = z.object({
+  studio: z.literal("free-draw"),
+  ...CreativeLabBaseShape,
+  brush_sizes: z.array(z.number().int().min(4).max(32)).min(1).max(3),
+  background_symbol: z.string().trim().min(1).optional(),
 });
+
+export const CreativeLabMusicPadPayloadSchema = z.object({
+  studio: z.literal("music-pad"),
+  ...CreativeLabBaseShape,
+  notes: z.array(CreativeLabNoteSchema).min(3).max(8),
+  rhythm_pads: z.array(CreativeLabRhythmPadSchema).max(3).default([]),
+});
+
+export const CreativeLabCollageMixPayloadSchema = z.object({
+  studio: z.literal("collage-mix"),
+  ...CreativeLabBaseShape,
+  stickers: z.array(CreativeLabStickerSchema).min(2).max(12),
+});
+
+export const CreativeLabPayloadSchema = z.discriminatedUnion("studio", [
+  CreativeLabFreeDrawPayloadSchema,
+  CreativeLabMusicPadPayloadSchema,
+  CreativeLabCollageMixPayloadSchema,
+]);
 export type CreativeLabPayload = z.infer<typeof CreativeLabPayloadSchema>;
+export type CreativeLabStudio = CreativeLabPayload["studio"];
 
 export const InquiryDialoguePayloadSchema = z.object({
   scenario_vi: z.string().trim().min(1),

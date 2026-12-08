@@ -339,6 +339,7 @@
     playActivityAudioWithFallback,
     playCurriculumCue,
     playCurriculumSound,
+    playSpokenText,
     stopActivityAudio,
   } from "~/utils/curriculum-sound";
 
@@ -433,19 +434,7 @@
       return;
     }
     const assetKey = page.audio_asset_key ?? props.activity.assets?.audio_key;
-    if (
-      !assetKey &&
-      typeof window !== "undefined" &&
-      "speechSynthesis" in window &&
-      typeof SpeechSynthesisUtterance === "function"
-    ) {
-      const utterance = new SpeechSynthesisUtterance(page.spoken_text);
-      utterance.lang = "vi-VN";
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
-      return;
-    }
-    playActivityAudioWithFallback(assetKey, page.fallback.audio_cue);
+    playSpokenText(page.spoken_text, assetKey, page.fallback.audio_cue);
   }
 
   function handleHotspotTap(hotspot: StoryRhymeHotspot): void {

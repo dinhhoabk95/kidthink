@@ -486,4 +486,48 @@ describe("Seam 3 — ActivityPlayer & Guest Curriculum UI", () => {
       activeWrapper.get('[data-testid="locked-tier-badge"]').text()
     ).toContain("Miễn phí khi đăng nhập");
   });
+
+  it("ActivityPlayer route literacy-trace và creative-lab vào trình chạy riêng, không rơi vào fallback chưa hỗ trợ", async () => {
+    vi.stubGlobal("AudioContext", MockAudioContext);
+
+    const literacyUnit = requireHydratedUnit("prek-letters-tones-blend");
+    activeWrapper = mount(ActivityPlayer, {
+      props: { unit: literacyUnit, isGuest: true },
+      global: { stubs: COMMON_STUBS },
+    });
+    await flushPromises();
+    expect(
+      activeWrapper.find('[data-testid="literacy-trace-activity"]').exists()
+    ).toBe(true);
+    expect(
+      activeWrapper
+        .find('[data-testid="unsupported-activity-fallback"]')
+        .exists()
+    ).toBe(false);
+    activeWrapper.unmount();
+
+    const creativeUnit = requireHydratedUnit("choi-music-collage-studio");
+    activeWrapper = mount(ActivityPlayer, {
+      props: { unit: creativeUnit, isGuest: true },
+      global: { stubs: COMMON_STUBS },
+    });
+    await flushPromises();
+    expect(
+      activeWrapper.find('[data-testid="creative-lab-activity"]').exists()
+    ).toBe(true);
+    expect(
+      activeWrapper
+        .find('[data-testid="unsupported-activity-fallback"]')
+        .exists()
+    ).toBe(false);
+    // "Bé xong rồi" sang hoạt động kế tiếp (không cần tương tác)
+    await activeWrapper
+      .get('[data-testid="creative-lab-complete-btn"]')
+      .trigger("click");
+    await flushPromises();
+    expect(
+      activeWrapper.find('[data-testid="creative-lab-activity"]').exists()
+    ).toBe(true);
+    expect(activeWrapper.text()).toContain("Pha màu và ghép tranh");
+  });
 });

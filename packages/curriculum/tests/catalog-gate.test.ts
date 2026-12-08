@@ -5,6 +5,7 @@ import {
   ActivitySchema,
   AGE_STAGE_KEYS,
   AGE_STAGES,
+  CreativeLabPayloadSchema,
   CURRICULUM_CATALOG,
   type CurriculumCatalog,
   DISPOSITIONS,
@@ -15,6 +16,7 @@ import {
   getProgram,
   getTheme,
   getUnit,
+  LiteracyTracePayloadSchema,
   PROGRAMS,
   SAMPLE_UNITS,
   StoryRhymeEmotionChoiceSchema,
@@ -177,10 +179,20 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
           mode: "stroke-trace",
           target_grapheme: "a",
           spoken_phoneme: "a",
-          stroke_directions: [
-            "Nét cong kín từ trên vòng sang trái",
-            "Nét móc ngược phải",
+          prompt_vi: "Bé tô theo mũi tên nhé.",
+          guide: { cols: 4, rows: 3 },
+          strokes: [
+            {
+              stroke_key: "stroke-down",
+              direction_vi: "Từ trên kéo xuống",
+              points: [
+                { x: 2, y: 0.5 },
+                { x: 2, y: 2.5 },
+              ],
+            },
           ],
+          success_feedback_vi: "Bé tô đẹp lắm!",
+          gentle_hint_vi: "Mình đi theo mũi tên nhé.",
           example_words: [
             {
               word: "cá",
@@ -231,7 +243,31 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
             "coral-peach",
             "lavender-soft",
           ],
-          sound_notes: ["C4", "D4", "E4", "G4", "A4"],
+          completion_message_vi: "Giai điệu của bé thật hay!",
+          notes: [
+            {
+              note_key: "n-do",
+              label_vi: "Đô",
+              pitch: "do",
+              octave: 4,
+              palette_token: "warm-sun",
+            },
+            {
+              note_key: "n-re",
+              label_vi: "Rê",
+              pitch: "re",
+              octave: 4,
+              palette_token: "meadow-green",
+            },
+            {
+              note_key: "n-mi",
+              label_vi: "Mi",
+              pitch: "mi",
+              octave: 4,
+              palette_token: "sky-blue",
+            },
+          ],
+          rhythm_pads: [],
         },
       },
       {
@@ -1020,5 +1056,471 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
       expect(storyActivities.some((a) => a.age_stage === stage)).toBe(true);
     }
     expect(validateCatalog().issues).toEqual([]);
+  });
+
+  describe("ticket 06 — literacy-trace & creative-lab", () => {
+    const fb = {
+      svg_shape: "star" as const,
+      palette_token: "sky-blue" as const,
+      symbol: "⭐",
+      label: "Ngôi sao",
+      audio_cue: "chime-soft" as const,
+    };
+    const example = { word: "ma", spoken_text: "ma", fallback: fb };
+    const literacyBase = {
+      target_grapheme: "ma",
+      spoken_phoneme: "ma",
+      prompt_vi: "Bé nghe và chọn nhé.",
+      example_words: [example],
+      success_feedback_vi: "Giỏi quá!",
+      gentle_hint_vi: "Mình nghe lại nhé.",
+    };
+    const choice = (key: string, grapheme: string, isTarget: boolean) => ({
+      choice_key: key,
+      grapheme,
+      spoken_text: grapheme,
+      is_target: isTarget,
+    });
+
+    type LiteracyAct = Extract<Activity, { kind: "literacy-trace" }>;
+    type CreativeAct = Extract<Activity, { kind: "creative-lab" }>;
+
+    const checkLiteracy = (
+      payload: LiteracyAct["payload"],
+      ageStage: LiteracyAct["age_stage"] = "pre-k-5-6"
+    ) =>
+      validateCatalog({
+        ...CURRICULUM_CATALOG,
+        activities: [
+          ...CURRICULUM_CATALOG.activities,
+          {
+            key: "gate-literacy-sample",
+            title_vi: "Chữ mẫu",
+            summary_vi: "Kiểm cổng.",
+            kind: "literacy-trace",
+            phase: "play-create",
+            domain_key: "vietnamese-language",
+            strand_key: "vietnamese-letters-tones",
+            age_stage: ageStage,
+            disposition_keys: ["persistence"],
+            access_tier: "free",
+            estimated_minutes: 3,
+            cognitive_load: {
+              object_count: 3,
+              criteria_count: 1,
+              step_count: 1,
+              difficulty: 2,
+            },
+            fallback: fb,
+            payload,
+          },
+        ],
+      });
+
+    const checkCreative = (
+      payload: CreativeAct["payload"],
+      ageStage: CreativeAct["age_stage"] = "choi-4-5"
+    ) =>
+      validateCatalog({
+        ...CURRICULUM_CATALOG,
+        activities: [
+          ...CURRICULUM_CATALOG.activities,
+          {
+            key: "gate-creative-sample",
+            title_vi: "Xưởng mẫu",
+            summary_vi: "Kiểm cổng.",
+            kind: "creative-lab",
+            phase: "play-create",
+            domain_key: "visual-arts",
+            strand_key: "drawing-composition",
+            age_stage: ageStage,
+            disposition_keys: ["creativity"],
+            access_tier: "free",
+            estimated_minutes: 3,
+            cognitive_load: {
+              object_count: 3,
+              criteria_count: 1,
+              step_count: 1,
+              difficulty: 1,
+            },
+            fallback: fb,
+            payload,
+          },
+        ],
+      });
+
+    const codes = (result: ReturnType<typeof validateCatalog>): string[] =>
+      result.issues.map((issue) => issue.code);
+
+    it("schema: tách theo mode/studio, bắt buộc trường riêng, bỏ trường cũ", () => {
+      expect(
+        LiteracyTracePayloadSchema.safeParse({
+          ...literacyBase,
+          mode: "letter-recognition",
+          choices: [choice("ch-a", "ma", true)],
+        }).success
+      ).toBe(false);
+      expect(
+        LiteracyTracePayloadSchema.safeParse({
+          ...literacyBase,
+          mode: "stroke-trace",
+          guide: { cols: 9, rows: 3 },
+          strokes: [],
+        }).success
+      ).toBe(false);
+      expect(
+        LiteracyTracePayloadSchema.safeParse({
+          ...literacyBase,
+          mode: "syllable-blend",
+          blend: { onset: "m", rime: "a", result: "ma", spoken_result: "ma" },
+          distractor_parts: [],
+        }).success
+      ).toBe(false);
+      expect(
+        CreativeLabPayloadSchema.safeParse({
+          studio: "music-pad",
+          prompt_vi: "x",
+          palette_tokens: ["warm-sun"],
+          completion_message_vi: "xong",
+          notes: [
+            {
+              note_key: "n1",
+              label_vi: "Fa",
+              pitch: "fa",
+              octave: 4,
+              palette_token: "warm-sun",
+            },
+            {
+              note_key: "n2",
+              label_vi: "Do",
+              pitch: "do",
+              octave: 4,
+              palette_token: "warm-sun",
+            },
+            {
+              note_key: "n3",
+              label_vi: "Re",
+              pitch: "re",
+              octave: 4,
+              palette_token: "warm-sun",
+            },
+          ],
+        }).success
+      ).toBe(false);
+      expect(
+        CreativeLabPayloadSchema.safeParse({
+          studio: "free-draw",
+          prompt_vi: "x",
+          palette_tokens: ["warm-sun"],
+          completion_message_vi: "xong",
+          brush_sizes: [2],
+        }).success
+      ).toBe(false);
+      const parsed = CreativeLabPayloadSchema.parse({
+        studio: "music-pad",
+        prompt_vi: "x",
+        palette_tokens: ["warm-sun"],
+        completion_message_vi: "xong",
+        notes: ["do", "re", "mi"].map((pitch, i) => ({
+          note_key: `n${i}`,
+          label_vi: pitch,
+          pitch,
+          octave: 4,
+          palette_token: "warm-sun",
+        })),
+      });
+      expect(parsed.studio === "music-pad" && parsed.rhythm_pads).toEqual([]);
+    });
+
+    it("literacy-trace: age_stage phải là pre-k-5-6", () => {
+      const payload: LiteracyAct["payload"] = {
+        ...literacyBase,
+        mode: "letter-recognition",
+        choices: [choice("ch-a", "ma", true), choice("ch-b", "ba", false)],
+      };
+      expect(checkLiteracy(payload).issues).toEqual([]);
+      expect(codes(checkLiteracy(payload, "choi-4-5"))).toContain(
+        "LITERACY_TRACE_AGE_STAGE"
+      );
+    });
+
+    it("literacy-trace: choices đúng 1 target khớp target_grapheme, không trùng key/grapheme", () => {
+      const make = (
+        choices: ReturnType<typeof choice>[]
+      ): LiteracyAct["payload"] => ({
+        ...literacyBase,
+        mode: "tone-mark",
+        base_syllable: "ma",
+        choices,
+      });
+      expect(
+        checkLiteracy(
+          make([choice("ch-a", "ma", true), choice("ch-b", "má", false)])
+        ).issues
+      ).toEqual([]);
+      expect(
+        codes(
+          checkLiteracy(
+            make([choice("ch-a", "ma", false), choice("ch-b", "má", false)])
+          )
+        )
+      ).toContain("INVALID_LITERACY_CHOICES");
+      expect(
+        codes(
+          checkLiteracy(
+            make([choice("ch-a", "ma", true), choice("ch-b", "má", true)])
+          )
+        )
+      ).toContain("INVALID_LITERACY_CHOICES");
+      expect(
+        codes(
+          checkLiteracy(
+            make([choice("ch-a", "má", true), choice("ch-b", "mà", false)])
+          )
+        )
+      ).toContain("INVALID_LITERACY_CHOICES");
+      expect(
+        codes(
+          checkLiteracy(
+            make([choice("ch-a", "ma", true), choice("ch-a", "má", false)])
+          )
+        )
+      ).toContain("DUPLICATE_KEY");
+      expect(
+        codes(
+          checkLiteracy(
+            make([choice("ch-a", "ma", true), choice("ch-b", "ma", false)])
+          )
+        )
+      ).toContain("DUPLICATE_KEY");
+    });
+
+    it("literacy-trace: syllable-blend khớp NFC và distractor không trùng", () => {
+      const make = (
+        result: string,
+        distractors: string[],
+        onset = "m"
+      ): LiteracyAct["payload"] => ({
+        ...literacyBase,
+        mode: "syllable-blend",
+        blend: { onset, rime: "á", result, spoken_result: result },
+        distractor_parts: distractors,
+      });
+      expect(checkLiteracy(make("má", ["b", "n"])).issues).toEqual([]);
+      // NFD của "má" vẫn hợp lệ sau normalize NFC
+      expect(checkLiteracy(make("ma\u0301", ["b", "n"])).issues).toEqual([]);
+      expect(codes(checkLiteracy(make("mà", ["b"])))).toContain(
+        "INVALID_LITERACY_BLEND"
+      );
+      expect(codes(checkLiteracy(make("má", ["b", "b"])))).toContain(
+        "INVALID_LITERACY_BLEND"
+      );
+      expect(codes(checkLiteracy(make("má", ["m"])))).toContain(
+        "INVALID_LITERACY_BLEND"
+      );
+      expect(codes(checkLiteracy(make("má", ["á"])))).toContain(
+        "INVALID_LITERACY_BLEND"
+      );
+    });
+
+    it("literacy-trace: stroke-trace điểm trong ô ly, không trùng liên tiếp, stroke_key duy nhất", () => {
+      const stroke = (key: string, points: { x: number; y: number }[]) => ({
+        stroke_key: key,
+        direction_vi: "Kéo xuống",
+        points,
+      });
+      const make = (
+        strokes: ReturnType<typeof stroke>[],
+        cols = 4,
+        rows = 3
+      ): LiteracyAct["payload"] => ({
+        ...literacyBase,
+        mode: "stroke-trace",
+        guide: { cols, rows },
+        strokes,
+      });
+      const ok = stroke("s1", [
+        { x: 1, y: 0.5 },
+        { x: 1, y: 2.5 },
+      ]);
+      expect(checkLiteracy(make([ok])).issues).toEqual([]);
+      expect(
+        codes(
+          checkLiteracy(
+            make([
+              stroke("s1", [
+                { x: 1, y: 0 },
+                { x: 5, y: 2 },
+              ]),
+            ])
+          )
+        )
+      ).toContain("INVALID_LITERACY_STROKE");
+      expect(
+        codes(
+          checkLiteracy(
+            make([
+              stroke("s1", [
+                { x: 1, y: 1 },
+                { x: 1, y: 1 },
+              ]),
+            ])
+          )
+        )
+      ).toContain("INVALID_LITERACY_STROKE");
+      expect(
+        codes(checkLiteracy(make([ok, stroke("s1", ok.points)])))
+      ).toContain("DUPLICATE_KEY");
+    });
+
+    const padNotes = (pitches: [string, 4 | 5][]) =>
+      pitches.map(([pitch, octave], i) => ({
+        note_key: `note-${i}`,
+        label_vi: pitch,
+        pitch: pitch as "do" | "re" | "mi" | "sol" | "la",
+        octave,
+        palette_token: "warm-sun" as const,
+      }));
+    const creativeBase = {
+      prompt_vi: "Bé sáng tạo nhé.",
+      completion_message_vi: "Bé xong rồi!",
+    };
+
+    it("creative-lab: free-draw cần >= 3 màu không trùng", () => {
+      const make = (
+        tokens: CreativeAct["payload"]["palette_tokens"]
+      ): CreativeAct["payload"] => ({
+        ...creativeBase,
+        studio: "free-draw",
+        palette_tokens: tokens,
+        brush_sizes: [8, 16],
+      });
+      expect(
+        checkCreative(make(["warm-sun", "sky-blue", "berry-rose"])).issues
+      ).toEqual([]);
+      expect(codes(checkCreative(make(["warm-sun", "sky-blue"])))).toContain(
+        "INVALID_CREATIVE_PALETTE"
+      );
+      expect(
+        codes(checkCreative(make(["warm-sun", "warm-sun", "sky-blue"])))
+      ).toContain("INVALID_CREATIVE_PALETTE");
+    });
+
+    it("creative-lab: music-pad note_key/(pitch,octave)/pad_key không trùng", () => {
+      const make = (
+        notes: ReturnType<typeof padNotes>,
+        padKeys: string[] = []
+      ): CreativeAct["payload"] => ({
+        ...creativeBase,
+        studio: "music-pad",
+        palette_tokens: ["warm-sun"],
+        notes,
+        rhythm_pads: padKeys.map((k) => ({
+          pad_key: k,
+          label_vi: k,
+          cue: "drum-warm" as const,
+        })),
+      });
+      const good = padNotes([
+        ["do", 4],
+        ["re", 4],
+        ["mi", 4],
+      ]);
+      expect(checkCreative(make(good, ["pad-a", "pad-b"])).issues).toEqual([]);
+      expect(
+        codes(
+          checkCreative(
+            make(
+              padNotes([
+                ["do", 4],
+                ["do", 4],
+                ["mi", 4],
+              ])
+            )
+          )
+        )
+      ).toContain("DUPLICATE_KEY");
+      expect(
+        checkCreative(
+          make(
+            padNotes([
+              ["do", 4],
+              ["do", 5],
+              ["mi", 4],
+            ])
+          )
+        ).issues
+      ).toEqual([]);
+      const dupKeys = good.map((n) => ({ ...n, note_key: "same" }));
+      expect(codes(checkCreative(make(dupKeys)))).toContain("DUPLICATE_KEY");
+      expect(codes(checkCreative(make(good, ["pad-a", "pad-a"])))).toContain(
+        "DUPLICATE_KEY"
+      );
+    });
+
+    it("creative-lab: collage-mix sticker_key duy nhất, >= 2 màu không trùng", () => {
+      const stick = (key: string) => ({
+        sticker_key: key,
+        label: key,
+        symbol: "🌸",
+      });
+      const make = (
+        stickers: ReturnType<typeof stick>[],
+        tokens: CreativeAct["payload"]["palette_tokens"] = [
+          "warm-sun",
+          "sky-blue",
+        ]
+      ): CreativeAct["payload"] => ({
+        ...creativeBase,
+        studio: "collage-mix",
+        palette_tokens: tokens,
+        stickers,
+      });
+      expect(
+        checkCreative(make([stick("st-a"), stick("st-b")])).issues
+      ).toEqual([]);
+      expect(
+        codes(checkCreative(make([stick("st-a"), stick("st-a")])))
+      ).toContain("DUPLICATE_KEY");
+      expect(
+        codes(checkCreative(make([stick("st-a"), stick("st-b")], ["warm-sun"])))
+      ).toContain("INVALID_CREATIVE_PALETTE");
+      expect(
+        codes(
+          checkCreative(
+            make([stick("st-a"), stick("st-b")], ["warm-sun", "warm-sun"])
+          )
+        )
+      ).toContain("INVALID_CREATIVE_PALETTE");
+    });
+
+    it("có mẫu literacy-trace đủ 4 mode (pre-k-5-6) và creative-lab đủ 3 studio (>= 2 nấc tuổi), catalog sạch", () => {
+      const literacy = CURRICULUM_CATALOG.activities.filter(
+        (a): a is LiteracyAct => a.kind === "literacy-trace"
+      );
+      const creative = CURRICULUM_CATALOG.activities.filter(
+        (a): a is CreativeAct => a.kind === "creative-lab"
+      );
+      expect(literacy.map((a) => a.payload.mode).sort()).toEqual([
+        "letter-recognition",
+        "stroke-trace",
+        "syllable-blend",
+        "tone-mark",
+      ]);
+      expect(literacy.every((a) => a.age_stage === "pre-k-5-6")).toBe(true);
+      expect(creative.map((a) => a.payload.studio).sort()).toEqual([
+        "collage-mix",
+        "free-draw",
+        "music-pad",
+      ]);
+      expect(new Set(creative.map((a) => a.age_stage)).size).toBeGreaterThan(1);
+      const usedKeys = new Set(
+        CURRICULUM_CATALOG.units.flatMap((u) => u.activity_keys)
+      );
+      for (const activity of [...literacy, ...creative]) {
+        expect(usedKeys.has(activity.key)).toBe(true);
+      }
+      expect(validateCatalog().issues).toEqual([]);
+    });
   });
 });

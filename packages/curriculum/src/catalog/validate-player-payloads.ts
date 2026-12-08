@@ -1,7 +1,9 @@
 import type { CatalogValidationIssue } from "#src/catalog/validation-issue";
 import type {
   Activity,
+  CreativeLabActivity,
   GridCoord,
+  LiteracyTraceActivity,
   StoryRhymeActivity,
   ThinkPlayActivity,
   ThinkPlayGridConfig,
@@ -392,6 +394,225 @@ export function validateThinkPlayPayload(
   }
 }
 
+const LITERACY_TRACE_AGE_STAGE = "pre-k-5-6";
+
+function checkLiteracyChoices(
+  activity: LiteracyTraceActivity,
+  basePath: string,
+  issues: CatalogValidationIssue[]
+): void {
+  const { payload } = activity;
+  if (payload.mode !== "letter-recognition" && payload.mode !== "tone-mark") {
+    return;
+  }
+  const { choices, target_grapheme: target } = payload;
+  const path = `${basePath}.payload.choices`;
+  const targets = choices.filter((choice) => choice.is_target);
+  if (targets.length !== 1) {
+    issues.push({
+      code: "INVALID_LITERACY_CHOICES",
+      path,
+      message: `Mỗi câu hỏi cần đúng 1 lựa chọn is_target, hiện có ${targets.length}`,
+    });
+  } else if (
+    targets[0] &&
+    targets[0].grapheme.normalize("NFC") !== target.normalize("NFC")
+  ) {
+    issues.push({
+      code: "INVALID_LITERACY_CHOICES",
+      path,
+      message: `Lựa chọn đúng "${targets[0].grapheme}" phải trùng target_grapheme "${target}"`,
+    });
+  }
+  checkUniqueStringKeys(
+    choices.map((choice) => choice.choice_key),
+    path,
+    "choice_key",
+    `literacy-trace "${activity.key}"`,
+    issues
+  );
+  checkUniqueStringKeys(
+    choices.map((choice) => choice.grapheme.normalize("NFC")),
+    path,
+    "grapheme",
+    `literacy-trace "${activity.key}"`,
+    issues
+  );
+}
+
+function checkLiteracyBlend(
+  activity: LiteracyTraceActivity,
+  basePath: string,
+  issues: CatalogValidationIssue[]
+): void {
+  const { payload } = activity;
+  if (payload.mode !== "syllable-blend") {
+    return;
+  }
+  const { blend, distractor_parts: distractors } = payload;
+  const path = `${basePath}.payload`;
+  if (
+    `${blend.onset}${blend.rime}`.normalize("NFC") !==
+    blend.result.normalize("NFC")
+  ) {
+    issues.push({
+      code: "INVALID_LITERACY_BLEND",
+      path: `${path}.blend`,
+      message: `onset + rime ("${blend.onset}${blend.rime}") phải bằng result "${blend.result}"`,
+    });
+  }
+  const normalized = distractors.map((part) => part.normalize("NFC"));
+  const onset = blend.onset.normalize("NFC");
+  const rime = blend.rime.normalize("NFC");
+  if (
+    new Set(normalized).size !== normalized.length ||
+    normalized.includes(onset) ||
+    normalized.includes(rime)
+  ) {
+    issues.push({
+      code: "INVALID_LITERACY_BLEND",
+      path: `${path}.distractor_parts`,
+      message: "distractor_parts không được trùng nhau hoặc trùng onset/rime",
+    });
+  }
+}
+
+function checkLiteracyStrokes(
+  activity: LiteracyTraceActivity,
+  basePath: string,
+  issues: CatalogValidationIssue[]
+): void {
+  const { payload } = activity;
+  if (payload.mode !== "stroke-trace") {
+    return;
+  }
+  const { guide, strokes } = payload;
+  checkUniqueStringKeys(
+    strokes.map((stroke) => stroke.stroke_key),
+    `${basePath}.payload.strokes`,
+    "stroke_key",
+    `literacy-trace "${activity.key}"`,
+    issues
+  );
+  for (let s = 0; s < strokes.length; s++) {
+    const points = strokes[s]?.points ?? [];
+    const path = `${basePath}.payload.strokes[${s}].points`;
+    const outside = points.some(
+      (point) =>
+        point.x < 0 ||
+        point.x > guide.cols ||
+        point.y < 0 ||
+        point.y > guide.rows
+    );
+    if (outside) {
+      issues.push({
+        code: "INVALID_LITERACY_STROKE",
+        path,
+        message: `Điểm của nét phải nằm trong ô ly ${guide.cols} x ${guide.rows}`,
+      });
+    }
+    for (let i = 1; i < points.length; i++) {
+      const prev = points[i - 1];
+      const cur = points[i];
+      if (prev && cur && prev.x === cur.x && prev.y === cur.y) {
+        issues.push({
+          code: "INVALID_LITERACY_STROKE",
+          path: `${path}[${i}]`,
+          message: "Hai điểm liên tiếp của nét không được trùng nhau",
+        });
+      }
+    }
+  }
+}
+
+function validateLiteracyTracePayload(
+  activity: LiteracyTraceActivity,
+  basePath: string,
+  issues: CatalogValidationIssue[]
+): void {
+  if (activity.age_stage !== LITERACY_TRACE_AGE_STAGE) {
+    issues.push({
+      code: "LITERACY_TRACE_AGE_STAGE",
+      path: `${basePath}.age_stage`,
+      message: `literacy-trace chỉ dành cho nấc "${LITERACY_TRACE_AGE_STAGE}" (Tiền Tiểu Học), hiện là "${activity.age_stage}"`,
+    });
+  }
+  checkLiteracyChoices(activity, basePath, issues);
+  checkLiteracyBlend(activity, basePath, issues);
+  checkLiteracyStrokes(activity, basePath, issues);
+}
+
+function checkDistinctPalette(
+  tokens: readonly string[],
+  minimum: number,
+  basePath: string,
+  studio: string,
+  issues: CatalogValidationIssue[]
+): void {
+  if (tokens.length < minimum || new Set(tokens).size !== tokens.length) {
+    issues.push({
+      code: "INVALID_CREATIVE_PALETTE",
+      path: `${basePath}.payload.palette_tokens`,
+      message: `${studio} cần ít nhất ${minimum} màu và không trùng nhau`,
+    });
+  }
+}
+
+function validateCreativeLabPayload(
+  activity: CreativeLabActivity,
+  basePath: string,
+  issues: CatalogValidationIssue[]
+): void {
+  const { payload } = activity;
+  const label = `creative-lab "${activity.key}"`;
+  if (payload.studio === "free-draw") {
+    checkDistinctPalette(
+      payload.palette_tokens,
+      3,
+      basePath,
+      "free-draw",
+      issues
+    );
+  } else if (payload.studio === "collage-mix") {
+    checkDistinctPalette(
+      payload.palette_tokens,
+      2,
+      basePath,
+      "collage-mix",
+      issues
+    );
+    checkUniqueStringKeys(
+      payload.stickers.map((sticker) => sticker.sticker_key),
+      `${basePath}.payload.stickers`,
+      "sticker_key",
+      label,
+      issues
+    );
+  } else {
+    checkUniqueStringKeys(
+      payload.notes.map((note) => note.note_key),
+      `${basePath}.payload.notes`,
+      "note_key",
+      label,
+      issues
+    );
+    checkUniqueStringKeys(
+      payload.notes.map((note) => `${note.pitch}${note.octave}`),
+      `${basePath}.payload.notes`,
+      "pitch/octave",
+      label,
+      issues
+    );
+    checkUniqueStringKeys(
+      payload.rhythm_pads.map((pad) => pad.pad_key),
+      `${basePath}.payload.rhythm_pads`,
+      "pad_key",
+      label,
+      issues
+    );
+  }
+}
+
 export function validatePlayerActivityPayloads(
   activity: Activity,
   basePath: string,
@@ -402,5 +623,9 @@ export function validatePlayerActivityPayloads(
     validateStoryRhymePayload(activity, basePath, issues);
   } else if (activity.kind === "think-play") {
     validateThinkPlayPayload(activity, basePath, stage, issues);
+  } else if (activity.kind === "literacy-trace") {
+    validateLiteracyTracePayload(activity, basePath, issues);
+  } else if (activity.kind === "creative-lab") {
+    validateCreativeLabPayload(activity, basePath, issues);
   }
 }

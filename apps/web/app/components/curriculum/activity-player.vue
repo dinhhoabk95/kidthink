@@ -254,6 +254,18 @@
         @complete="handleActivityComplete"
       />
 
+      <LiteracyTraceActivity
+        v-else-if="currentActivity.kind === 'literacy-trace'"
+        :activity="currentActivity"
+        @complete="handleActivityComplete"
+      />
+
+      <CreativeLabActivity
+        v-else-if="currentActivity.kind === 'creative-lab'"
+        :activity="currentActivity"
+        @complete="handleActivityComplete"
+      />
+
       <!-- Fallback sạch cho các thể loại hoạt động chưa mở ở Ticket 01 -->
       <section
         aria-label="Hoạt động đang được hoàn thiện"
@@ -303,7 +315,9 @@
     HydratedLearningUnit,
   } from "@mindkid/curriculum";
   import { computed, ref, watch } from "vue";
+  import CreativeLabActivity from "~/components/curriculum/creative-lab-activity.vue";
   import ExploreCardActivity from "~/components/curriculum/explore-card-activity.vue";
+  import LiteracyTraceActivity from "~/components/curriculum/literacy-trace-activity.vue";
   import RealWorldActivity from "~/components/curriculum/real-world-activity.vue";
   import StoryRhymeActivity from "~/components/curriculum/story-rhyme-activity.vue";
   import ThinkPlayActivity from "~/components/curriculum/think-play-activity.vue";

@@ -1,4 +1,4 @@
-import type { FallbackAudioCue } from "@mindkid/curriculum";
+import type { FallbackAudioCue, PentatonicPitch } from "@mindkid/curriculum";
 
 export type CurriculumSoundKind = "tap" | "complete" | "gentle-chime";
 
@@ -10,7 +10,7 @@ export interface CurriculumNote {
   readonly waveform: OscillatorType;
 }
 
-export type AudioPlaybackMode = "audio" | "synth" | "silent";
+export type AudioPlaybackMode = "audio" | "speech" | "synth" | "silent";
 
 const SOUND_PATTERNS: Record<CurriculumSoundKind, readonly CurriculumNote[]> = {
   tap: [
@@ -184,6 +184,56 @@ export function playCurriculumSound(
   }
 }
 
+const PENTATONIC_OCTAVE_4_HZ: Readonly<Record<PentatonicPitch, number>> = {
+  do: 261.63,
+  re: 293.66,
+  mi: 329.63,
+  sol: 392,
+  la: 440,
+};
+
+/** Tần số (Hz) của nốt ngũ cung; quãng 5 gấp đôi quãng 4. */
+export function pentatonicFrequencyHz(
+  pitch: PentatonicPitch,
+  octave: 4 | 5
+): number {
+  return PENTATONIC_OCTAVE_4_HZ[pitch] * (octave === 5 ? 2 : 1);
+}
+
+/** Phát một nốt đơn bằng WebAudio (bàn nhạc); trả false nếu không phát được. */
+export function playCurriculumTone(
+  frequencyHz: number,
+  durationSeconds = 0.5
+): boolean {
+  const ctx = getAudioContext();
+  if (!ctx) {
+    return false;
+  }
+  try {
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {
+        // Autoplay restriction — fail silently without disturbing kid surface.
+      });
+    }
+    const startAt = ctx.currentTime;
+    const endAt = startAt + durationSeconds;
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(frequencyHz, startAt);
+    gainNode.gain.setValueAtTime(0.0001, startAt);
+    gainNode.gain.linearRampToValueAtTime(0.16, startAt + 0.02);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, endAt);
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    oscillator.start(startAt);
+    oscillator.stop(endAt + 0.02);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function playCurriculumCue(
   cue?: FallbackAudioCue | CurriculumSoundKind | string
 ): boolean {
@@ -254,6 +304,30 @@ export function playActivityAudioWithFallback(
   }
 
   return playCurriculumCue(fallbackCue) ? "synth" : "silent";
+}
+
+/**
+ * Giọng đọc dùng chung: file thu sẵn -> speechSynthesis vi-VN -> âm WebAudio dịu.
+ * Story-rhyme và literacy-trace cùng dùng cơ chế này.
+ */
+export function playSpokenText(
+  text: string,
+  audioAssetKey: string | undefined,
+  fallbackCue?: FallbackAudioCue | CurriculumSoundKind | string
+): AudioPlaybackMode {
+  if (
+    !audioAssetKey &&
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof SpeechSynthesisUtterance === "function"
+  ) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "vi-VN";
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+    return "speech";
+  }
+  return playActivityAudioWithFallback(audioAssetKey, fallbackCue);
 }
 
 export function resetCurriculumAudioContext(): void {

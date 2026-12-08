@@ -1,0 +1,104 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  pentatonicFrequencyHz,
+  playCurriculumTone,
+  playSpokenText,
+  resetCurriculumAudioContext,
+} from "~/utils/curriculum-sound";
+
+const frequencies: number[] = [];
+
+class MockOscillator {
+  type: OscillatorType = "sine";
+  frequency = {
+    setValueAtTime: (value: number): void => {
+      frequencies.push(value);
+    },
+  };
+  connect = vi.fn();
+  start = vi.fn();
+  stop = vi.fn();
+}
+
+class MockGain {
+  gain = {
+    setValueAtTime: vi.fn(),
+    linearRampToValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+  };
+  connect = vi.fn();
+}
+
+class MockAudioContext {
+  state: AudioContextState = "running";
+  currentTime = 0;
+  destination = {};
+  resume = vi.fn().mockResolvedValue(undefined);
+  close = vi.fn().mockResolvedValue(undefined);
+  createOscillator(): MockOscillator {
+    return new MockOscillator();
+  }
+  createGain(): MockGain {
+    return new MockGain();
+  }
+}
+
+describe("pentatonicFrequencyHz", () => {
+  it("trả tần số đúng cho ngũ cung đô-rê-mi-sol-la ở quãng 4 và 5", () => {
+    expect(pentatonicFrequencyHz("do", 4)).toBeCloseTo(261.63, 1);
+    expect(pentatonicFrequencyHz("re", 4)).toBeCloseTo(293.66, 1);
+    expect(pentatonicFrequencyHz("mi", 4)).toBeCloseTo(329.63, 1);
+    expect(pentatonicFrequencyHz("sol", 4)).toBeCloseTo(392, 1);
+    expect(pentatonicFrequencyHz("la", 4)).toBeCloseTo(440, 1);
+    expect(pentatonicFrequencyHz("do", 5)).toBeCloseTo(523.25, 1);
+  });
+});
+
+describe("playCurriculumTone / playSpokenText", () => {
+  beforeEach(() => {
+    frequencies.length = 0;
+    resetCurriculumAudioContext();
+    vi.stubGlobal("AudioContext", MockAudioContext);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetCurriculumAudioContext();
+  });
+
+  it("playCurriculumTone phát đúng tần số bằng WebAudio", () => {
+    expect(playCurriculumTone(440)).toBe(true);
+    expect(frequencies).toEqual([440]);
+  });
+
+  it("playCurriculumTone trả false khi không có WebAudio", () => {
+    vi.unstubAllGlobals();
+    resetCurriculumAudioContext();
+    expect(playCurriculumTone(440)).toBe(false);
+  });
+
+  it("playSpokenText dùng speechSynthesis vi-VN khi không có file giọng", () => {
+    const speak = vi.fn();
+    const cancel = vi.fn();
+    vi.stubGlobal("speechSynthesis", { speak, cancel });
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        lang = "";
+        text: string;
+        constructor(text: string) {
+          this.text = text;
+        }
+      }
+    );
+    expect(playSpokenText("má", undefined, "chime-soft")).toBe("speech");
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(frequencies).toEqual([]);
+  });
+
+  it("playSpokenText rơi về âm WebAudio khi thiếu speechSynthesis", () => {
+    expect(playSpokenText("má", undefined, "chime-soft")).toBe("synth");
+    expect(frequencies.length).toBeGreaterThan(0);
+  });
+});

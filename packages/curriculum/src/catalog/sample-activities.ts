@@ -1,3 +1,4 @@
+import { EXPRESSIVE_SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities-expressive";
 import { FREE_SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities-free";
 import { LOCKED_SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities-locked";
 import { PLAYER_SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities-player";
@@ -7,4 +8,5 @@ export const SAMPLE_ACTIVITIES: readonly Activity[] = [
   ...FREE_SAMPLE_ACTIVITIES,
   ...LOCKED_SAMPLE_ACTIVITIES,
   ...PLAYER_SAMPLE_ACTIVITIES,
+  ...EXPRESSIVE_SAMPLE_ACTIVITIES,
 ];

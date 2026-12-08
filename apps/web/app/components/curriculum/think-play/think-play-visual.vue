@@ -196,45 +196,11 @@
 <script lang="ts" setup>
   import type {
     ActivityFallback,
-    FallbackPaletteToken,
   } from "@mindkid/curriculum";
   import { computed, ref, watch } from "vue";
+  import type { PaletteStyle } from "~/utils/curriculum-palette";
+  import { PALETTE_CLASS_MAP } from "~/utils/curriculum-palette";
 
-  interface PaletteStyle {
-    readonly container: string;
-    readonly svg: string;
-  }
-
-  const PALETTE_CLASS_MAP: Record<FallbackPaletteToken, PaletteStyle> = {
-    "warm-sun": {
-      container: "bg-retry-50 border-retry-300",
-      svg: "fill-retry-200 stroke-retry-600",
-    },
-    "meadow-green": {
-      container: "bg-success-50 border-success-300",
-      svg: "fill-success-200 stroke-success-600",
-    },
-    "sky-blue": {
-      container: "bg-brand-50 border-brand-300",
-      svg: "fill-brand-200 stroke-brand-600",
-    },
-    "coral-peach": {
-      container: "bg-cta-50 border-cta-300",
-      svg: "fill-cta-200 stroke-cta-600",
-    },
-    "lavender-soft": {
-      container: "bg-brand-50 border-brand-200",
-      svg: "fill-brand-100 stroke-brand-500",
-    },
-    "berry-rose": {
-      container: "bg-cta-50 border-cta-200",
-      svg: "fill-cta-100 stroke-cta-500",
-    },
-    "sand-cream": {
-      container: "bg-surface-100 border-surface-300",
-      svg: "fill-surface-200 stroke-surface-600",
-    },
-  };
 
   const props = withDefaults(
     defineProps<{
