@@ -525,6 +525,18 @@ describe("Seam 3 — ActivityPlayer & Guest Curriculum UI", () => {
       .get('[data-testid="creative-lab-complete-btn"]')
       .trigger("click");
     await flushPromises();
+    // Bước 1: lời chúc hiển thị trong player, chưa chuyển hoạt động
+    expect(
+      activeWrapper
+        .get('[data-testid="creative-lab-completion-message"]')
+        .text().length
+    ).toBeGreaterThan(0);
+    expect(activeWrapper.text()).not.toContain("Pha màu và ghép tranh");
+    // Bước 2: Tiếp tục mới sang hoạt động kế tiếp
+    await activeWrapper
+      .get('[data-testid="creative-lab-continue-btn"]')
+      .trigger("click");
+    await flushPromises();
     expect(
       activeWrapper.find('[data-testid="creative-lab-activity"]').exists()
     ).toBe(true);

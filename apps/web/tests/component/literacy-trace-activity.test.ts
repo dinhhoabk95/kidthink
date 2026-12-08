@@ -729,4 +729,21 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
     await view.get('[data-testid="blend-piece-1"]').trigger("click");
     expect(texts).toEqual(["ẹ", "mờ", "mẹ"]);
   });
+
+  it("aria-label lựa chọn: 'Chữ' cho nhận diện chữ cái, 'Tiếng' cho dấu thanh", () => {
+    const letters = mountActivity(RECOGNITION);
+    expect(
+      letters
+        .get('[data-testid="literacy-choice-letter-a"]')
+        .attributes("aria-label")
+    ).toBe("Chữ a");
+    letters.unmount();
+    wrapper = null;
+    const tones = mountActivity(TONE);
+    expect(
+      tones
+        .get('[data-testid="literacy-choice-tone-sac"]')
+        .attributes("aria-label")
+    ).toBe("Tiếng má");
+  });
 });

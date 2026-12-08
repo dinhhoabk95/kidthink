@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   pentatonicFrequencyHz,
   playActivityAudioWithFallback,
+  playCurriculumCue,
   playCurriculumTone,
   playSpokenText,
   preloadSpeechVoices,
@@ -200,5 +201,16 @@ describe("playCurriculumTone / playSpokenText", () => {
       "voiceschanged",
       addEventListener.mock.calls[0]?.[1]
     );
+  });
+
+  it("cue drum-warm và tap-wood khác âm: trống trầm, mõ cao", () => {
+    playCurriculumCue("drum-warm");
+    const drum = frequencies.at(-1) ?? 0;
+    playCurriculumCue("tap-wood");
+    const wood = frequencies.at(-1) ?? 0;
+    expect(drum).toBeGreaterThanOrEqual(110);
+    expect(drum).toBeLessThanOrEqual(150);
+    expect(wood).toBeGreaterThanOrEqual(900);
+    expect(wood).toBeLessThanOrEqual(1200);
   });
 });

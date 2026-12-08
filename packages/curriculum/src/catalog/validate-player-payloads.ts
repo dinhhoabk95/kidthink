@@ -593,12 +593,38 @@ function checkDistinctPalette(
   }
 }
 
+// Vật thể hiển thị trên màn hình (cùng cách think-play đếm số thẻ hiển thị):
+// free-draw = ô màu + cỡ bút; music-pad = phím nốt + pad nhịp; collage-mix = ô màu + hình dán.
+function countCreativeVisibleObjects(
+  payload: CreativeLabActivity["payload"]
+): number {
+  switch (payload.studio) {
+    case "free-draw":
+      return payload.palette_tokens.length + payload.brush_sizes.length;
+    case "music-pad":
+      return payload.notes.length + payload.rhythm_pads.length;
+    case "collage-mix":
+      return payload.palette_tokens.length + payload.stickers.length;
+    default:
+      return 0;
+  }
+}
+
 function validateCreativeLabPayload(
   activity: CreativeLabActivity,
   basePath: string,
+  stage: AgeStageDefinition | undefined,
   issues: CatalogValidationIssue[]
 ): void {
   const { payload } = activity;
+  const visibleObjects = countCreativeVisibleObjects(payload);
+  if (stage && visibleObjects > stage.max_objects) {
+    issues.push({
+      code: "COGNITIVE_CEILING_EXCEEDED",
+      path: `${basePath}.payload`,
+      message: `Số vật thể hiển thị (${visibleObjects}) vượt trần vật thể ${stage.max_objects} của nấc "${stage.key}"`,
+    });
+  }
   const label = `creative-lab "${activity.key}"`;
   if (payload.studio === "free-draw") {
     checkDistinctPalette(
@@ -668,6 +694,6 @@ export function validatePlayerActivityPayloads(
   } else if (activity.kind === "literacy-trace") {
     validateLiteracyTracePayload(activity, basePath, issues);
   } else if (activity.kind === "creative-lab") {
-    validateCreativeLabPayload(activity, basePath, issues);
+    validateCreativeLabPayload(activity, basePath, stage, issues);
   }
 }

@@ -1451,6 +1451,52 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
       ).toContain("INVALID_CREATIVE_PALETTE");
     });
 
+    it("creative-lab: số vật thể hiển thị không vượt trần nấc tuổi (choi-4-5 = 6)", () => {
+      const notes = padNotes([
+        ["do", 4],
+        ["re", 4],
+        ["mi", 4],
+        ["sol", 4],
+        ["la", 4],
+      ]);
+      const music = (padCount: number): CreativeAct["payload"] => ({
+        ...creativeBase,
+        studio: "music-pad",
+        palette_tokens: ["warm-sun"],
+        notes,
+        rhythm_pads: Array.from({ length: padCount }, (_, i) => ({
+          pad_key: `pad-${i}`,
+          label_vi: `Pad ${i}`,
+          cue: "drum-warm" as const,
+        })),
+      });
+      expect(checkCreative(music(1)).issues).toEqual([]);
+      expect(codes(checkCreative(music(2)))).toContain(
+        "COGNITIVE_CEILING_EXCEEDED"
+      );
+      const stick = (k: string) => ({ sticker_key: k, label: k, symbol: "🌸" });
+      const collage = (n: number): CreativeAct["payload"] => ({
+        ...creativeBase,
+        studio: "collage-mix",
+        palette_tokens: ["warm-sun", "sky-blue", "berry-rose"],
+        stickers: Array.from({ length: n }, (_, i) => stick(`st-${i}`)),
+      });
+      expect(checkCreative(collage(3)).issues).toEqual([]);
+      expect(codes(checkCreative(collage(4)))).toContain(
+        "COGNITIVE_CEILING_EXCEEDED"
+      );
+      const draw = (sizes: number[]): CreativeAct["payload"] => ({
+        ...creativeBase,
+        studio: "free-draw",
+        palette_tokens: ["warm-sun", "sky-blue", "berry-rose", "meadow-green"],
+        brush_sizes: sizes,
+      });
+      expect(checkCreative(draw([8, 16])).issues).toEqual([]);
+      expect(codes(checkCreative(draw([8, 16, 24])))).toContain(
+        "COGNITIVE_CEILING_EXCEEDED"
+      );
+    });
+
     it("creative-lab: free-draw brush_sizes không trùng", () => {
       const make = (sizes: number[]): CreativeAct["payload"] => ({
         ...creativeBase,

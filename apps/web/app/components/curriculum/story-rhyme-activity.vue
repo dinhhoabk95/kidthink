@@ -333,13 +333,14 @@
     StoryRhymeHotspot,
     StoryRhymePage,
   } from "@mindkid/curriculum";
-  import { computed, onBeforeUnmount, ref, watch } from "vue";
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
   import ThinkPlayVisual from "~/components/curriculum/think-play/think-play-visual.vue";
   import {
     playActivityAudioWithFallback,
     playCurriculumCue,
     playCurriculumSound,
     playSpokenText,
+    preloadSpeechVoices,
     stopActivityAudio,
   } from "~/utils/curriculum-sound";
 
@@ -425,7 +426,15 @@
     stopActivityAudio();
   }
 
-  onBeforeUnmount(stopNarration);
+  // Nạp sớm danh sách giọng để lần chạm "Nghe" đầu tiên đã thấy giọng vi.
+  let disposeVoices: () => void = () => undefined;
+  onMounted(() => {
+    disposeVoices = preloadSpeechVoices();
+  });
+  onBeforeUnmount(() => {
+    disposeVoices();
+    stopNarration();
+  });
 
   // Giọng đọc: file thu sẵn -> speechSynthesis vi-VN -> âm WebAudio dịu.
   function handleListen(): void {

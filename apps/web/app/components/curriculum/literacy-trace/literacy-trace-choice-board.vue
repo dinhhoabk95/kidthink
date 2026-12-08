@@ -13,7 +13,7 @@
         type="button"
         v-for="choice in shuffledChoices"
         :key="choice.choice_key"
-        :aria-label="`Chữ ${choice.grapheme}`"
+        :aria-label="`${itemNoun} ${choice.grapheme}`"
         :aria-pressed="solvedKey === choice.choice_key"
         :class="resolveChoiceClass(choice.choice_key)"
         :data-testid="`literacy-choice-${choice.choice_key}`"
@@ -44,11 +44,15 @@
   import { playSpokenText } from "~/utils/curriculum-sound";
   import { seededShuffle } from "~/utils/seeded-shuffle";
 
-  const props = defineProps<{
-    activityKey: string;
-    heading: string;
-    choices: readonly LiteracyTraceChoice[];
-  }>();
+  const props = withDefaults(
+    defineProps<{
+      activityKey: string;
+      heading: string;
+      itemNoun?: string;
+      choices: readonly LiteracyTraceChoice[];
+    }>(),
+    { itemNoun: "Chữ" }
+  );
 
   const emit = defineEmits<{
     "gentle-retry": [];

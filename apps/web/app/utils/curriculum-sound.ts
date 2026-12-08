@@ -1,6 +1,11 @@
 import type { FallbackAudioCue, PentatonicPitch } from "@mindkid/curriculum";
 
-export type CurriculumSoundKind = "tap" | "complete" | "gentle-chime";
+export type CurriculumSoundKind =
+  | "tap"
+  | "complete"
+  | "gentle-chime"
+  | "drum"
+  | "wood";
 
 export interface CurriculumNote {
   readonly frequencyHz: number;
@@ -20,6 +25,25 @@ const SOUND_PATTERNS: Record<CurriculumSoundKind, readonly CurriculumNote[]> = {
       durationSeconds: 0.14,
       gain: 0.12,
       waveform: "sine",
+    },
+  ],
+  // Trống: trầm, tắt dần nhanh. Mõ: cao, rất ngắn.
+  drum: [
+    {
+      frequencyHz: 130,
+      delaySeconds: 0,
+      durationSeconds: 0.22,
+      gain: 0.22,
+      waveform: "sine",
+    },
+  ],
+  wood: [
+    {
+      frequencyHz: 1000,
+      delaySeconds: 0,
+      durationSeconds: 0.06,
+      gain: 0.14,
+      waveform: "triangle",
     },
   ],
   "gentle-chime": [
@@ -65,11 +89,11 @@ const SOUND_PATTERNS: Record<CurriculumSoundKind, readonly CurriculumNote[]> = {
 
 const FALLBACK_CUE_MAP: Readonly<Record<string, CurriculumSoundKind>> = {
   "chime-soft": "gentle-chime",
-  "tap-wood": "tap",
+  "tap-wood": "wood",
   "bell-happy": "complete",
   "marimba-up": "complete",
   "breeze-gentle": "gentle-chime",
-  "drum-warm": "tap",
+  "drum-warm": "drum",
 };
 
 let sharedAudioContext: AudioContext | null = null;
@@ -111,7 +135,13 @@ export function normalizeSoundKind(
   if (!cue) {
     return "gentle-chime";
   }
-  if (cue === "tap" || cue === "complete" || cue === "gentle-chime") {
+  if (
+    cue === "tap" ||
+    cue === "complete" ||
+    cue === "gentle-chime" ||
+    cue === "drum" ||
+    cue === "wood"
+  ) {
     return cue;
   }
   const mapped = FALLBACK_CUE_MAP[cue];
@@ -126,12 +156,14 @@ export function normalizeSoundKind(
   ) {
     return "complete";
   }
-  if (
-    lowered.includes("tap") ||
-    lowered.includes("drum") ||
-    lowered.includes("pop")
-  ) {
+  if (lowered.includes("tap") || lowered.includes("pop")) {
     return "tap";
+  }
+  if (lowered.includes("drum")) {
+    return "drum";
+  }
+  if (lowered.includes("wood")) {
+    return "wood";
   }
   return "gentle-chime";
 }

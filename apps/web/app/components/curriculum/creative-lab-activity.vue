@@ -70,7 +70,7 @@
       {{ payload.completion_message_vi }}
     </p>
 
-    <!-- Không chấm đúng/sai: luôn cho bé hoàn thành bất cứ lúc nào -->
+    <!-- Không chấm đúng/sai: luôn cho bé xong bất cứ lúc nào; bước 2 mới chuyển hoạt động -->
     <footer
       class="flex flex-wrap items-center justify-end gap-4 pt-4 border-t-2 border-surface-100"
     >
@@ -78,10 +78,21 @@
         class="w-full sm:w-auto min-h-16 min-w-16 px-8 py-4 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-lg font-bold inline-flex items-center justify-center gap-3 shadow-sm transition-transform duration-150 active:translate-y-1 cursor-pointer"
         data-testid="creative-lab-complete-btn"
         type="button"
-        @click="handleComplete"
+        v-if="!isDone"
+        @click="handleDone"
       >
         <UIcon aria-hidden="true" class="w-6 h-6 shrink-0" name="i-lucide-sparkles" />
         <span>Bé xong rồi</span>
+      </button>
+      <button
+        class="w-full sm:w-auto min-h-16 min-w-16 px-8 py-4 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-lg font-bold inline-flex items-center justify-center gap-3 shadow-sm transition-transform duration-150 active:translate-y-1 cursor-pointer"
+        data-testid="creative-lab-continue-btn"
+        type="button"
+        v-else
+        @click="handleContinue"
+      >
+        <span>Tiếp tục</span>
+        <UIcon aria-hidden="true" class="w-6 h-6 shrink-0" name="i-lucide-arrow-right" />
       </button>
     </footer>
   </section>
@@ -124,9 +135,12 @@
     }
   );
 
-  function handleComplete(): void {
+  function handleDone(): void {
     isDone.value = true;
     playCurriculumSound("complete");
+  }
+
+  function handleContinue(): void {
     emit("complete", props.activity.key);
   }
 </script>

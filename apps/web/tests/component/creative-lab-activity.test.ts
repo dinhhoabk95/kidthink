@@ -178,18 +178,29 @@ describe("Seam 3 — CreativeLabActivity", () => {
     ["music-pad", MUSIC],
     ["collage-mix", COLLAGE],
   ] as const)(
-    "%s: 'Bé xong rồi' luôn bấm được (>= 64px), emit complete không cần tương tác và không chấm đúng/sai",
+    "%s: 'Bé xong rồi' luôn bấm được (>= 64px); bước 1 hiện lời chúc, bước 2 'Tiếp tục' mới emit complete; không chấm đúng/sai",
     async (_studio, activity) => {
       const view = mountLab(activity);
       const done = view.get('[data-testid="creative-lab-complete-btn"]');
       expect(done.attributes("disabled")).toBeUndefined();
       expect(done.classes()).toContain("min-h-16");
       expect(done.text()).toContain("Bé xong rồi");
+      expect(
+        view.find('[data-testid="creative-lab-completion-message"]').exists()
+      ).toBe(false);
       await done.trigger("click");
-      expect(view.emitted("complete")).toEqual([[activity.key]]);
+      expect(view.emitted("complete")).toBeUndefined();
       expect(
         view.get('[data-testid="creative-lab-completion-message"]').text()
       ).toContain("Tác phẩm của bé");
+      expect(
+        view.find('[data-testid="creative-lab-complete-btn"]').exists()
+      ).toBe(false);
+      const next = view.get('[data-testid="creative-lab-continue-btn"]');
+      expect(next.classes()).toContain("min-h-16");
+      expect(next.text()).toContain("Tiếp tục");
+      await next.trigger("click");
+      expect(view.emitted("complete")).toEqual([[activity.key]]);
       expect(view.text()).not.toMatch(JUDGEMENT_WORDS);
     }
   );
@@ -432,5 +443,24 @@ describe("Seam 3 — CreativeLabActivity", () => {
     expect(
       collage.get('[data-testid="mix-result"]').attributes("aria-label")
     ).toBe("Màu vừa pha: kem cát");
+  });
+
+  it("music-pad: Trống và Mõ phát âm khác nhau (tần số khác)", async () => {
+    const view = mountLab({
+      ...MUSIC,
+      payload: {
+        ...MUSIC.payload,
+        rhythm_pads: [
+          { pad_key: "pad-drum", label_vi: "Trống", cue: "drum-warm" },
+          { pad_key: "pad-wood", label_vi: "Mõ", cue: "tap-wood" },
+        ],
+      } as CreativeLabActivity["payload"],
+    });
+    await view.get('[data-testid="pad-rhythm-pad-drum"]').trigger("click");
+    const drum = frequencies.at(-1);
+    await view.get('[data-testid="pad-rhythm-pad-wood"]').trigger("click");
+    const wood = frequencies.at(-1);
+    expect(drum).toBeLessThan(200);
+    expect(wood).toBeGreaterThan(800);
   });
 });

@@ -73,6 +73,7 @@
     />
 
     <LiteracyTraceChoiceBoard
+      item-noun="Tiếng"
       v-else-if="payload.mode === 'tone-mark'"
       :activity-key="activity.key"
       :choices="payload.choices"

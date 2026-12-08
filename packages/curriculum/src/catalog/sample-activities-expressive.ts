@@ -225,7 +225,7 @@ const CREATIVE_SAMPLES: readonly CreativeLabActivity[] = [
     disposition_keys: ["creativity", "curiosity"],
     estimated_minutes: 8,
     cognitive_load: {
-      object_count: 4,
+      object_count: 7,
       criteria_count: 1,
       step_count: 2,
       difficulty: 1,
@@ -309,7 +309,6 @@ const CREATIVE_SAMPLES: readonly CreativeLabActivity[] = [
       ],
       rhythm_pads: [
         { pad_key: "pad-drum", label_vi: "Trống", cue: "drum-warm" },
-        { pad_key: "pad-wood", label_vi: "Mõ", cue: "tap-wood" },
       ],
     },
   },
@@ -340,7 +339,6 @@ const CREATIVE_SAMPLES: readonly CreativeLabActivity[] = [
         { sticker_key: "sticker-flower", label: "Bông hoa", symbol: "🌸" },
         { sticker_key: "sticker-butterfly", label: "Con bướm", symbol: "🦋" },
         { sticker_key: "sticker-sun", label: "Mặt trời", symbol: "☀️" },
-        { sticker_key: "sticker-cloud", label: "Đám mây", symbol: "☁️" },
       ],
     },
   },

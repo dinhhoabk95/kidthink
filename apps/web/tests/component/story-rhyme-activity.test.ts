@@ -335,6 +335,32 @@ describe("Seam 3 — StoryRhymeActivity bên trong ActivityPlayer", () => {
     );
   }
 
+  it("nạp trước danh sách giọng khi mở truyện và gỡ listener khi gỡ component", async () => {
+    const getVoices = vi.fn(() => []);
+    const addEventListener = vi.fn();
+    const removeEventListener = vi.fn();
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices,
+      addEventListener,
+      removeEventListener,
+    });
+    activeWrapper = mount(ActivityPlayer, {
+      props: { unit: buildStoryUnit({ mode: "story" }), isGuest: false },
+      global: { stubs: COMMON_STUBS },
+    });
+    await flushPromises();
+    expect(getVoices).toHaveBeenCalled();
+    expect(addEventListener).toHaveBeenCalledWith(
+      "voiceschanged",
+      expect.any(Function)
+    );
+    activeWrapper.unmount();
+    activeWrapper = null;
+    expect(removeEventListener).toHaveBeenCalled();
+  });
+
   it("Slice 2: nút đọc to dùng WebAudio khi không có giọng thu sẵn và dùng speechSynthesis (vi-VN) khi trình duyệt hỗ trợ", async () => {
     activeWrapper = mount(ActivityPlayer, {
       props: { unit: buildStoryUnit({ mode: "story" }), isGuest: false },
