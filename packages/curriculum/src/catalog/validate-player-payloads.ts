@@ -440,6 +440,33 @@ function checkLiteracyChoices(
   );
 }
 
+const TONE_MARKS = /[\u0300\u0301\u0303\u0309\u0323]/g;
+
+function stripTones(text: string): string {
+  return text.normalize("NFD").replace(TONE_MARKS, "").normalize("NFC");
+}
+
+function checkToneMarkBase(
+  activity: LiteracyTraceActivity,
+  basePath: string,
+  issues: CatalogValidationIssue[]
+): void {
+  const { payload } = activity;
+  if (payload.mode !== "tone-mark") {
+    return;
+  }
+  const base = payload.base_syllable.normalize("NFC");
+  payload.choices.forEach((choice, index) => {
+    if (stripTones(choice.grapheme) !== base) {
+      issues.push({
+        code: "INVALID_LITERACY_CHOICES",
+        path: `${basePath}.payload.choices[${index}].grapheme`,
+        message: `Lựa chọn "${choice.grapheme}" bỏ dấu thanh phải bằng base_syllable "${payload.base_syllable}"`,
+      });
+    }
+  });
+}
+
 function checkLiteracyBlend(
   activity: LiteracyTraceActivity,
   basePath: string,
@@ -461,9 +488,16 @@ function checkLiteracyBlend(
       message: `onset + rime ("${blend.onset}${blend.rime}") phải bằng result "${blend.result}"`,
     });
   }
-  const normalized = distractors.map((part) => part.normalize("NFC"));
+  const normalized = distractors.map((part) => part.text.normalize("NFC"));
   const onset = blend.onset.normalize("NFC");
   const rime = blend.rime.normalize("NFC");
+  if (onset === rime) {
+    issues.push({
+      code: "INVALID_LITERACY_BLEND",
+      path: `${path}.blend`,
+      message: "onset và rime không được trùng nhau",
+    });
+  }
   if (
     new Set(normalized).size !== normalized.length ||
     normalized.includes(onset) ||
@@ -538,6 +572,7 @@ function validateLiteracyTracePayload(
     });
   }
   checkLiteracyChoices(activity, basePath, issues);
+  checkToneMarkBase(activity, basePath, issues);
   checkLiteracyBlend(activity, basePath, issues);
   checkLiteracyStrokes(activity, basePath, issues);
 }

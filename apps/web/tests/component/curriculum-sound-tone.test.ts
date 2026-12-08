@@ -78,23 +78,54 @@ describe("playCurriculumTone / playSpokenText", () => {
     expect(playCurriculumTone(440)).toBe(false);
   });
 
-  it("playSpokenText dùng speechSynthesis vi-VN khi không có file giọng", () => {
+  function stubSpeech(voices: { lang: string }[]): {
+    speak: ReturnType<typeof vi.fn>;
+    utterances: { lang: string; voice: { lang: string } | null }[];
+  } {
     const speak = vi.fn();
-    const cancel = vi.fn();
-    vi.stubGlobal("speechSynthesis", { speak, cancel });
+    const utterances: { lang: string; voice: { lang: string } | null }[] = [];
+    vi.stubGlobal("speechSynthesis", {
+      speak,
+      cancel: vi.fn(),
+      getVoices: () => voices,
+    });
     vi.stubGlobal(
       "SpeechSynthesisUtterance",
       class {
         lang = "";
+        voice: { lang: string } | null = null;
         text: string;
         constructor(text: string) {
           this.text = text;
+          utterances.push(this);
         }
       }
     );
+    return { speak, utterances };
+  }
+
+  it("playSpokenText dùng speechSynthesis khi có giọng vi-* (không phân biệt hoa thường)", () => {
+    const { speak, utterances } = stubSpeech([
+      { lang: "en-US" },
+      { lang: "VI-VN" },
+    ]);
     expect(playSpokenText("má", undefined, "chime-soft")).toBe("speech");
     expect(speak).toHaveBeenCalledTimes(1);
+    expect(utterances[0]?.voice?.lang).toBe("VI-VN");
     expect(frequencies).toEqual([]);
+  });
+
+  it("playSpokenText không đọc bằng giọng không phải tiếng Việt: rơi về WebAudio", () => {
+    const { speak } = stubSpeech([{ lang: "en-US" }]);
+    expect(playSpokenText("má", undefined, "chime-soft")).toBe("synth");
+    expect(speak).not.toHaveBeenCalled();
+    expect(frequencies.length).toBeGreaterThan(0);
+  });
+
+  it("playSpokenText coi getVoices() rỗng như chưa có giọng Việt", () => {
+    const { speak } = stubSpeech([]);
+    expect(playSpokenText("má", undefined, "chime-soft")).toBe("synth");
+    expect(speak).not.toHaveBeenCalled();
   });
 
   it("playSpokenText rơi về âm WebAudio khi thiếu speechSynthesis", () => {

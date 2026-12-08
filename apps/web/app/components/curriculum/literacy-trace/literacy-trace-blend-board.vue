@@ -55,7 +55,10 @@
 </template>
 
 <script lang="ts" setup>
-  import type { LiteracyTraceBlend } from "@mindkid/curriculum";
+  import type {
+    LiteracyTraceBlend,
+    LiteracyTraceDistractorPart,
+  } from "@mindkid/curriculum";
   import { computed, ref, watch } from "vue";
   import { playSpokenText } from "~/utils/curriculum-sound";
   import { seededShuffle } from "~/utils/seeded-shuffle";
@@ -65,11 +68,10 @@
   const props = defineProps<{
     activityKey: string;
     blend: LiteracyTraceBlend;
-    distractorParts: readonly string[];
+    distractorParts: readonly LiteracyTraceDistractorPart[];
   }>();
 
   const emit = defineEmits<{
-    "step-correct": [];
     "gentle-retry": [];
     solved: [];
   }>();
@@ -78,15 +80,23 @@
   const slots = ref<(number | null)[]>([null, null]);
   const isSolved = ref<boolean>(false);
 
-  const pieceTexts = computed<readonly string[]>(() => [
-    props.blend.onset,
-    props.blend.rime,
-    ...props.distractorParts,
+  interface BlendPiece {
+    readonly text: string;
+    readonly spoken: string;
+  }
+
+  const pieces = computed<readonly BlendPiece[]>(() => [
+    { text: props.blend.onset, spoken: props.blend.spoken_onset },
+    { text: props.blend.rime, spoken: props.blend.spoken_rime },
+    ...props.distractorParts.map((part) => ({
+      text: part.text,
+      spoken: part.spoken_text,
+    })),
   ]);
 
   const shuffledPieceIds = computed<readonly number[]>(() =>
     seededShuffle(
-      pieceTexts.value.map((_text, index) => index),
+      pieces.value.map((_piece, index) => index),
       props.activityKey
     )
   );
@@ -102,7 +112,11 @@
   function pieceText(pieceId: number | null | undefined): string {
     return pieceId === null || pieceId === undefined
       ? ""
-      : (pieceTexts.value[pieceId] ?? "");
+      : (pieces.value[pieceId]?.text ?? "");
+  }
+
+  function pieceSpoken(pieceId: number): string {
+    return pieces.value[pieceId]?.spoken ?? "";
   }
 
   function slotLabel(slotIndex: number): string {
@@ -126,7 +140,7 @@
     if (isSolved.value) {
       return;
     }
-    playSpokenText(pieceText(pieceId), undefined, "tap-wood");
+    playSpokenText(pieceSpoken(pieceId), undefined, "tap-wood");
     const target = slots.value.indexOf(null);
     if (target < 0) {
       return;
@@ -152,7 +166,6 @@
     if (filled[0] === 0 && filled[1] === 1) {
       isSolved.value = true;
       playSpokenText(props.blend.spoken_result, undefined, "bell-happy");
-      emit("step-correct");
       emit("solved");
       return;
     }

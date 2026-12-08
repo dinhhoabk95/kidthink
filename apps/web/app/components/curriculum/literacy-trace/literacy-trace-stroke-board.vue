@@ -18,7 +18,7 @@
       ref="svgRef"
       :aria-label="`Ô ly ${guide.cols} cột ${guide.rows} hàng để tô nét`"
       :viewBox="`0 0 ${guide.cols * CELL} ${guide.rows * CELL}`"
-      @pointercancel="handlePointerUp"
+      @pointercancel="handlePointerCancel"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @pointerup="handlePointerUp"
@@ -127,6 +127,7 @@
     matchStrokeCheckpoints,
     pathLength,
   } from "~/utils/stroke-trace";
+  import { clientToViewBox } from "~/utils/svg-pointer";
 
   const CELL = 80;
   const ASSIST_AFTER_ATTEMPTS = 3;
@@ -150,6 +151,7 @@
   const failedAttempts = ref<number>(0);
   const userPath = ref<CellPoint[]>([]);
   const isDrawing = ref<boolean>(false);
+  const activePointerId = ref<number | null>(null);
 
   const currentStroke = computed<LiteracyTraceStroke | undefined>(
     () => props.strokes[strokeIndex.value]
@@ -190,6 +192,7 @@
       failedAttempts.value = 0;
       userPath.value = [];
       isDrawing.value = false;
+      activePointerId.value = null;
     }
   );
 
@@ -197,24 +200,25 @@
     return points.map((p) => `${p.x * CELL},${p.y * CELL}`).join(" ");
   }
 
-  // Đổi toạ độ màn hình sang đơn vị ô; không có layout (SSR/test) thì coi
-  // clientX/Y là toạ độ viewBox.
+  // Toạ độ màn hình -> đơn vị ô qua getScreenCTM (fallback: client = viewBox px).
   function toCellPoint(event: PointerEvent): CellPoint {
-    const rect = svgRef.value?.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) {
-      return {
-        x: ((event.clientX - rect.left) / rect.width) * props.guide.cols,
-        y: ((event.clientY - rect.top) / rect.height) * props.guide.rows,
-      };
-    }
-    return { x: event.clientX / CELL, y: event.clientY / CELL };
+    const point = clientToViewBox(svgRef.value, event.clientX, event.clientY);
+    return { x: point.x / CELL, y: point.y / CELL };
+  }
+
+  function resetGesture(): void {
+    isDrawing.value = false;
+    activePointerId.value = null;
+    userPath.value = [];
   }
 
   function handlePointerDown(event: PointerEvent): void {
-    if (!currentStroke.value) {
+    // Chỉ nhận con trỏ chính; ngón thứ hai / lòng bàn tay khi đang tô bị bỏ qua.
+    if (!currentStroke.value || isDrawing.value || !event.isPrimary) {
       return;
     }
     isDrawing.value = true;
+    activePointerId.value = event.pointerId;
     userPath.value = [toCellPoint(event)];
     const target = event.currentTarget;
     if (
@@ -230,31 +234,43 @@
   }
 
   function handlePointerMove(event: PointerEvent): void {
-    if (!isDrawing.value) {
+    if (!isDrawing.value || event.pointerId !== activePointerId.value) {
       return;
     }
     userPath.value = [...userPath.value, toCellPoint(event)];
   }
 
-  function handlePointerUp(): void {
+  function handlePointerUp(event: PointerEvent): void {
     const stroke = currentStroke.value;
-    if (!(isDrawing.value && stroke)) {
+    if (
+      !(isDrawing.value && stroke) ||
+      event.pointerId !== activePointerId.value
+    ) {
       return;
     }
-    isDrawing.value = false;
     const path = userPath.value;
+    resetGesture();
     if (pathLength(path) < MIN_STROKE_ATTEMPT_LENGTH) {
-      userPath.value = [];
       return;
     }
     if (matchStrokeCheckpoints(path, stroke.points).completed) {
-      advanceStroke();
-      emit("step-correct", stroke);
+      if (advanceStroke()) {
+        emit("solved");
+      } else {
+        emit("step-correct", stroke);
+      }
       return;
     }
     failedAttempts.value += 1;
-    userPath.value = [];
     emit("gentle-retry", stroke);
+  }
+
+  // Hệ thống huỷ cử chỉ (cuộn, cuộc gọi...): không chấm điểm, không tính lượt hỏng.
+  function handlePointerCancel(event: PointerEvent): void {
+    if (event.pointerId !== activePointerId.value) {
+      return;
+    }
+    resetGesture();
   }
 
   function handleAssist(): void {
@@ -262,16 +278,18 @@
     if (!stroke) {
       return;
     }
-    advanceStroke();
-    emit("assist", stroke);
+    if (advanceStroke()) {
+      emit("solved");
+    } else {
+      emit("assist", stroke);
+    }
   }
 
-  function advanceStroke(): void {
+  /** Sang nét kế tiếp; trả true nếu vừa xong nét cuối. */
+  function advanceStroke(): boolean {
     strokeIndex.value += 1;
     failedAttempts.value = 0;
     userPath.value = [];
-    if (strokeIndex.value >= props.strokes.length) {
-      emit("solved");
-    }
+    return strokeIndex.value >= props.strokes.length;
   }
 </script>

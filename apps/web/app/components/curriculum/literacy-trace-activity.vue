@@ -70,7 +70,6 @@
       :choices="payload.choices"
       @gentle-retry="handleGentleRetry"
       @solved="handleSolved"
-      @step-correct="handleStepCorrect"
     />
 
     <LiteracyTraceChoiceBoard
@@ -80,7 +79,6 @@
       :heading="`Tiếng gốc “${payload.base_syllable}” — chạm tiếng có dấu thanh đúng`"
       @gentle-retry="handleGentleRetry"
       @solved="handleSolved"
-      @step-correct="handleStepCorrect"
     />
 
     <LiteracyTraceBlendBoard
@@ -90,7 +88,6 @@
       :distractor-parts="payload.distractor_parts"
       @gentle-retry="handleGentleRetry"
       @solved="handleSolved"
-      @step-correct="handleStepCorrect"
     />
 
     <LiteracyTraceStrokeBoard

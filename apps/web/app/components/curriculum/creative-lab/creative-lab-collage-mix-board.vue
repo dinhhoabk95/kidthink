@@ -11,7 +11,7 @@
           type="button"
           v-for="token in paletteTokens"
           :key="token"
-          :aria-label="`Chọn màu ${token}`"
+          :aria-label="`Chọn màu ${PALETTE_LABEL_VI[token]}`"
           :aria-pressed="selectedTokens.includes(token)"
           :class="[
             PALETTE_CLASS_MAP[token].swatch,
@@ -25,7 +25,7 @@
           class="min-h-16 min-w-16 rounded-3xl border-4"
           data-testid="mix-result"
           role="img"
-          :aria-label="`Màu vừa pha: ${mixedToken}`"
+          :aria-label="`Màu vừa pha: ${PALETTE_LABEL_VI[mixedToken]}`"
           :class="PALETTE_CLASS_MAP[mixedToken].swatch"
           :data-token="mixedToken"
         />
@@ -96,6 +96,7 @@
   import {
     mixPaletteTokens,
     PALETTE_CLASS_MAP,
+    PALETTE_LABEL_VI,
   } from "~/utils/curriculum-palette";
   import { playCurriculumSound } from "~/utils/curriculum-sound";
 
@@ -105,10 +106,6 @@
     activityKey: string;
     paletteTokens: readonly FallbackPaletteToken[];
     stickers: readonly CreativeLabSticker[];
-  }>();
-
-  const emit = defineEmits<{
-    interact: [];
   }>();
 
   const selectedTokens = ref<FallbackPaletteToken[]>([]);
@@ -138,7 +135,6 @@
       // Tối đa 2 màu: màu chọn mới đẩy màu cũ nhất ra.
       selectedTokens.value = [...selectedTokens.value, token].slice(-2);
     }
-    emit("interact");
   }
 
   function handlePlaceSticker(sticker: CreativeLabSticker): void {
@@ -146,7 +142,6 @@
     placedStickers.value = [...placedStickers.value, sticker].slice(
       -MAX_PLACED_STICKERS
     );
-    emit("interact");
   }
 </script>
 

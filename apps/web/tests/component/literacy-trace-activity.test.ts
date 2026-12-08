@@ -133,8 +133,18 @@ const BLEND: LiteracyTraceActivity = {
     mode: "syllable-blend",
     target_grapheme: "mẹ",
     spoken_phoneme: "mẹ",
-    blend: { onset: "m", rime: "ẹ", result: "mẹ", spoken_result: "mẹ" },
-    distractor_parts: ["b", "ạ"],
+    blend: {
+      onset: "m",
+      spoken_onset: "mờ",
+      rime: "ẹ",
+      spoken_rime: "ẹ",
+      result: "mẹ",
+      spoken_result: "mẹ",
+    },
+    distractor_parts: [
+      { text: "b", spoken_text: "bờ" },
+      { text: "ạ", spoken_text: "ạ" },
+    ],
   },
 };
 
@@ -189,21 +199,25 @@ async function drag(
     clientX: from[0],
     clientY: from[1],
     pointerId: 1,
+    isPrimary: true,
   });
   await svg.trigger("pointermove", {
     clientX: (from[0] + to[0]) / 2,
     clientY: (from[1] + to[1]) / 2,
     pointerId: 1,
+    isPrimary: true,
   });
   await svg.trigger("pointermove", {
     clientX: to[0],
     clientY: to[1],
     pointerId: 1,
+    isPrimary: true,
   });
   await svg.trigger("pointerup", {
     clientX: to[0],
     clientY: to[1],
     pointerId: 1,
+    isPrimary: true,
   });
 }
 
@@ -378,7 +392,6 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
     );
     expect(view.find('[data-testid="stroke-assist-btn"]').exists()).toBe(false);
 
-    await view.get('[data-testid="stroke-board-svg"]').trigger("pointerup");
     await drag(view, [120, 120], [240, 120]);
     expect(
       view.find('[data-testid="literacy-trace-complete-btn"]').exists()
@@ -395,9 +408,230 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
       clientY: 64,
       pointerId: 1,
     });
-    await svg.trigger("pointerup", { clientX: 80, clientY: 64, pointerId: 1 });
+    await svg.trigger("pointerup", {
+      clientX: 80,
+      clientY: 64,
+      pointerId: 1,
+      isPrimary: true,
+    });
     expect(view.find('[data-testid="literacy-trace-feedback"]').exists()).toBe(
       false
     );
+  });
+
+  it("ngón thứ hai / con trỏ phụ không làm đổi, ngắt hay chấm nét đang tô", async () => {
+    const view = mountActivity(STROKE);
+    const svg = view.get('[data-testid="stroke-board-svg"]');
+    await svg.trigger("pointerdown", {
+      clientX: 80,
+      clientY: 64,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    // Lòng bàn tay (không phải primary) và một con trỏ primary thứ hai: đều bị bỏ qua
+    await svg.trigger("pointerdown", {
+      clientX: 300,
+      clientY: 200,
+      pointerId: 2,
+      isPrimary: false,
+    });
+    await svg.trigger("pointerdown", {
+      clientX: 300,
+      clientY: 200,
+      pointerId: 3,
+      isPrimary: true,
+    });
+    await svg.trigger("pointermove", {
+      clientX: 80,
+      clientY: 128,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    await svg.trigger("pointermove", {
+      clientX: 300,
+      clientY: 20,
+      pointerId: 2,
+      isPrimary: false,
+    });
+    // Nhấc con trỏ phụ không được chấm điểm nét
+    await svg.trigger("pointerup", {
+      clientX: 300,
+      clientY: 20,
+      pointerId: 2,
+      isPrimary: false,
+    });
+    expect(view.find('[data-testid="literacy-trace-feedback"]').exists()).toBe(
+      false
+    );
+    await svg.trigger("pointermove", {
+      clientX: 80,
+      clientY: 192,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    await svg.trigger("pointerup", {
+      clientX: 80,
+      clientY: 192,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    expect(view.get('[data-testid="stroke-progress"]').text()).toContain(
+      "2 / 2"
+    );
+  });
+
+  it("pointercancel không chấm điểm và không tính lượt hỏng", async () => {
+    const view = mountActivity(STROKE);
+    const svg = view.get('[data-testid="stroke-board-svg"]');
+    for (let i = 0; i < 4; i++) {
+      await svg.trigger("pointerdown", {
+        clientX: 240,
+        clientY: 64,
+        pointerId: 1,
+        isPrimary: true,
+      });
+      await svg.trigger("pointermove", {
+        clientX: 240,
+        clientY: 192,
+        pointerId: 1,
+        isPrimary: true,
+      });
+      await svg.trigger("pointercancel", { pointerId: 1, isPrimary: true });
+    }
+    expect(view.find('[data-testid="literacy-trace-feedback"]').exists()).toBe(
+      false
+    );
+    expect(view.find('[data-testid="stroke-assist-btn"]').exists()).toBe(false);
+    expect(view.find('[data-testid="stroke-user-path"]').exists()).toBe(false);
+    // Vẫn tô được bình thường sau khi bị huỷ
+    await drag(view, [80, 64], [80, 192]);
+    expect(view.get('[data-testid="stroke-progress"]').text()).toContain(
+      "2 / 2"
+    );
+  });
+
+  it("đổi activity.key đặt lại toàn bộ trạng thái bảng", async () => {
+    const view = mountActivity(STROKE);
+    await drag(view, [80, 64], [80, 192]);
+    expect(view.get('[data-testid="stroke-progress"]').text()).toContain(
+      "2 / 2"
+    );
+    await view.setProps({ activity: { ...STROKE, key: "test-stroke-2" } });
+    expect(view.get('[data-testid="stroke-progress"]').text()).toContain(
+      "1 / 2"
+    );
+    expect(view.find('[data-testid="literacy-trace-feedback"]').exists()).toBe(
+      false
+    );
+    await view.setProps({ activity: { ...RECOGNITION, key: "test-lit-3" } });
+    await view.get('[data-testid="literacy-choice-letter-a"]').trigger("click");
+    await view.setProps({ activity: { ...RECOGNITION, key: "test-lit-4" } });
+    expect(
+      view.find('[data-testid="literacy-trace-complete-btn"]').exists()
+    ).toBe(false);
+    expect(
+      view
+        .get('[data-testid="literacy-choice-letter-a"]')
+        .attributes("disabled")
+    ).toBeUndefined();
+  });
+
+  it("đổi toạ độ bằng getScreenCTM khi có (offset + scale khác viewBox)", async () => {
+    const view = mountActivity(STROKE);
+    const svg = view.get('[data-testid="stroke-board-svg"]');
+    // client = viewBox * 2 + (100, 50)
+    Object.defineProperty(svg.element, "getScreenCTM", {
+      value: () => ({
+        inverse: () => ({ a: 0.5, b: 0, c: 0, d: 0.5, e: -50, f: -25 }),
+      }),
+    });
+    const toClient = (x: number, y: number): [number, number] => [
+      x * 2 + 100,
+      y * 2 + 50,
+    ];
+    await drag(view, toClient(80, 64), toClient(80, 192));
+    expect(view.get('[data-testid="stroke-progress"]').text()).toContain(
+      "2 / 2"
+    );
+    expect(view.find('[data-testid="stroke-assist-btn"]').exists()).toBe(false);
+  });
+
+  it("giọng đọc: có giọng vi thì đọc bằng speech và blend đọc đúng âm (mờ, ẹ), không đọc chữ rời", async () => {
+    const texts: string[] = [];
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices: () => [{ lang: "vi-VN" }],
+    });
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        lang = "";
+        voice: { lang: string } | null = null;
+        constructor(text: string) {
+          texts.push(text);
+        }
+      }
+    );
+    const view = mountActivity(BLEND);
+    await view
+      .get('[data-testid="literacy-trace-listen-btn"]')
+      .trigger("click");
+    expect(
+      view.get('[data-testid="literacy-trace-audio-feedback"]').text()
+    ).toContain("Đang phát");
+    await view.get('[data-testid="blend-piece-0"]').trigger("click");
+    await view.get('[data-testid="blend-piece-2"]').trigger("click");
+    expect(texts).toEqual(["mẹ", "mờ", "bờ"]);
+    // Chỉ còn cue 'tap' của lần ghép sai (1 nốt); các âm đọc đều qua speech
+    expect(oscillatorCount).toBe(1);
+  });
+
+  it("giọng đọc: không có giọng vi thì dùng WebAudio và nhắc bố mẹ đọc cùng bé", async () => {
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices: () => [{ lang: "en-US" }],
+    });
+    vi.stubGlobal("SpeechSynthesisUtterance", class {});
+    const view = mountActivity(RECOGNITION);
+    await view
+      .get('[data-testid="literacy-trace-listen-btn"]')
+      .trigger("click");
+    expect(oscillatorCount).toBeGreaterThan(0);
+    expect(
+      view.get('[data-testid="literacy-trace-audio-feedback"]').text()
+    ).toContain("bố mẹ");
+  });
+
+  it("file giọng đọc lỗi thì rơi về âm WebAudio", async () => {
+    const listeners: (() => void)[] = [];
+    vi.stubGlobal(
+      "Audio",
+      class {
+        addEventListener(_type: string, listener: () => void): void {
+          listeners.push(listener);
+        }
+        pause = vi.fn();
+        play = (): Promise<void> => Promise.resolve();
+      }
+    );
+    const view = mountActivity({
+      ...RECOGNITION,
+      assets: { audio_key: "curriculum/literacy/a.mp3" },
+    });
+    await view
+      .get('[data-testid="literacy-trace-listen-btn"]')
+      .trigger("click");
+    expect(oscillatorCount).toBe(0);
+    listeners[0]?.();
+    expect(oscillatorCount).toBeGreaterThan(0);
+  });
+
+  it("bước cuối không phát chồng âm báo: chọn đúng chỉ phát một cue hoàn thành", async () => {
+    const view = mountActivity(RECOGNITION);
+    await view.get('[data-testid="literacy-choice-letter-a"]').trigger("click");
+    // 1 âm đọc chữ (WebAudio fallback, 1 nốt) + cue 'complete' (3 nốt); không thêm chuông 'gentle-chime'
+    expect(oscillatorCount).toBe(1 + 3);
   });
 });

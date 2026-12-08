@@ -175,7 +175,9 @@ export type LiteracyTraceChoice = z.infer<typeof LiteracyTraceChoiceSchema>;
 
 export const LiteracyTraceBlendSchema = z.object({
   onset: z.string().trim().min(1),
+  spoken_onset: z.string().trim().min(1),
   rime: z.string().trim().min(1),
+  spoken_rime: z.string().trim().min(1),
   result: z.string().trim().min(1),
   spoken_result: z.string().trim().min(1),
 });
@@ -186,6 +188,14 @@ export const TracePointSchema = z.object({
   y: z.number().min(0).max(6),
 });
 export type TracePoint = z.infer<typeof TracePointSchema>;
+
+export const LiteracyTraceDistractorPartSchema = z.object({
+  text: z.string().trim().min(1),
+  spoken_text: z.string().trim().min(1),
+});
+export type LiteracyTraceDistractorPart = z.infer<
+  typeof LiteracyTraceDistractorPartSchema
+>;
 
 export const LiteracyTraceStrokeSchema = z.object({
   stroke_key: SlugKeySchema,
@@ -217,7 +227,7 @@ export const LiteracyTraceSyllableBlendPayloadSchema = z.object({
   mode: z.literal("syllable-blend"),
   ...LiteracyTraceBaseShape,
   blend: LiteracyTraceBlendSchema,
-  distractor_parts: z.array(z.string().trim().min(1)).min(1).max(4),
+  distractor_parts: z.array(LiteracyTraceDistractorPartSchema).min(1).max(4),
 });
 
 export const LiteracyTraceStrokeTracePayloadSchema = z.object({

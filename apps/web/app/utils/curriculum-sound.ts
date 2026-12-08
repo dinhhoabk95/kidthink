@@ -256,7 +256,7 @@ export function stopActivityAudio(): void {
     currentNarrationAudio = null;
   }
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
   }
 }
 
@@ -307,22 +307,36 @@ export function playActivityAudioWithFallback(
 }
 
 /**
- * Giọng đọc dùng chung: file thu sẵn -> speechSynthesis vi-VN -> âm WebAudio dịu.
+ * Giọng đọc dùng chung: file thu sẵn -> speechSynthesis (chỉ khi có giọng vi-*) -> âm WebAudio dịu.
  * Story-rhyme và literacy-trace cùng dùng cơ chế này.
  */
+function findVietnameseVoice(): SpeechSynthesisVoice | null {
+  if (
+    typeof window === "undefined" ||
+    !("speechSynthesis" in window) ||
+    typeof SpeechSynthesisUtterance !== "function" ||
+    typeof window.speechSynthesis?.getVoices !== "function"
+  ) {
+    return null;
+  }
+  // getVoices() có thể trả [] khi trình duyệt chưa nạp xong: coi như chưa có giọng Việt.
+  return (
+    window.speechSynthesis
+      .getVoices()
+      .find((voice) => voice.lang.toLowerCase().startsWith("vi")) ?? null
+  );
+}
+
 export function playSpokenText(
   text: string,
   audioAssetKey: string | undefined,
   fallbackCue?: FallbackAudioCue | CurriculumSoundKind | string
 ): AudioPlaybackMode {
-  if (
-    !audioAssetKey &&
-    typeof window !== "undefined" &&
-    "speechSynthesis" in window &&
-    typeof SpeechSynthesisUtterance === "function"
-  ) {
+  const voice = audioAssetKey ? null : findVietnameseVoice();
+  if (voice) {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "vi-VN";
+    utterance.lang = voice.lang;
+    utterance.voice = voice;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
     return "speech";

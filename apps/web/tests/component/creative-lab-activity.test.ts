@@ -206,34 +206,39 @@ describe("Seam 3 — CreativeLabActivity", () => {
       clientX: 10,
       clientY: 10,
       pointerId: 1,
+      isPrimary: true,
     });
     await canvas.trigger("pointermove", {
       clientX: 60,
       clientY: 40,
       pointerId: 1,
+      isPrimary: true,
     });
     await canvas.trigger("pointermove", {
       clientX: 120,
       clientY: 90,
       pointerId: 1,
+      isPrimary: true,
     });
     await canvas.trigger("pointerup", {
       clientX: 120,
       clientY: 90,
       pointerId: 1,
+      isPrimary: true,
     });
     // Di chuyển sau khi nhấc không vẽ thêm
     await canvas.trigger("pointermove", {
       clientX: 200,
       clientY: 200,
       pointerId: 1,
+      isPrimary: true,
     });
 
     const strokes = view.findAll('[data-testid="draw-stroke"]');
     expect(strokes).toHaveLength(1);
     const stroke = strokes[0];
     expect(stroke?.attributes("stroke-width")).toBe("24");
-    expect(stroke?.classes().join(" ")).toContain("stroke-brand");
+    expect(stroke?.classes().join(" ")).toContain("stroke-art-blue");
     expect(stroke?.attributes("points")?.split(" ")).toHaveLength(4);
 
     await view.get('[data-testid="draw-clear-btn"]').trigger("click");
@@ -299,5 +304,133 @@ describe("Seam 3 — CreativeLabActivity", () => {
 
     await view.get('[data-testid="collage-clear-btn"]').trigger("click");
     expect(view.findAll('[data-testid="collage-placed"]')).toHaveLength(0);
+  });
+
+  it("free-draw: con trỏ phụ và pointercancel không phá nét đang vẽ", async () => {
+    const view = mountLab(FREE_DRAW);
+    const canvas = view.get('[data-testid="draw-canvas"]');
+    await canvas.trigger("pointerdown", {
+      clientX: 10,
+      clientY: 10,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    // Ngón thứ hai: bị bỏ qua, không tạo nét mới
+    await canvas.trigger("pointerdown", {
+      clientX: 300,
+      clientY: 300,
+      pointerId: 2,
+      isPrimary: false,
+    });
+    await canvas.trigger("pointermove", {
+      clientX: 300,
+      clientY: 300,
+      pointerId: 2,
+      isPrimary: false,
+    });
+    await canvas.trigger("pointermove", {
+      clientX: 50,
+      clientY: 50,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    expect(view.findAll('[data-testid="draw-stroke"]')).toHaveLength(1);
+    expect(
+      view.findAll('[data-testid="draw-stroke"]')[0]?.attributes("points")
+    ).toBe("10.0,10.0 10.0,10.0 50.0,50.0");
+
+    // Con trỏ phụ nhấc lên không kết thúc nét; huỷ con trỏ chính thì nhả
+    await canvas.trigger("pointerup", {
+      clientX: 300,
+      clientY: 300,
+      pointerId: 2,
+      isPrimary: false,
+    });
+    await canvas.trigger("pointermove", {
+      clientX: 60,
+      clientY: 60,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    await canvas.trigger("pointercancel", { pointerId: 1, isPrimary: true });
+    await canvas.trigger("pointermove", {
+      clientX: 90,
+      clientY: 90,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    expect(
+      view.findAll('[data-testid="draw-stroke"]')[0]?.attributes("points")
+    ).toBe("10.0,10.0 10.0,10.0 50.0,50.0 60.0,60.0");
+
+    // Vẫn vẽ được nét mới
+    await canvas.trigger("pointerdown", {
+      clientX: 5,
+      clientY: 5,
+      pointerId: 3,
+      isPrimary: true,
+    });
+    expect(view.findAll('[data-testid="draw-stroke"]')).toHaveLength(2);
+  });
+
+  it("free-draw: đổi toạ độ bằng getScreenCTM (offset + scale khác viewBox)", async () => {
+    const view = mountLab(FREE_DRAW);
+    const canvas = view.get('[data-testid="draw-canvas"]');
+    Object.defineProperty(canvas.element, "getScreenCTM", {
+      value: () => ({
+        inverse: () => ({ a: 0.5, b: 0, c: 0, d: 0.5, e: -50, f: -25 }),
+      }),
+    });
+    await canvas.trigger("pointerdown", {
+      clientX: 300,
+      clientY: 150,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    expect(
+      view.findAll('[data-testid="draw-stroke"]')[0]?.attributes("points")
+    ).toBe("100.0,50.0 100.0,50.0");
+  });
+
+  it("đổi activity.key làm sạch bảng vẽ, dải giai điệu và tranh ghép", async () => {
+    const draw = mountLab(FREE_DRAW);
+    await draw.get('[data-testid="draw-canvas"]').trigger("pointerdown", {
+      clientX: 10,
+      clientY: 10,
+      pointerId: 1,
+      isPrimary: true,
+    });
+    expect(draw.findAll('[data-testid="draw-stroke"]')).toHaveLength(1);
+    await draw.setProps({ activity: { ...FREE_DRAW, key: "other-draw" } });
+    expect(draw.findAll('[data-testid="draw-stroke"]')).toHaveLength(0);
+    draw.unmount();
+
+    const music = mountLab(MUSIC);
+    await music.get('[data-testid="pad-note-n-do"]').trigger("click");
+    await music.setProps({ activity: { ...MUSIC, key: "other-music" } });
+    expect(music.findAll('[data-testid="melody-note"]')).toHaveLength(0);
+    music.unmount();
+
+    const collage = mountLab(COLLAGE);
+    await collage
+      .get('[data-testid="collage-sticker-st-sun"]')
+      .trigger("click");
+    await collage.setProps({ activity: { ...COLLAGE, key: "other-collage" } });
+    expect(collage.findAll('[data-testid="collage-placed"]')).toHaveLength(0);
+  });
+
+  it("aria-label màu dùng nhãn tiếng Việt, không lộ slug tiếng Anh", () => {
+    const draw = mountLab(FREE_DRAW);
+    expect(
+      draw.get('[data-testid="draw-color-sky-blue"]').attributes("aria-label")
+    ).toBe("Chọn màu xanh dương");
+    draw.unmount();
+    const collage = mountLab(COLLAGE);
+    expect(
+      collage.get('[data-testid="mix-color-warm-sun"]').attributes("aria-label")
+    ).toBe("Chọn màu vàng nắng");
+    expect(
+      collage.get('[data-testid="mix-result"]').attributes("aria-label")
+    ).toBe("Màu vừa pha: kem cát");
   });
 });

@@ -51,7 +51,6 @@
   }>();
 
   const emit = defineEmits<{
-    "step-correct": [];
     "gentle-retry": [];
     solved: [];
   }>();
@@ -96,7 +95,7 @@
     }
     retryKey.value = null;
     solvedKey.value = choice.choice_key;
-    emit("step-correct");
+    // Chỉ phát tín hiệu cuối để không chồng âm báo.
     emit("solved");
   }
 </script>

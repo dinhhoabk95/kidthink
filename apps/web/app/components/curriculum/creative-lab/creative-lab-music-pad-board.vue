@@ -72,10 +72,6 @@
     rhythmPads: readonly CreativeLabRhythmPad[];
   }>();
 
-  const emit = defineEmits<{
-    interact: [];
-  }>();
-
   const melody = ref<CreativeLabNote[]>([]);
 
   watch(
@@ -91,11 +87,9 @@
       playCurriculumCue("chime-soft");
     }
     melody.value = [...melody.value, note].slice(-MELODY_LENGTH);
-    emit("interact");
   }
 
   function handlePlayRhythm(pad: CreativeLabRhythmPad): void {
     playCurriculumCue(pad.cue);
-    emit("interact");
   }
 </script>

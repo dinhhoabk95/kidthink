@@ -6,7 +6,7 @@
         type="button"
         v-for="token in paletteTokens"
         :key="token"
-        :aria-label="`Chọn màu ${token}`"
+        :aria-label="`Chọn màu ${PALETTE_LABEL_VI[token]}`"
         :aria-pressed="activeToken === token"
         :class="[
           PALETTE_CLASS_MAP[token].swatch,
@@ -54,7 +54,7 @@
       style="touch-action: none"
       ref="svgRef"
       :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
-      @pointercancel="handlePointerUp"
+      @pointercancel="handlePointerCancel"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @pointerup="handlePointerUp"
@@ -90,7 +90,11 @@
 <script lang="ts" setup>
   import type { FallbackPaletteToken } from "@mindkid/curriculum";
   import { ref, watch } from "vue";
-  import { PALETTE_CLASS_MAP } from "~/utils/curriculum-palette";
+  import {
+    PALETTE_CLASS_MAP,
+    PALETTE_LABEL_VI,
+  } from "~/utils/curriculum-palette";
+  import { clientToViewBox } from "~/utils/svg-pointer";
 
   const WIDTH = 600;
   const HEIGHT = 400;
@@ -108,13 +112,10 @@
     backgroundSymbol?: string | undefined;
   }>();
 
-  const emit = defineEmits<{
-    interact: [];
-  }>();
-
   const svgRef = ref<SVGSVGElement | null>(null);
   const strokes = ref<DrawnStroke[]>([]);
   const isDrawing = ref<boolean>(false);
+  const activePointerId = ref<number | null>(null);
   const activeToken = ref<FallbackPaletteToken>(
     props.paletteTokens[0] ?? "sky-blue"
   );
@@ -125,28 +126,33 @@
     () => {
       strokes.value = [];
       isDrawing.value = false;
+      activePointerId.value = null;
       activeToken.value = props.paletteTokens[0] ?? "sky-blue";
       activeSize.value = props.brushSizes[0] ?? 8;
     }
   );
 
   function toCanvasPoint(event: PointerEvent): string {
-    const rect = svgRef.value?.getBoundingClientRect();
-    if (rect && rect.width > 0 && rect.height > 0) {
-      const x = ((event.clientX - rect.left) / rect.width) * WIDTH;
-      const y = ((event.clientY - rect.top) / rect.height) * HEIGHT;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    }
-    return `${event.clientX},${event.clientY}`;
+    const point = clientToViewBox(svgRef.value, event.clientX, event.clientY);
+    return `${point.x.toFixed(1)},${point.y.toFixed(1)}`;
   }
 
   function handlePointerDown(event: PointerEvent): void {
+    // Chỉ nhận con trỏ chính; ngón thứ hai / lòng bàn tay khi đang vẽ bị bỏ qua.
+    if (isDrawing.value || !event.isPrimary) {
+      return;
+    }
     isDrawing.value = true;
+    activePointerId.value = event.pointerId;
     const point = toCanvasPoint(event);
     // Chạm đơn vẽ thành một chấm nhỏ.
     strokes.value = [
       ...strokes.value,
-      { token: activeToken.value, size: activeSize.value, points: `${point} ${point}` },
+      {
+        token: activeToken.value,
+        size: activeSize.value,
+        points: `${point} ${point}`,
+      },
     ];
     const target = event.currentTarget;
     if (
@@ -159,11 +165,10 @@
         // Con trỏ đã hết hiệu lực: bỏ qua, nét vẫn vẽ được.
       }
     }
-    emit("interact");
   }
 
   function handlePointerMove(event: PointerEvent): void {
-    if (!isDrawing.value) {
+    if (!isDrawing.value || event.pointerId !== activePointerId.value) {
       return;
     }
     const last = strokes.value.at(-1);
@@ -173,13 +178,27 @@
     last.points = `${last.points} ${toCanvasPoint(event)}`;
   }
 
-  function handlePointerUp(): void {
+  function endGesture(event: PointerEvent): void {
+    if (event.pointerId !== activePointerId.value) {
+      return;
+    }
     isDrawing.value = false;
+    activePointerId.value = null;
+  }
+
+  function handlePointerUp(event: PointerEvent): void {
+    endGesture(event);
+  }
+
+  // Cử chỉ bị huỷ: giữ nét đã vẽ, chỉ nhả con trỏ để bé vẽ tiếp được.
+  function handlePointerCancel(event: PointerEvent): void {
+    endGesture(event);
   }
 
   function handleClear(): void {
     strokes.value = [];
     isDrawing.value = false;
+    activePointerId.value = null;
   }
 </script>
 

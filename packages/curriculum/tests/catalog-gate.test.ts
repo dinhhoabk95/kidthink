@@ -1172,7 +1172,14 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
         LiteracyTracePayloadSchema.safeParse({
           ...literacyBase,
           mode: "syllable-blend",
-          blend: { onset: "m", rime: "a", result: "ma", spoken_result: "ma" },
+          blend: {
+            onset: "m",
+            spoken_onset: "mờ",
+            rime: "a",
+            spoken_rime: "a",
+            result: "ma",
+            spoken_result: "ma",
+          },
           distractor_parts: [],
         }).success
       ).toBe(false);
@@ -1299,12 +1306,23 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
       const make = (
         result: string,
         distractors: string[],
-        onset = "m"
+        onset = "m",
+        rime = "á"
       ): LiteracyAct["payload"] => ({
         ...literacyBase,
         mode: "syllable-blend",
-        blend: { onset, rime: "á", result, spoken_result: result },
-        distractor_parts: distractors,
+        blend: {
+          onset,
+          spoken_onset: onset,
+          rime,
+          spoken_rime: rime,
+          result,
+          spoken_result: result,
+        },
+        distractor_parts: distractors.map((text) => ({
+          text,
+          spoken_text: text,
+        })),
       });
       expect(checkLiteracy(make("má", ["b", "n"])).issues).toEqual([]);
       // NFD của "má" vẫn hợp lệ sau normalize NFC
@@ -1321,6 +1339,33 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
       expect(codes(checkLiteracy(make("má", ["á"])))).toContain(
         "INVALID_LITERACY_BLEND"
       );
+      // onset trùng rime
+      expect(codes(checkLiteracy(make("aa", ["b"], "a", "a")))).toContain(
+        "INVALID_LITERACY_BLEND"
+      );
+    });
+
+    it("literacy-trace: tone-mark mọi lựa chọn bỏ dấu phải bằng base_syllable", () => {
+      const make = (
+        choices: ReturnType<typeof choice>[]
+      ): LiteracyAct["payload"] => ({
+        ...literacyBase,
+        mode: "tone-mark",
+        base_syllable: "ma",
+        choices,
+      });
+      expect(
+        checkLiteracy(
+          make([choice("ch-a", "ma", true), choice("ch-b", "mạ", false)])
+        ).issues
+      ).toEqual([]);
+      expect(
+        codes(
+          checkLiteracy(
+            make([choice("ch-a", "ma", true), choice("ch-b", "mó", false)])
+          )
+        )
+      ).toContain("INVALID_LITERACY_CHOICES");
     });
 
     it("literacy-trace: stroke-trace điểm trong ô ly, không trùng liên tiếp, stroke_key duy nhất", () => {

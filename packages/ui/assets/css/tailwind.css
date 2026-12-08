@@ -102,6 +102,17 @@
   --color-danger-900: #7f1d1d;
   --color-danger-950: #450a0a;
 
+  /* Art palette — màu vẽ/pha màu cho xưởng sáng tạo (xanh dương, tím, hồng) */
+  --color-art-blue-400: #60a5fa;
+  --color-art-blue-500: #3b82f6;
+  --color-art-blue-700: #1d4ed8;
+  --color-art-purple-400: #a78bfa;
+  --color-art-purple-500: #8b5cf6;
+  --color-art-purple-700: #6d28d9;
+  --color-art-pink-400: #f472b6;
+  --color-art-pink-500: #ec4899;
+  --color-art-pink-700: #be185d;
+
   /* Competency tokens C1–C6 */
   --color-competency-c1: #1d4ed8;
   --color-competency-c2: #7c3aed;

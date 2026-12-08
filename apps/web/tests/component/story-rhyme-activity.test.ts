@@ -359,7 +359,11 @@ describe("Seam 3 — StoryRhymeActivity bên trong ActivityPlayer", () => {
     const speak = vi.fn((utterance: SpokenUtterance): void => {
       spoken.push(utterance);
     });
-    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn() });
+    vi.stubGlobal("speechSynthesis", {
+      speak,
+      cancel: vi.fn(),
+      getVoices: () => [{ lang: "vi-VN" }],
+    });
     vi.stubGlobal(
       "SpeechSynthesisUtterance",
       class {
@@ -548,7 +552,11 @@ describe("Seam 3 — StoryRhymeActivity bên trong ActivityPlayer", () => {
     const cancel = vi.fn();
     const speak = vi.fn();
     const pause = vi.fn();
-    vi.stubGlobal("speechSynthesis", { speak, cancel });
+    vi.stubGlobal("speechSynthesis", {
+      speak,
+      cancel,
+      getVoices: () => [{ lang: "vi-VN" }],
+    });
     vi.stubGlobal(
       "SpeechSynthesisUtterance",
       class {

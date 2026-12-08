@@ -149,8 +149,18 @@ const LITERACY_SAMPLES: readonly LiteracyTraceActivity[] = [
       prompt_vi:
         "Bé chạm hai mảnh “m” và “ẹ” đặt vào hai ô để ghép thành tiếng nhé!",
       example_words: [exampleWord("mẹ", "mẹ yêu", "🤱")],
-      blend: { onset: "m", rime: "ẹ", result: "mẹ", spoken_result: "mẹ" },
-      distractor_parts: ["b", "ạ"],
+      blend: {
+        onset: "m",
+        spoken_onset: "mờ",
+        rime: "ẹ",
+        spoken_rime: "ẹ",
+        result: "mẹ",
+        spoken_result: "mẹ",
+      },
+      distractor_parts: [
+        { text: "b", spoken_text: "bờ" },
+        { text: "ạ", spoken_text: "ạ" },
+      ],
     },
   },
   {

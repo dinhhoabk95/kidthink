@@ -81,6 +81,8 @@ export {
   LiteracyTraceBlendSchema,
   type LiteracyTraceChoice,
   LiteracyTraceChoiceSchema,
+  type LiteracyTraceDistractorPart,
+  LiteracyTraceDistractorPartSchema,
   type LiteracyTraceExampleWord,
   LiteracyTraceExampleWordSchema,
   type LiteracyTraceGuide,
