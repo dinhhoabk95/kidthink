@@ -261,7 +261,13 @@ describe("Seam 1 — resolveChildPlan, computeBalanceMetrics & listCatalogByFilt
       listCatalogByFilter({ activity_kind: "story-rhyme" }).map(
         (unit) => unit.key
       )
-    ).toEqual(["prek-heritage-story-standard"]);
+    ).toEqual([
+      "prek-heritage-story-standard",
+      "toddler-think-story-duck",
+      "mam-think-puzzle-rhyme",
+      "choi-think-garden-moon",
+      "prek-think-robot-grid",
+    ]);
     expect(
       listCatalogByFilter({ program_key: "toddler-rhythm-2-3" }).map(
         (unit) => unit.key

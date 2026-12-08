@@ -242,6 +242,18 @@
         @complete="handleActivityComplete"
       />
 
+      <ThinkPlayActivity
+        v-else-if="currentActivity.kind === 'think-play'"
+        :activity="currentActivity"
+        @complete="handleActivityComplete"
+      />
+
+      <StoryRhymeActivity
+        v-else-if="currentActivity.kind === 'story-rhyme'"
+        :activity="currentActivity"
+        @complete="handleActivityComplete"
+      />
+
       <!-- Fallback sạch cho các thể loại hoạt động chưa mở ở Ticket 01 -->
       <section
         aria-label="Hoạt động đang được hoàn thiện"
@@ -293,6 +305,8 @@
   import { computed, ref, watch } from "vue";
   import ExploreCardActivity from "~/components/curriculum/explore-card-activity.vue";
   import RealWorldActivity from "~/components/curriculum/real-world-activity.vue";
+  import StoryRhymeActivity from "~/components/curriculum/story-rhyme-activity.vue";
+  import ThinkPlayActivity from "~/components/curriculum/think-play-activity.vue";
   import { playCurriculumSound } from "~/utils/curriculum-sound";
 
   const AGE_STAGE_LABELS: Record<AgeStageKey, string> = {

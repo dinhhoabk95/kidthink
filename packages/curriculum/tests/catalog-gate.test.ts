@@ -9,6 +9,7 @@ import {
   type CurriculumCatalog,
   DISPOSITIONS,
   DOMAINS,
+  GridCoordSchema,
   getActivity,
   getHydratedUnit,
   getProgram,
@@ -16,8 +17,13 @@ import {
   getUnit,
   PROGRAMS,
   SAMPLE_UNITS,
+  StoryRhymeEmotionChoiceSchema,
+  StoryRhymeHotspotSchema,
+  StoryRhymePayloadSchema,
   stripUnitForAccessTier,
   THEMES,
+  ThinkPlayGridConfigSchema,
+  ThinkPlayItemSchema,
   validateCatalog,
 } from "#src/index";
 
@@ -511,5 +517,508 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
       "premium"
     );
     expect(premiumCheckForPremium.locked).toBe(false);
+  });
+
+  it("enforces StoryRhyme 4-8 page bounds, hotspots, emotion_choices, and duplicate-key gates", () => {
+    const fb = {
+      svg_shape: "star" as const,
+      palette_token: "warm-sun" as const,
+      symbol: "⭐",
+      label: "Ngôi sao",
+      audio_cue: "chime-soft" as const,
+    };
+    const hotspot = StoryRhymeHotspotSchema.parse({
+      hotspot_key: "moon-friend",
+      character_vi: "Ông Trăng Tròn",
+      reaction_vi: "Ông trăng mỉm cười tỏa ánh sáng dịu êm!",
+      audio_asset_key: "curriculum/story/moon-friend.mp3",
+      fallback: fb,
+    });
+    const choice = StoryRhymeEmotionChoiceSchema.parse({
+      choice_key: "warm-happy",
+      label_vi: "Ấm áp vui vẻ",
+      response_vi: "Tim bé thật ấm áp khi cùng đọc chuyện!",
+      fallback: fb,
+    });
+    const page = (key: string) => ({
+      page_key: key,
+      text_vi: "Câu chuyện êm đềm.",
+      spoken_text: "Câu chuyện êm đềm.",
+      interactive_prompt_vi: "Bé chạm vào ngôi sao nhé.",
+      hotspots: [hotspot],
+      fallback: fb,
+    });
+    const keys = [
+      "page-one",
+      "page-two",
+      "page-three",
+      "page-four",
+      "page-five",
+      "page-six",
+      "page-seven",
+      "page-eight",
+      "page-nine",
+    ];
+    expect(
+      StoryRhymePayloadSchema.safeParse({
+        mode: "story",
+        pages: keys.slice(0, 3).map(page),
+        closing_questions: ["Bé thấy thế nào?"],
+      }).success
+    ).toBe(false);
+    expect(
+      StoryRhymePayloadSchema.safeParse({
+        mode: "story",
+        pages: keys.map(page),
+        closing_questions: ["Bé thấy thế nào?"],
+      }).success
+    ).toBe(false);
+    expect(
+      StoryRhymePayloadSchema.safeParse({
+        mode: "rhyme",
+        pages: keys.slice(0, 4).map(page),
+        closing_questions: ["Bé thích nhịp nào nhất?"],
+        emotion_choices: [choice, { ...choice, choice_key: "curious-wonder" }],
+      }).success
+    ).toBe(true);
+
+    const story = getActivity("prek-heritage-story-rhyme");
+    expect(story?.kind).toBe("story-rhyme");
+    if (story?.kind !== "story-rhyme") {
+      return;
+    }
+    const p0 = story.payload.pages[0];
+    const h0 = p0?.hotspots?.[0];
+    const c0 = story.payload.emotion_choices?.[0];
+    if (!(p0 && h0 && c0)) {
+      throw new Error("Expected page, hotspot, and emotion_choice on sample");
+    }
+    const checkStory = (override: Activity) =>
+      validateCatalog({
+        ...CURRICULUM_CATALOG,
+        activities: CURRICULUM_CATALOG.activities.map((a) =>
+          a.key === story.key ? override : a
+        ),
+      });
+
+    const dupPage = checkStory({
+      ...story,
+      payload: {
+        ...story.payload,
+        pages: [p0, { ...p0 }, ...story.payload.pages.slice(2)],
+      },
+    });
+    expect(dupPage.ok).toBe(false);
+    expect(dupPage.issues.some((i) => i.code === "DUPLICATE_KEY")).toBe(true);
+
+    const dupHotspot = checkStory({
+      ...story,
+      payload: {
+        ...story.payload,
+        pages: [
+          { ...p0, hotspots: [h0, { ...h0 }] },
+          ...story.payload.pages.slice(1),
+        ],
+      },
+    });
+    expect(dupHotspot.ok).toBe(false);
+    expect(dupHotspot.issues.some((i) => i.code === "DUPLICATE_KEY")).toBe(
+      true
+    );
+
+    const dupChoice = checkStory({
+      ...story,
+      payload: {
+        ...story.payload,
+        emotion_choices: [c0, { ...c0 }],
+      },
+    });
+    expect(dupChoice.ok).toBe(false);
+    expect(dupChoice.issues.some((i) => i.code === "DUPLICATE_KEY")).toBe(true);
+  });
+
+  it("enforces ThinkPlay grid/asset schemas, AgeStage item ceiling, and all 7 template invariants", () => {
+    const fb = {
+      svg_shape: "circle" as const,
+      palette_token: "sky-blue" as const,
+      symbol: "🔵",
+      label: "Hình mẫu",
+      audio_cue: "chime-soft" as const,
+    };
+    expect(GridCoordSchema.safeParse({ row: 0, col: 5 }).success).toBe(true);
+    expect(GridCoordSchema.safeParse({ row: -1, col: 0 }).success).toBe(false);
+    const parsedGrid = ThinkPlayGridConfigSchema.parse({
+      rows: 3,
+      cols: 3,
+      start: { row: 0, col: 0 },
+      goal: { row: 2, col: 2 },
+    });
+    expect(parsedGrid.max_commands).toBe(8);
+    expect(
+      ThinkPlayItemSchema.parse({
+        item_key: "apple-red",
+        label: "Táo đỏ",
+        image_asset_key: "curriculum/apple.webp",
+        audio_asset_key: "curriculum/apple.mp3",
+        fallback: fb,
+      }).image_asset_key
+    ).toBe("curriculum/apple.webp");
+
+    type ThinkAct = Extract<Activity, { kind: "think-play" }>;
+    const item = (
+      key: string,
+      extra: Partial<ThinkAct["payload"]["items"][number]> = {}
+    ) => ({ item_key: key, label: key, fallback: fb, ...extra });
+
+    const checkThink = (
+      payload: ThinkAct["payload"],
+      ageStage: ThinkAct["age_stage"] = "choi-4-5"
+    ) =>
+      validateCatalog({
+        ...CURRICULUM_CATALOG,
+        activities: [
+          ...CURRICULUM_CATALOG.activities,
+          {
+            key: "gate-think-sample",
+            title_vi: "Tư duy mẫu",
+            summary_vi: "Kiểm cổng.",
+            kind: "think-play",
+            phase: "play-create",
+            domain_key: "thinking-ef",
+            strand_key: "detail-observation",
+            age_stage: ageStage,
+            disposition_keys: ["curiosity"],
+            access_tier: "free",
+            estimated_minutes: 3,
+            cognitive_load: {
+              object_count: 2,
+              criteria_count: 1,
+              step_count: 1,
+              difficulty: 1,
+            },
+            fallback: fb,
+            payload,
+          },
+        ],
+      });
+
+    const baseText = {
+      prompt_vi: "Chơi cùng bé",
+      success_feedback_vi: "Tuyệt quá!",
+      gentle_hint_vi: "Thử lại nhé!",
+    };
+
+    // Duplicate item_key & AgeStage max_objects ceiling
+    expect(
+      checkThink({
+        ...baseText,
+        template: "pick",
+        items: [item("dup-key", { is_target: true }), item("dup-key")],
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink(
+        {
+          ...baseText,
+          template: "pick",
+          items: [
+            item("one", { is_target: true }),
+            item("two"),
+            item("three"),
+            item("four"),
+          ],
+        },
+        "toddler-2-3"
+      ).issues.some((i) => i.code === "COGNITIVE_CEILING_EXCEEDED")
+    ).toBe(true);
+
+    // pick: >= 1 target
+    expect(
+      checkThink({
+        ...baseText,
+        template: "pick",
+        items: [item("one", { is_target: false }), item("two")],
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "pick",
+        items: [item("one", { is_target: true }), item("two")],
+      }).ok
+    ).toBe(true);
+
+    // pair-match: symmetric distinct pairs
+    expect(
+      checkThink({
+        ...baseText,
+        template: "pair-match",
+        items: [
+          item("one", { match_key: "two" }),
+          item("two", { match_key: "two" }),
+        ],
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "pair-match",
+        items: [
+          item("one", { match_key: "two" }),
+          item("two", { match_key: "one" }),
+        ],
+      }).ok
+    ).toBe(true);
+
+    // sort-groups: >= 2 distinct groups; số nhóm <= max_objects (tiêu chí đo bằng cognitive_load.criteria_count)
+    expect(
+      checkThink({
+        ...baseText,
+        template: "sort-groups",
+        items: [
+          item("one", { group: "fruits" }),
+          item("two", { group: "fruits" }),
+        ],
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink(
+        {
+          ...baseText,
+          template: "sort-groups",
+          items: [
+            item("one", { group: "fruits" }),
+            item("two", { group: "veggies" }),
+          ],
+        },
+        "mam-3-4"
+      ).ok
+    ).toBe(true);
+    // 4 nhóm ở nấc toddler (max_objects 3) vượt trần vật thể
+    expect(
+      checkThink(
+        {
+          ...baseText,
+          template: "sort-groups",
+          items: [
+            item("one", { group: "g1" }),
+            item("two", { group: "g2" }),
+            item("three", { group: "g3" }),
+            item("four", { group: "g4" }),
+          ],
+        },
+        "toddler-2-3"
+      ).ok
+    ).toBe(false);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "sort-groups",
+        items: [
+          item("one", { group: "fruits" }),
+          item("two", { group: "veggies" }),
+        ],
+      }).ok
+    ).toBe(true);
+
+    // sequence-pattern: permutation 0..N-1
+    expect(
+      checkThink({
+        ...baseText,
+        template: "sequence-pattern",
+        items: [
+          item("one", { order_index: 0 }),
+          item("two", { order_index: 2 }),
+        ],
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "sequence-pattern",
+        items: [
+          item("two", { order_index: 1 }),
+          item("one", { order_index: 0 }),
+        ],
+      }).ok
+    ).toBe(true);
+
+    // memory-cards & shape-puzzle
+    expect(
+      checkThink({
+        ...baseText,
+        template: "memory-cards",
+        items: [item("one", { match_key: "two" }), item("two")],
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "memory-cards",
+        items: [item("one"), item("two")],
+      }).ok
+    ).toBe(true);
+    // memory-cards không match_key: mỗi item thành 2 thẻ -> tính 2x vào max_objects
+    expect(
+      checkThink(
+        {
+          ...baseText,
+          template: "memory-cards",
+          items: [item("one"), item("two")],
+        },
+        "toddler-2-3"
+      ).ok
+    ).toBe(false);
+    expect(
+      checkThink(
+        {
+          ...baseText,
+          template: "memory-cards",
+          items: [item("one"), item("two")],
+        },
+        "mam-3-4"
+      ).ok
+    ).toBe(true);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "shape-puzzle",
+        items: [
+          item("piece-circle"),
+          item("piece-star", { fallback: { ...fb, svg_shape: "star" } }),
+        ],
+      }).ok
+    ).toBe(true);
+    // shape-puzzle: hai mảnh cùng hình bóng -> mơ hồ, bị chặn
+    expect(
+      checkThink({
+        ...baseText,
+        template: "shape-puzzle",
+        items: [item("piece-a"), item("piece-b")],
+      }).ok
+    ).toBe(false);
+
+    // grid-command: defined grid, bounds, start != goal, obstacles clear
+    expect(
+      checkThink({
+        ...baseText,
+        template: "grid-command",
+        items: [item("mover"), item("goal")],
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "grid-command",
+        items: [item("mover"), item("goal")],
+        grid: {
+          rows: 3,
+          cols: 3,
+          start: { row: 0, col: 0 },
+          goal: { row: 2, col: 2 },
+          obstacles: [{ row: 2, col: 2 }],
+          max_commands: 6,
+        },
+      }).ok
+    ).toBe(false);
+    expect(
+      checkThink({
+        ...baseText,
+        template: "grid-command",
+        items: [item("mover"), item("goal")],
+        grid: {
+          rows: 3,
+          cols: 3,
+          start: { row: 0, col: 0 },
+          goal: { row: 2, col: 2 },
+          obstacles: [{ row: 1, col: 1 }],
+          max_commands: 6,
+        },
+      }).ok
+    ).toBe(true);
+
+    // grid-command: không có đường tới đích (đích bị bao kín)
+    const gridBase = {
+      ...baseText,
+      template: "grid-command" as const,
+      items: [item("mover"), item("goal")],
+    };
+    const unreachable = checkThink({
+      ...gridBase,
+      grid: {
+        rows: 3,
+        cols: 3,
+        start: { row: 0, col: 0 },
+        goal: { row: 2, col: 2 },
+        obstacles: [
+          { row: 1, col: 2 },
+          { row: 2, col: 1 },
+        ],
+        max_commands: 12,
+      },
+    });
+    expect(unreachable.ok).toBe(false);
+    expect(
+      unreachable.issues.some(
+        (issue) => issue.code === "INVALID_THINK_PLAY_GRID"
+      )
+    ).toBe(true);
+    // đường ngắn nhất (4 bước) vượt max_commands = 3
+    expect(
+      checkThink({
+        ...gridBase,
+        grid: {
+          rows: 3,
+          cols: 3,
+          start: { row: 0, col: 0 },
+          goal: { row: 2, col: 2 },
+          obstacles: [],
+          max_commands: 3,
+        },
+      }).ok
+    ).toBe(false);
+    // đúng 4 bước vừa đủ
+    expect(
+      checkThink({
+        ...gridBase,
+        grid: {
+          rows: 3,
+          cols: 3,
+          start: { row: 0, col: 0 },
+          goal: { row: 2, col: 2 },
+          obstacles: [],
+          max_commands: 4,
+        },
+      }).ok
+    ).toBe(true);
+  });
+  it("có mẫu think-play (đủ 7 template) và story-rhyme cho cả 4 nấc tuổi, vượt validateCatalog và trần nhận thức", () => {
+    const thinkActivities = CURRICULUM_CATALOG.activities.filter(
+      (activity) => activity.kind === "think-play"
+    );
+    const storyActivities = CURRICULUM_CATALOG.activities.filter(
+      (activity) => activity.kind === "story-rhyme"
+    );
+    const templates = new Set(
+      thinkActivities.map((activity) =>
+        activity.kind === "think-play" ? activity.payload.template : ""
+      )
+    );
+    expect([...templates].sort()).toEqual(
+      [
+        "grid-command",
+        "memory-cards",
+        "pair-match",
+        "pick",
+        "sequence-pattern",
+        "shape-puzzle",
+        "sort-groups",
+      ].sort()
+    );
+    for (const stage of AGE_STAGE_KEYS) {
+      expect(thinkActivities.some((a) => a.age_stage === stage)).toBe(true);
+      expect(storyActivities.some((a) => a.age_stage === stage)).toBe(true);
+    }
+    expect(validateCatalog().issues).toEqual([]);
   });
 });

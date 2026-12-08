@@ -399,11 +399,39 @@ export const LOCKED_SAMPLE_ACTIVITIES: readonly Activity[] = [
         {
           page_key: "rong-ran-page-one",
           text_vi:
-            "Rồng rắn lên mây, có cây lúc lắc, hỏi thăm thầy thuốc có nhà hay không?",
+            "Rồng rắn lên mây, có cây lúc lắc, có nhà hiển vinh, hỏi thăm thầy thuốc có nhà hay không?",
           spoken_text:
-            "Rồng rắn lên mây, có cây lúc lắc, hỏi thăm thầy thuốc có nhà hay không?",
+            "Rồng rắn lên mây, có cây lúc lắc, có nhà hiển vinh, hỏi thăm thầy thuốc có nhà hay không?",
           interactive_prompt_vi:
-            "Bé chạm vào đám mây để nghe tiếng trống hội vang lên theo nhịp 4 phách.",
+            "Bé chạm vào bạn đầu rồng hoặc cành cây lúc lắc để nghe nhịp trống hội nhé!",
+          hotspots: [
+            {
+              hotspot_key: "dragon-leader",
+              character_vi: "Bạn Đầu Rồng",
+              reaction_vi:
+                "Bạn Đầu Rồng dang rộng hai tay che chở cho cả đoàn bạn nhỏ phía sau!",
+              fallback: {
+                svg_shape: "star",
+                palette_token: "warm-sun",
+                symbol: "🐉",
+                label: "Bạn Đầu Rồng",
+                audio_cue: "drum-warm",
+              },
+            },
+            {
+              hotspot_key: "swaying-tree",
+              character_vi: "Cây Lúc Lắc",
+              reaction_vi:
+                "Cành cây đung đưa rì rào theo gió mát sân đình: lúc – lắc, lúc – lắc!",
+              fallback: {
+                svg_shape: "leaf",
+                palette_token: "meadow-green",
+                symbol: "🌳",
+                label: "Cây Lúc Lắc",
+                audio_cue: "breeze-gentle",
+              },
+            },
+          ],
           fallback: {
             svg_shape: "cloud",
             palette_token: "sky-blue",
@@ -415,23 +443,172 @@ export const LOCKED_SAMPLE_ACTIVITIES: readonly Activity[] = [
         {
           page_key: "rong-ran-page-two",
           text_vi:
-            "Thầy thuốc đi chơi, cả đoàn rồng rắn nối đuôi nhau bước thật đều nhịp.",
+            "Thầy thuốc đi chơi, đi chợ, đi câu cá rồi! Cả đoàn rồng rắn lại nối đuôi nhau bước thật đều nhịp.",
           spoken_text:
-            "Thầy thuốc đi chơi, cả đoàn rồng rắn nối đuôi nhau bước thật đều nhịp.",
+            "Thầy thuốc đi chơi, đi chợ, đi câu cá rồi! Cả đoàn rồng rắn lại nối đuôi nhau bước thật đều nhịp.",
           interactive_prompt_vi:
-            'Bé vỗ tay đều theo tiếng "lúc – lắc" cùng cả nhà.',
+            "Bé chạm vào ngôi nhà gỗ để hỏi thăm bác thầy thuốc lần nữa nào.",
+          hotspots: [
+            {
+              hotspot_key: "herbal-house",
+              character_vi: "Nhà Thầy Thuốc",
+              reaction_vi:
+                "Trong sân nhà thơm mùi lá sả, lá bưởi ấm áp, bác thầy thuốc sắp về rồi đấy!",
+              fallback: {
+                svg_shape: "house",
+                palette_token: "sand-cream",
+                symbol: "🏡",
+                label: "Nhà Thầy Thuốc",
+                audio_cue: "tap-wood",
+              },
+            },
+          ],
+          fallback: {
+            svg_shape: "house",
+            palette_token: "warm-sun",
+            symbol: "🏡",
+            label: "Ngôi nhà sân đình",
+            audio_cue: "tap-wood",
+          },
+        },
+        {
+          page_key: "rong-ran-page-three",
+          text_vi:
+            "Hỏi thăm lần nữa: Thầy thuốc có nhà hay không? — Thầy thuốc có nhà! Mời đoàn rồng rắn dừng chân trò chuyện.",
+          spoken_text:
+            "Hỏi thăm lần nữa: Thầy thuốc có nhà hay không? Thầy thuốc có nhà! Mời đoàn rồng rắn dừng chân trò chuyện.",
+          interactive_prompt_vi:
+            "Chạm vào bác thầy thuốc hiền hậu để nghe lời chào thân thương nhé.",
+          hotspots: [
+            {
+              hotspot_key: "kind-healer",
+              character_vi: "Bác Thầy Thuốc",
+              reaction_vi:
+                "Bác thầy thuốc cười hiền: Chào các cháu ngoan, đoàn rồng rắn hôm nay đi đều bước quá!",
+              fallback: {
+                svg_shape: "sun",
+                palette_token: "coral-peach",
+                symbol: "🧑‍⚕️",
+                label: "Bác Thầy Thuốc",
+                audio_cue: "chime-soft",
+              },
+            },
+          ],
+          fallback: {
+            svg_shape: "sun",
+            palette_token: "coral-peach",
+            symbol: "🥁",
+            label: "Gặp bác thầy thuốc",
+            audio_cue: "bell-happy",
+          },
+        },
+        {
+          page_key: "rong-ran-page-four",
+          text_vi:
+            "Đoàn rồng rắn nắm áo nhau thật khéo: khúc đầu vững vàng, khúc giữa nhanh nhẹn, khúc cuối cười vang không rời tay bạn!",
+          spoken_text:
+            "Đoàn rồng rắn nắm áo nhau thật khéo: khúc đầu vững vàng, khúc giữa nhanh nhẹn, khúc cuối cười vang không rời tay bạn!",
+          interactive_prompt_vi:
+            "Chạm vào bạn khúc cuối để cổ vũ cả đoàn giữ chặt hàng ngũ nào.",
+          hotspots: [
+            {
+              hotspot_key: "tail-friend",
+              character_vi: "Bạn Khúc Cuối",
+              reaction_vi:
+                "Khúc cuối reo vui: Tớ bám chắc vạt áo bạn phía trước rồi, cả đội mình đoàn kết lắm!",
+              fallback: {
+                svg_shape: "heart",
+                palette_token: "berry-rose",
+                symbol: "🧒",
+                label: "Bạn Khúc Cuối",
+                audio_cue: "marimba-up",
+              },
+            },
+          ],
           fallback: {
             svg_shape: "star",
+            palette_token: "meadow-green",
+            symbol: "🤝",
+            label: "Đoàn kết giữ hàng",
+            audio_cue: "marimba-up",
+          },
+        },
+        {
+          page_key: "rong-ran-page-five",
+          text_vi:
+            "Tiếng trống hội ngân vang, cả sân vang tiếng cười giòn! Trò chơi khép lại, bạn nào cũng vui vì đã bảo vệ nhau suốt chặng đường.",
+          spoken_text:
+            "Tiếng trống hội ngân vang, cả sân vang tiếng cười giòn! Trò chơi khép lại, bạn nào cũng vui vì đã bảo vệ nhau suốt chặng đường.",
+          interactive_prompt_vi:
+            "Chạm vào trống hội để vang lên hồi trống mừng tình bạn đoàn kết!",
+          hotspots: [
+            {
+              hotspot_key: "festival-drum",
+              character_vi: "Trống Hội Sân Đình",
+              reaction_vi:
+                "Tùng! Tùng! Tùng! Tiếng trống ngân vang chúc mừng những người bạn nhỏ yêu thương nhau.",
+              fallback: {
+                svg_shape: "circle",
+                palette_token: "warm-sun",
+                symbol: "🥁",
+                label: "Trống Hội",
+                audio_cue: "bell-happy",
+              },
+            },
+          ],
+          fallback: {
+            svg_shape: "circle",
             palette_token: "warm-sun",
-            symbol: "🥁",
-            label: "Nhịp trống dân gian",
+            symbol: "🪁",
+            label: "Sân hội đoàn kết",
             audio_cue: "bell-happy",
           },
         },
       ],
       closing_questions: [
-        "Trong câu đồng dao vừa rồi, tiếng nào gieo vần nghe thật vui tai?",
-        "Khi chơi nối đuôi nhau, vì sao cả nhóm cần giữ nhịp bước đều?",
+        "Trong bài đồng dao vừa rồi, tiếng nào gieo vần nghe thật vui tai?",
+        "Khi chơi nối đuôi nhau, vì sao cả nhóm cần giữ nhịp bước đều và che chở cho nhau?",
+      ],
+      emotion_choices: [
+        {
+          choice_key: "joyful-rhythm",
+          label_vi: "Rộn ràng vui tươi",
+          response_vi:
+            "Nhịp đồng dao rộn ràng làm đôi chân và trái tim bé đều muốn nhún nhảy cùng bạn bè!",
+          fallback: {
+            svg_shape: "sun",
+            palette_token: "warm-sun",
+            symbol: "😄",
+            label: "Rộn ràng vui tươi",
+            audio_cue: "bell-happy",
+          },
+        },
+        {
+          choice_key: "warm-togetherness",
+          label_vi: "Ấm áp đoàn kết",
+          response_vi:
+            "Khi nắm áo che chở cho nhau, ai trong đoàn rồng rắn cũng thấy yên tâm và được yêu thương.",
+          fallback: {
+            svg_shape: "heart",
+            palette_token: "coral-peach",
+            symbol: "🤗",
+            label: "Ấm áp đoàn kết",
+            audio_cue: "chime-soft",
+          },
+        },
+        {
+          choice_key: "curious-heritage",
+          label_vi: "Tò mò muốn chơi thử",
+          response_vi:
+            "Tuyệt lắm! Lát nữa bé hãy rủ cả nhà nối đuôi nhau đọc vang câu đồng dao này nhé.",
+          fallback: {
+            svg_shape: "star",
+            palette_token: "sky-blue",
+            symbol: "✨",
+            label: "Tò mò muốn chơi thử",
+            audio_cue: "marimba-up",
+          },
+        },
       ],
     },
   },

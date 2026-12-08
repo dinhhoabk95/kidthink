@@ -1,4 +1,6 @@
 import { CURRICULUM_CATALOG } from "#src/catalog/registry";
+import { validatePlayerActivityPayloads } from "#src/catalog/validate-player-payloads";
+import type { CatalogValidationIssue } from "#src/catalog/validation-issue";
 import {
   type Activity,
   type CurriculumCatalog,
@@ -20,11 +22,7 @@ import type {
   ThemeDefinition,
 } from "#src/schema/registry";
 
-export interface CatalogValidationIssue {
-  readonly code: string;
-  readonly path: string;
-  readonly message: string;
-}
+export type { CatalogValidationIssue } from "#src/catalog/validation-issue";
 
 export interface CatalogValidationResult {
   readonly ok: boolean;
@@ -214,6 +212,7 @@ function validateActivity(
   }
 
   validateExploreCardKeys(activity, basePath, issues);
+  validatePlayerActivityPayloads(activity, basePath, stage, issues);
 }
 
 function validateTheme(

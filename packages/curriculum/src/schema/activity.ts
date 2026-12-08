@@ -52,6 +52,25 @@ export const RealWorldPayloadSchema = z.object({
 });
 export type RealWorldPayload = z.infer<typeof RealWorldPayloadSchema>;
 
+export const StoryRhymeHotspotSchema = z.object({
+  hotspot_key: SlugKeySchema,
+  character_vi: z.string().trim().min(1),
+  reaction_vi: z.string().trim().min(1),
+  audio_asset_key: z.string().trim().min(1).optional(),
+  fallback: ActivityFallbackSchema,
+});
+export type StoryRhymeHotspot = z.infer<typeof StoryRhymeHotspotSchema>;
+
+export const StoryRhymeEmotionChoiceSchema = z.object({
+  choice_key: SlugKeySchema,
+  label_vi: z.string().trim().min(1),
+  response_vi: z.string().trim().min(1),
+  fallback: ActivityFallbackSchema,
+});
+export type StoryRhymeEmotionChoice = z.infer<
+  typeof StoryRhymeEmotionChoiceSchema
+>;
+
 export const StoryRhymePageSchema = z.object({
   page_key: SlugKeySchema,
   text_vi: z.string().trim().min(1),
@@ -59,14 +78,20 @@ export const StoryRhymePageSchema = z.object({
   interactive_prompt_vi: z.string().trim().min(1),
   image_asset_key: z.string().trim().min(1).optional(),
   audio_asset_key: z.string().trim().min(1).optional(),
+  hotspots: z.array(StoryRhymeHotspotSchema).min(1).max(4).optional(),
   fallback: ActivityFallbackSchema,
 });
 export type StoryRhymePage = z.infer<typeof StoryRhymePageSchema>;
 
 export const StoryRhymePayloadSchema = z.object({
   mode: z.enum(["story", "rhyme"]),
-  pages: z.array(StoryRhymePageSchema).min(1),
+  pages: z.array(StoryRhymePageSchema).min(4).max(8),
   closing_questions: z.array(z.string().trim().min(1)).min(1),
+  emotion_choices: z
+    .array(StoryRhymeEmotionChoiceSchema)
+    .min(2)
+    .max(4)
+    .optional(),
 });
 export type StoryRhymePayload = z.infer<typeof StoryRhymePayloadSchema>;
 
@@ -82,6 +107,22 @@ export const THINK_PLAY_TEMPLATES = [
 export const ThinkPlayTemplateSchema = z.enum(THINK_PLAY_TEMPLATES);
 export type ThinkPlayTemplate = z.infer<typeof ThinkPlayTemplateSchema>;
 
+export const GridCoordSchema = z.object({
+  row: z.number().int().min(0).max(5),
+  col: z.number().int().min(0).max(5),
+});
+export type GridCoord = z.infer<typeof GridCoordSchema>;
+
+export const ThinkPlayGridConfigSchema = z.object({
+  rows: z.number().int().min(2).max(5),
+  cols: z.number().int().min(2).max(5),
+  start: GridCoordSchema,
+  goal: GridCoordSchema,
+  obstacles: z.array(GridCoordSchema).default([]),
+  max_commands: z.number().int().min(1).max(12).default(8),
+});
+export type ThinkPlayGridConfig = z.infer<typeof ThinkPlayGridConfigSchema>;
+
 export const ThinkPlayItemSchema = z.object({
   item_key: SlugKeySchema,
   label: z.string().trim().min(1),
@@ -89,6 +130,8 @@ export const ThinkPlayItemSchema = z.object({
   match_key: SlugKeySchema.optional(),
   order_index: z.number().int().min(0).optional(),
   is_target: z.boolean().optional(),
+  image_asset_key: z.string().trim().min(1).optional(),
+  audio_asset_key: z.string().trim().min(1).optional(),
   fallback: ActivityFallbackSchema,
 });
 export type ThinkPlayItem = z.infer<typeof ThinkPlayItemSchema>;
@@ -97,6 +140,7 @@ export const ThinkPlayPayloadSchema = z.object({
   template: ThinkPlayTemplateSchema,
   prompt_vi: z.string().trim().min(1),
   items: z.array(ThinkPlayItemSchema).min(2),
+  grid: ThinkPlayGridConfigSchema.optional(),
   success_feedback_vi: z.string().trim().min(1),
   gentle_hint_vi: z.string().trim().min(1),
 });

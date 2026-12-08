@@ -197,6 +197,19 @@ export function resolveStaticAudioUrl(assetKey: string): string {
   return `/audio/curriculum/${assetKey}`;
 }
 
+let currentNarrationAudio: HTMLAudioElement | null = null;
+
+/** Dừng giọng đọc đang phát (file audio và speechSynthesis); an toàn khi chạy SSR. */
+export function stopActivityAudio(): void {
+  if (currentNarrationAudio) {
+    currentNarrationAudio.pause();
+    currentNarrationAudio = null;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
 export function playActivityAudioWithFallback(
   audioAssetKey: string | undefined,
   fallbackCue?: FallbackAudioCue | CurriculumSoundKind | string
@@ -207,18 +220,31 @@ export function playActivityAudioWithFallback(
 
   if (audioAssetKey && typeof Audio === "function") {
     try {
+      if (currentNarrationAudio) {
+        currentNarrationAudio.pause();
+      }
       const audio = new Audio(resolveStaticAudioUrl(audioAssetKey));
+      currentNarrationAudio = audio;
+      // Chỉ fallback khi clip vẫn là giọng đọc hiện tại; dừng chủ động
+      // (stopActivityAudio / clip mới thay thế) không được phát chuông thừa.
+      const isCurrentNarration = (): boolean => currentNarrationAudio === audio;
       audio.addEventListener(
         "error",
         () => {
-          playCurriculumCue(fallbackCue);
+          if (isCurrentNarration()) {
+            playCurriculumCue(fallbackCue);
+          }
         },
         { once: true }
       );
       const playback = audio.play();
       if (playback && typeof playback.catch === "function") {
-        void playback.catch(() => {
-          playCurriculumCue(fallbackCue);
+        void playback.catch((error: Error | DOMException) => {
+          const isIntentionalStop =
+            error instanceof DOMException && error.name === "AbortError";
+          if (isCurrentNarration() && !isIntentionalStop) {
+            playCurriculumCue(fallbackCue);
+          }
         });
       }
       return "audio";
