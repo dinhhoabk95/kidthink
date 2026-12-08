@@ -82,7 +82,6 @@
     return "bg-surface-0 border-surface-200 text-surface-800";
   }
 
-  // Chạm chữ nào thì nghe âm chữ đó (giọng đọc -> speech -> WebAudio).
   function handleTapChoice(choice: LiteracyTraceChoice): void {
     if (solvedKey.value !== null) {
       return;

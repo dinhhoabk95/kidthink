@@ -556,7 +556,7 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
     expect(view.find('[data-testid="stroke-assist-btn"]').exists()).toBe(false);
   });
 
-  it("giọng đọc: có giọng vi thì đọc bằng speech và blend đọc đúng âm (mờ, ẹ), không đọc chữ rời", async () => {
+  it("giọng đọc: có giọng vi thì đọc bằng speech và blend đọc âm mờ/bờ chứ không đọc chữ rời", async () => {
     const texts: string[] = [];
     vi.stubGlobal("speechSynthesis", {
       speak: vi.fn(),
@@ -582,8 +582,8 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
     ).toContain("Đang phát");
     await view.get('[data-testid="blend-piece-0"]').trigger("click");
     await view.get('[data-testid="blend-piece-2"]').trigger("click");
-    // Lần ghép sai (mảnh cuối) không đọc thêm; chỉ cue 'tap' của parent (1 nốt)
-    expect(texts).toEqual(["mẹ", "mờ"]);
+    // Mảnh cuối sai cũng được đọc ("bờ"); chỉ cue 'tap' của parent (1 nốt)
+    expect(texts).toEqual(["mẹ", "mờ", "bờ"]);
     expect(oscillatorCount).toBe(1);
   });
 
@@ -702,5 +702,31 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
     oscillatorCount = 0;
     await drag(view, [120, 120], [240, 120]);
     expect(oscillatorCount).toBe(3);
+  });
+
+  it("blend: chạm mảnh vần đọc đúng âm 'ẹ' rồi ghép đúng đọc 'mẹ'", async () => {
+    const texts: string[] = [];
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices: () => [{ lang: "vi-VN" }],
+    });
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        lang = "";
+        voice: { lang: string } | null = null;
+        constructor(text: string) {
+          texts.push(text);
+        }
+      }
+    );
+    const view = mountActivity(BLEND);
+    // rime vào ô đầu (sai thứ tự nhưng chưa đủ hai ô): đọc "ẹ"
+    await view.get('[data-testid="blend-piece-1"]').trigger("click");
+    await view.get('[data-testid="blend-slot-0"]').trigger("click");
+    await view.get('[data-testid="blend-piece-0"]').trigger("click");
+    await view.get('[data-testid="blend-piece-1"]').trigger("click");
+    expect(texts).toEqual(["ẹ", "mờ", "mẹ"]);
   });
 });

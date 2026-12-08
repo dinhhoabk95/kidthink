@@ -167,7 +167,8 @@ const LITERACY_SAMPLES: readonly LiteracyTraceActivity[] = [
     ...LITERACY_BASE,
     key: "prek-literacy-trace-n",
     title_vi: "Tô chữ n trên ô ly",
-    summary_vi: "Bé tô nét thẳng rồi nét móc của chữ n theo mũi tên dẫn hướng.",
+    summary_vi:
+      "Bé tô nét móc xuôi rồi nét móc hai đầu của chữ n theo mũi tên dẫn hướng.",
     strand_key: "grid-stroke-tracing",
     disposition_keys: ["persistence", "multiliteracy"],
     estimated_minutes: 6,

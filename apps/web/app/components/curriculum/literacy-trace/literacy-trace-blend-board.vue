@@ -144,11 +144,11 @@
     if (target < 0) {
       return;
     }
-    // Mảnh cuối là sự kiện kết thúc: parent phát cue, board chỉ đọc kết quả khi đúng.
+    // Mảnh cuối là sự kiện kết thúc, được đọc ở evaluateSlots (parent phát cue).
     // Mảnh đầu: đọc mảnh; không có giọng vi thì phát tap cue.
-    if (target === slots.value.length - 1) {
-      // không đọc mảnh cuối
-    } else if (
+    const isLastSlot = target === slots.value.length - 1;
+    if (
+      !isLastSlot &&
       playSpokenText(pieceSpoken(pieceId), undefined, undefined, {
         cueFallback: false,
       }) === "silent"
@@ -181,7 +181,13 @@
       emit("solved");
       return;
     }
-    // Sai thứ tự hoặc sai mảnh: gợi ý nhẹ rồi trả mảnh về kho để bé thử lại.
+    // Sai thứ tự hoặc sai mảnh: đọc mảnh vừa đặt, gợi ý nhẹ rồi trả mảnh về kho.
+    const lastPiece = filled[1];
+    if (lastPiece !== null && lastPiece !== undefined) {
+      playSpokenText(pieceSpoken(lastPiece), undefined, undefined, {
+        cueFallback: false,
+      });
+    }
     slots.value = [null, null];
     emit("gentle-retry");
   }
