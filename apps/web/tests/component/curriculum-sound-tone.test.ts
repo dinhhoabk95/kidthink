@@ -2,8 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   pentatonicFrequencyHz,
+  playActivityAudioWithFallback,
   playCurriculumTone,
   playSpokenText,
+  preloadSpeechVoices,
   resetCurriculumAudioContext,
 } from "~/utils/curriculum-sound";
 
@@ -131,5 +133,72 @@ describe("playCurriculumTone / playSpokenText", () => {
   it("playSpokenText rơi về âm WebAudio khi thiếu speechSynthesis", () => {
     expect(playSpokenText("má", undefined, "chime-soft")).toBe("synth");
     expect(frequencies.length).toBeGreaterThan(0);
+  });
+
+  it("cueFallback=false: không có giọng vi thì im lặng, không phát âm thay thế", () => {
+    expect(
+      playSpokenText("má", undefined, "chime-soft", { cueFallback: false })
+    ).toBe("silent");
+    expect(frequencies).toEqual([]);
+  });
+
+  it("đọc bằng speech dừng file audio đang phát (không chồng hai giọng)", () => {
+    const pauses: ReturnType<typeof vi.fn>[] = [];
+    vi.stubGlobal(
+      "Audio",
+      class {
+        addEventListener = vi.fn();
+        pause = vi.fn();
+        play = (): Promise<void> => Promise.resolve();
+        constructor() {
+          pauses.push(this.pause);
+        }
+      }
+    );
+    stubSpeech([{ lang: "vi-VN" }]);
+    playActivityAudioWithFallback("curriculum/a.mp3", "chime-soft");
+    playSpokenText("má", undefined, "chime-soft");
+    expect(pauses[0]).toHaveBeenCalledTimes(1);
+  });
+
+  it("phát file audio huỷ speech đang đọc", () => {
+    const cancel = vi.fn();
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel,
+      getVoices: () => [],
+    });
+    vi.stubGlobal(
+      "Audio",
+      class {
+        addEventListener = vi.fn();
+        pause = vi.fn();
+        play = (): Promise<void> => Promise.resolve();
+      }
+    );
+    playActivityAudioWithFallback("curriculum/a.mp3", "chime-soft");
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it("preloadSpeechVoices gọi getVoices, nghe voiceschanged và gỡ listener khi dọn", () => {
+    const getVoices = vi.fn(() => []);
+    const addEventListener = vi.fn();
+    const removeEventListener = vi.fn();
+    vi.stubGlobal("speechSynthesis", {
+      getVoices,
+      addEventListener,
+      removeEventListener,
+    });
+    const dispose = preloadSpeechVoices();
+    expect(getVoices).toHaveBeenCalledTimes(1);
+    expect(addEventListener).toHaveBeenCalledWith(
+      "voiceschanged",
+      expect.any(Function)
+    );
+    dispose();
+    expect(removeEventListener).toHaveBeenCalledWith(
+      "voiceschanged",
+      addEventListener.mock.calls[0]?.[1]
+    );
   });
 });

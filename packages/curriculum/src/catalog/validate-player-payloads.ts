@@ -608,6 +608,13 @@ function validateCreativeLabPayload(
       "free-draw",
       issues
     );
+    if (new Set(payload.brush_sizes).size !== payload.brush_sizes.length) {
+      issues.push({
+        code: "INVALID_CREATIVE_BRUSH",
+        path: `${basePath}.payload.brush_sizes`,
+        message: "brush_sizes của free-draw không được trùng nhau",
+      });
+    }
   } else if (payload.studio === "collage-mix") {
     checkDistinctPalette(
       payload.palette_tokens,

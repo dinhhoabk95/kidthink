@@ -582,8 +582,8 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
     ).toContain("Đang phát");
     await view.get('[data-testid="blend-piece-0"]').trigger("click");
     await view.get('[data-testid="blend-piece-2"]').trigger("click");
-    expect(texts).toEqual(["mẹ", "mờ", "bờ"]);
-    // Chỉ còn cue 'tap' của lần ghép sai (1 nốt); các âm đọc đều qua speech
+    // Lần ghép sai (mảnh cuối) không đọc thêm; chỉ cue 'tap' của parent (1 nốt)
+    expect(texts).toEqual(["mẹ", "mờ"]);
     expect(oscillatorCount).toBe(1);
   });
 
@@ -631,7 +631,76 @@ describe("Seam 3 — LiteracyTraceActivity", () => {
   it("bước cuối không phát chồng âm báo: chọn đúng chỉ phát một cue hoàn thành", async () => {
     const view = mountActivity(RECOGNITION);
     await view.get('[data-testid="literacy-choice-letter-a"]').trigger("click");
-    // 1 âm đọc chữ (WebAudio fallback, 1 nốt) + cue 'complete' (3 nốt); không thêm chuông 'gentle-chime'
-    expect(oscillatorCount).toBe(1 + 3);
+    // Board chỉ đọc (im lặng khi không có giọng vi); parent sở hữu cue 'complete' (3 nốt)
+    expect(oscillatorCount).toBe(3);
+  });
+
+  it("chọn sai chỉ có đúng một cue 'tap' (parent), board không thêm cue", async () => {
+    const view = mountActivity(RECOGNITION);
+    await view.get('[data-testid="literacy-choice-letter-o"]').trigger("click");
+    expect(oscillatorCount).toBe(1);
+  });
+
+  it("blend: mảnh đầu có tap cue; mảnh cuối đúng chỉ đọc kết quả, parent phát complete một lần", async () => {
+    const view = mountActivity(BLEND);
+    await view.get('[data-testid="blend-piece-0"]').trigger("click");
+    expect(oscillatorCount).toBe(1);
+    oscillatorCount = 0;
+    await view.get('[data-testid="blend-piece-1"]').trigger("click");
+    expect(oscillatorCount).toBe(3);
+  });
+
+  it("blend có giọng vi: mảnh cuối chỉ đọc kết quả, không đọc rime rồi kết quả", async () => {
+    const texts: string[] = [];
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices: () => [{ lang: "vi-VN" }],
+    });
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        lang = "";
+        voice: { lang: string } | null = null;
+        constructor(text: string) {
+          texts.push(text);
+        }
+      }
+    );
+    const view = mountActivity(BLEND);
+    await view.get('[data-testid="blend-piece-0"]').trigger("click");
+    await view.get('[data-testid="blend-piece-1"]').trigger("click");
+    expect(texts).toEqual(["mờ", "mẹ"]);
+    expect(oscillatorCount).toBe(3);
+  });
+
+  it("nạp trước danh sách giọng khi mở hoạt động và gỡ listener khi gỡ component", () => {
+    const getVoices = vi.fn(() => []);
+    const addEventListener = vi.fn();
+    const removeEventListener = vi.fn();
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices,
+      addEventListener,
+      removeEventListener,
+    });
+    const view = mountActivity(RECOGNITION);
+    expect(getVoices).toHaveBeenCalled();
+    expect(addEventListener).toHaveBeenCalledWith(
+      "voiceschanged",
+      expect.any(Function)
+    );
+    view.unmount();
+    wrapper = null;
+    expect(removeEventListener).toHaveBeenCalled();
+  });
+
+  it("tô đủ nét chỉ phát cue complete một lần", async () => {
+    const view = mountActivity(STROKE);
+    await drag(view, [80, 64], [80, 192]);
+    oscillatorCount = 0;
+    await drag(view, [120, 120], [240, 120]);
+    expect(oscillatorCount).toBe(3);
   });
 });

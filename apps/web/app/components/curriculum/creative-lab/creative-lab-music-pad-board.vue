@@ -82,10 +82,7 @@
   );
 
   function handlePlayNote(note: CreativeLabNote): void {
-    // Thiếu WebAudio: rơi về chuông dịu để bé vẫn nhận phản hồi.
-    if (!playCurriculumTone(pentatonicFrequencyHz(note.pitch, note.octave))) {
-      playCurriculumCue("chime-soft");
-    }
+    playCurriculumTone(pentatonicFrequencyHz(note.pitch, note.octave));
     melody.value = [...melody.value, note].slice(-MELODY_LENGTH);
   }
 

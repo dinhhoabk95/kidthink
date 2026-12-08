@@ -270,9 +270,8 @@ export function playActivityAudioWithFallback(
 
   if (audioAssetKey && typeof Audio === "function") {
     try {
-      if (currentNarrationAudio) {
-        currentNarrationAudio.pause();
-      }
+      // Dừng mọi giọng đang đọc (file và speech) trước khi gán clip mới.
+      stopActivityAudio();
       const audio = new Audio(resolveStaticAudioUrl(audioAssetKey));
       currentNarrationAudio = audio;
       // Chỉ fallback khi clip vẫn là giọng đọc hiện tại; dừng chủ động
@@ -327,21 +326,57 @@ function findVietnameseVoice(): SpeechSynthesisVoice | null {
   );
 }
 
+export interface PlaySpokenTextOptions {
+  /** false: không có giọng/audio thì im lặng thay vì phát cue WebAudio (bên gọi tự sở hữu cue). */
+  readonly cueFallback?: boolean;
+}
+
 export function playSpokenText(
   text: string,
   audioAssetKey: string | undefined,
-  fallbackCue?: FallbackAudioCue | CurriculumSoundKind | string
+  fallbackCue?: FallbackAudioCue | CurriculumSoundKind | string,
+  options: PlaySpokenTextOptions = {}
 ): AudioPlaybackMode {
   const voice = audioAssetKey ? null : findVietnameseVoice();
   if (voice) {
+    // Dừng clip/speech đang đọc để không chồng hai giọng.
+    stopActivityAudio();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = voice.lang;
     utterance.voice = voice;
-    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
     return "speech";
   }
+  if (!audioAssetKey && options.cueFallback === false) {
+    return "silent";
+  }
   return playActivityAudioWithFallback(audioAssetKey, fallbackCue);
+}
+
+/**
+ * Danh sách giọng thường rỗng ở lần getVoices() đầu (Chrome/Android):
+ * gọi sớm và nghe voiceschanged để lần chạm đầu tiên đã thấy giọng vi.
+ * Trả hàm dọn listener.
+ */
+export function preloadSpeechVoices(): () => void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return () => undefined;
+  }
+  const synth = window.speechSynthesis;
+  if (!synth || typeof synth.getVoices !== "function") {
+    return () => undefined;
+  }
+  const refresh = (): void => {
+    synth.getVoices();
+  };
+  refresh();
+  if (typeof synth.addEventListener !== "function") {
+    return () => undefined;
+  }
+  synth.addEventListener("voiceschanged", refresh);
+  return () => {
+    synth.removeEventListener("voiceschanged", refresh);
+  };
 }
 
 export function resetCurriculumAudioContext(): void {

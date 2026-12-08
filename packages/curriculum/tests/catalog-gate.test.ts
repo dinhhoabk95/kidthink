@@ -1451,6 +1451,19 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
       ).toContain("INVALID_CREATIVE_PALETTE");
     });
 
+    it("creative-lab: free-draw brush_sizes không trùng", () => {
+      const make = (sizes: number[]): CreativeAct["payload"] => ({
+        ...creativeBase,
+        studio: "free-draw",
+        palette_tokens: ["warm-sun", "sky-blue", "berry-rose"],
+        brush_sizes: sizes,
+      });
+      expect(checkCreative(make([8, 16])).issues).toEqual([]);
+      expect(codes(checkCreative(make([8, 8])))).toContain(
+        "INVALID_CREATIVE_BRUSH"
+      );
+    });
+
     it("creative-lab: music-pad note_key/(pitch,octave)/pad_key không trùng", () => {
       const make = (
         notes: ReturnType<typeof padNotes>,

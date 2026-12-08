@@ -156,13 +156,14 @@
     LiteracyTraceExampleWord,
     LiteracyTraceMode,
   } from "@mindkid/curriculum";
-  import { computed, onBeforeUnmount, ref, watch } from "vue";
+  import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
   import LiteracyTraceBlendBoard from "~/components/curriculum/literacy-trace/literacy-trace-blend-board.vue";
   import LiteracyTraceChoiceBoard from "~/components/curriculum/literacy-trace/literacy-trace-choice-board.vue";
   import LiteracyTraceStrokeBoard from "~/components/curriculum/literacy-trace/literacy-trace-stroke-board.vue";
   import {
     playCurriculumSound,
     playSpokenText,
+    preloadSpeechVoices,
     stopActivityAudio,
   } from "~/utils/curriculum-sound";
 
@@ -222,7 +223,14 @@
     }
   );
 
-  onBeforeUnmount(stopActivityAudio);
+  let disposeVoices: () => void = () => undefined;
+  onMounted(() => {
+    disposeVoices = preloadSpeechVoices();
+  });
+  onBeforeUnmount(() => {
+    disposeVoices();
+    stopActivityAudio();
+  });
 
   function describePlayback(
     mode: ReturnType<typeof playSpokenText>

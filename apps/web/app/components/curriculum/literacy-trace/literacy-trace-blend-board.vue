@@ -60,7 +60,7 @@
     LiteracyTraceDistractorPart,
   } from "@mindkid/curriculum";
   import { computed, ref, watch } from "vue";
-  import { playSpokenText } from "~/utils/curriculum-sound";
+  import { playCurriculumSound, playSpokenText } from "~/utils/curriculum-sound";
   import { seededShuffle } from "~/utils/seeded-shuffle";
 
   const SLOT_INDEXES: readonly number[] = [0, 1];
@@ -140,10 +140,20 @@
     if (isSolved.value) {
       return;
     }
-    playSpokenText(pieceSpoken(pieceId), undefined, "tap-wood");
     const target = slots.value.indexOf(null);
     if (target < 0) {
       return;
+    }
+    // Mảnh cuối là sự kiện kết thúc: parent phát cue, board chỉ đọc kết quả khi đúng.
+    // Mảnh đầu: đọc mảnh; không có giọng vi thì phát tap cue.
+    if (target === slots.value.length - 1) {
+      // không đọc mảnh cuối
+    } else if (
+      playSpokenText(pieceSpoken(pieceId), undefined, undefined, {
+        cueFallback: false,
+      }) === "silent"
+    ) {
+      playCurriculumSound("tap");
     }
     const next = [...slots.value];
     next[target] = pieceId;
@@ -165,7 +175,9 @@
   function evaluateSlots(filled: readonly (number | null)[]): void {
     if (filled[0] === 0 && filled[1] === 1) {
       isSolved.value = true;
-      playSpokenText(props.blend.spoken_result, undefined, "bell-happy");
+      playSpokenText(props.blend.spoken_result, undefined, undefined, {
+        cueFallback: false,
+      });
       emit("solved");
       return;
     }

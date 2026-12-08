@@ -189,7 +189,7 @@ const LITERACY_SAMPLES: readonly LiteracyTraceActivity[] = [
       strokes: [
         {
           stroke_key: "stroke-down",
-          direction_vi: "Nét thẳng: kéo từ trên xuống dưới",
+          direction_vi: "Nét móc xuôi (trái): kéo từ trên xuống",
           points: [
             { x: 1, y: 0.8 },
             { x: 1, y: 1.6 },
@@ -198,7 +198,7 @@ const LITERACY_SAMPLES: readonly LiteracyTraceActivity[] = [
         },
         {
           stroke_key: "stroke-arch",
-          direction_vi: "Nét móc: đi lên rồi vòng sang phải và xuống",
+          direction_vi: "Nét móc hai đầu: đi lên, vòng sang phải rồi xuống",
           points: [
             { x: 1, y: 1.4 },
             { x: 1.6, y: 0.8 },

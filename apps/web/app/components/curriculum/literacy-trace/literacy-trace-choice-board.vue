@@ -87,7 +87,10 @@
     if (solvedKey.value !== null) {
       return;
     }
-    playSpokenText(choice.spoken_text, undefined, "tap-wood");
+    // Board chỉ đọc chữ vừa chạm (im lặng nếu không có giọng vi); cue tap/complete do parent phát.
+    playSpokenText(choice.spoken_text, undefined, undefined, {
+      cueFallback: false,
+    });
     if (!choice.is_target) {
       retryKey.value = choice.choice_key;
       emit("gentle-retry");
