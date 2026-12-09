@@ -665,6 +665,13 @@ function validateCreativeLabPayload(
       issues
     );
     checkUniqueStringKeys(
+      payload.notes.map((note) => note.palette_token),
+      `${basePath}.payload.notes`,
+      "palette_token",
+      label,
+      issues
+    );
+    checkUniqueStringKeys(
       payload.notes.map((note) => `${note.pitch}${note.octave}`),
       `${basePath}.payload.notes`,
       "pitch/octave",

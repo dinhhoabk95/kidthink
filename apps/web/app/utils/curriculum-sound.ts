@@ -27,14 +27,21 @@ const SOUND_PATTERNS: Record<CurriculumSoundKind, readonly CurriculumNote[]> = {
       waveform: "sine",
     },
   ],
-  // Trống: trầm, tắt dần nhanh. Mõ: cao, rất ngắn.
+  // Trống: thân ~208 Hz (nghe được trên loa điện thoại) + tiếng "cạch" ngắn ở cao độ cao.
   drum: [
     {
-      frequencyHz: 130,
+      frequencyHz: 208,
       delaySeconds: 0,
       durationSeconds: 0.22,
       gain: 0.22,
-      waveform: "sine",
+      waveform: "triangle",
+    },
+    {
+      frequencyHz: 800,
+      delaySeconds: 0,
+      durationSeconds: 0.03,
+      gain: 0.06,
+      waveform: "triangle",
     },
   ],
   wood: [

@@ -1424,7 +1424,18 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
         label_vi: pitch,
         pitch: pitch as "do" | "re" | "mi" | "sol" | "la",
         octave,
-        palette_token: "warm-sun" as const,
+        palette_token:
+          (
+            [
+              "warm-sun",
+              "meadow-green",
+              "sky-blue",
+              "coral-peach",
+              "lavender-soft",
+              "berry-rose",
+              "sand-cream",
+            ] as const
+          )[i % 7] ?? "warm-sun",
       }));
     const creativeBase = {
       prompt_vi: "Bé sáng tạo nhé.",
@@ -1555,6 +1566,12 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
           )
         ).issues
       ).toEqual([]);
+      // Hai phím cùng màu khó phân biệt: bị từ chối
+      const sameColor = good.map((n) => ({
+        ...n,
+        palette_token: "warm-sun" as const,
+      }));
+      expect(codes(checkCreative(make(sameColor)))).toContain("DUPLICATE_KEY");
       const dupKeys = good.map((n) => ({ ...n, note_key: "same" }));
       expect(codes(checkCreative(make(dupKeys)))).toContain("DUPLICATE_KEY");
       expect(codes(checkCreative(make(good, ["pad-a", "pad-a"])))).toContain(

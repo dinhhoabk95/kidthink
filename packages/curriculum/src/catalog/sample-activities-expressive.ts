@@ -114,7 +114,7 @@ const LITERACY_SAMPLES: readonly LiteracyTraceActivity[] = [
       target_grapheme: "má",
       spoken_phoneme: "má",
       base_syllable: "ma",
-      prompt_vi: "Bé nghe tiếng “má” rồi chọn đúng chữ có dấu sắc nhé!",
+      prompt_vi: "Bé nghe tiếng “má” rồi chọn đúng tiếng có dấu sắc nhé!",
       example_words: [exampleWord("má", "má hồng", "😊")],
       choices: [
         choice("tone-ngang", "ma", false),

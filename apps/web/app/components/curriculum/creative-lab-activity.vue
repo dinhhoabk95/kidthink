@@ -89,6 +89,7 @@
         data-testid="creative-lab-continue-btn"
         type="button"
         v-else
+        ref="continueRef"
         @click="handleContinue"
       >
         <span>Tiếp tục</span>
@@ -103,7 +104,7 @@
     CreativeLabActivity,
     CreativeLabStudio,
   } from "@mindkid/curriculum";
-  import { computed, ref, watch } from "vue";
+  import { computed, nextTick, ref, watch } from "vue";
   import CreativeLabCollageMixBoard from "~/components/curriculum/creative-lab/creative-lab-collage-mix-board.vue";
   import CreativeLabFreeDrawBoard from "~/components/curriculum/creative-lab/creative-lab-free-draw-board.vue";
   import CreativeLabMusicPadBoard from "~/components/curriculum/creative-lab/creative-lab-music-pad-board.vue";
@@ -124,6 +125,7 @@
   }>();
 
   const isDone = ref<boolean>(false);
+  const continueRef = ref<HTMLButtonElement | null>(null);
 
   const payload = computed(() => props.activity.payload);
   const studioLabel = computed<string>(() => STUDIO_LABELS[payload.value.studio]);
@@ -135,9 +137,12 @@
     }
   );
 
-  function handleDone(): void {
+  async function handleDone(): Promise<void> {
     isDone.value = true;
     playCurriculumSound("complete");
+    // Nút "Bé xong rồi" bị thay bằng "Tiếp tục": giữ tiêu điểm bàn phím/đọc màn hình.
+    await nextTick();
+    continueRef.value?.focus();
   }
 
   function handleContinue(): void {

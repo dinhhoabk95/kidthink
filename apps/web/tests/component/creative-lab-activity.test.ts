@@ -454,13 +454,29 @@ describe("Seam 3 — CreativeLabActivity", () => {
           { pad_key: "pad-drum", label_vi: "Trống", cue: "drum-warm" },
           { pad_key: "pad-wood", label_vi: "Mõ", cue: "tap-wood" },
         ],
-      } as CreativeLabActivity["payload"],
+      },
     });
     await view.get('[data-testid="pad-rhythm-pad-drum"]').trigger("click");
-    const drum = frequencies.at(-1);
+    const drumBody = Math.min(...frequencies);
+    frequencies.length = 0;
     await view.get('[data-testid="pad-rhythm-pad-wood"]').trigger("click");
-    const wood = frequencies.at(-1);
-    expect(drum).toBeLessThan(200);
-    expect(wood).toBeGreaterThan(800);
+    const woodBody = Math.min(...frequencies);
+    expect(drumBody).toBeGreaterThanOrEqual(180);
+    expect(drumBody).toBeLessThan(woodBody);
+  });
+
+  it("sau 'Bé xong rồi' tiêu điểm chuyển sang nút 'Tiếp tục'", async () => {
+    wrapper = mount(CreativeLabActivityView, {
+      props: { activity: FREE_DRAW },
+      global: { stubs: COMMON_STUBS },
+      attachTo: document.body,
+    });
+    await wrapper
+      .get('[data-testid="creative-lab-complete-btn"]')
+      .trigger("click");
+    await wrapper.vm.$nextTick();
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-testid="creative-lab-continue-btn"]').element
+    );
   });
 });

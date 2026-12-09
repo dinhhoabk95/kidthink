@@ -203,14 +203,17 @@ describe("playCurriculumTone / playSpokenText", () => {
     );
   });
 
-  it("cue drum-warm và tap-wood khác âm: trống trầm, mõ cao", () => {
+  it("cue drum-warm nghe được trên loa nhỏ (thân >= 180 Hz) và trầm hơn tap-wood", () => {
     playCurriculumCue("drum-warm");
-    const drum = frequencies.at(-1) ?? 0;
+    const drumFreqs = [...frequencies];
+    frequencies.length = 0;
     playCurriculumCue("tap-wood");
-    const wood = frequencies.at(-1) ?? 0;
-    expect(drum).toBeGreaterThanOrEqual(110);
-    expect(drum).toBeLessThanOrEqual(150);
-    expect(wood).toBeGreaterThanOrEqual(900);
-    expect(wood).toBeLessThanOrEqual(1200);
+    const woodFreqs = [...frequencies];
+    const drumBody = Math.min(...drumFreqs);
+    const woodBody = Math.min(...woodFreqs);
+    expect(drumBody).toBeGreaterThanOrEqual(180);
+    expect(drumBody).toBeLessThan(woodBody);
+    expect(woodBody).toBeGreaterThanOrEqual(900);
+    expect(woodBody).toBeLessThanOrEqual(1200);
   });
 });
