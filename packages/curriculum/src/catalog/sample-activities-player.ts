@@ -113,7 +113,7 @@ const THINK_PLAY_SAMPLES: readonly ThinkPlayActivity[] = [
     strand_key: "detail-observation",
     age_stage: "toddler-2-3",
     disposition_keys: ["curiosity"],
-    estimated_minutes: 3,
+    estimated_minutes: 2,
     cognitive_load: {
       object_count: 3,
       criteria_count: 1,
@@ -264,7 +264,7 @@ const THINK_PLAY_SAMPLES: readonly ThinkPlayActivity[] = [
     strand_key: "classification-sets",
     age_stage: "choi-4-5",
     disposition_keys: ["persistence"],
-    estimated_minutes: 6,
+    estimated_minutes: 5,
     cognitive_load: {
       object_count: 4,
       criteria_count: 2,
@@ -401,7 +401,8 @@ function storyActivity(
   mode: "story" | "rhyme",
   pages: readonly StoryRhymePage[],
   load: StoryRhymeActivity["cognitive_load"],
-  symbol: string
+  symbol: string,
+  estimatedMinutes = 6
 ): StoryRhymeActivity {
   return {
     ...STORY_BASE,
@@ -413,7 +414,7 @@ function storyActivity(
       mode === "rhyme" ? "folk-rhymes-phonics" : "storytelling-expression",
     age_stage: ageStage,
     disposition_keys: ["multiliteracy", "empathy-agency"],
-    estimated_minutes: 6,
+    estimated_minutes: estimatedMinutes,
     cognitive_load: load,
     fallback: fb("cloud", "lavender-soft", symbol, title_vi, "marimba-up"),
     payload: {
@@ -475,7 +476,8 @@ const STORY_RHYME_SAMPLES: readonly StoryRhymeActivity[] = [
       ),
     ],
     { object_count: 3, criteria_count: 1, step_count: 1, difficulty: 1 },
-    "🐥"
+    "🐥",
+    3
   ),
   storyActivity(
     "mam-rhyme-con-co",
@@ -526,7 +528,8 @@ const STORY_RHYME_SAMPLES: readonly StoryRhymeActivity[] = [
       ),
     ],
     { object_count: 4, criteria_count: 1, step_count: 2, difficulty: 2 },
-    "🐦"
+    "🐦",
+    5
   ),
   storyActivity(
     "choi-story-moon-friend",
@@ -587,7 +590,8 @@ const STORY_RHYME_SAMPLES: readonly StoryRhymeActivity[] = [
       ),
     ],
     { object_count: 5, criteria_count: 2, step_count: 2, difficulty: 3 },
-    "🌕"
+    "🌕",
+    5
   ),
   storyActivity(
     "prek-story-robot-friend",

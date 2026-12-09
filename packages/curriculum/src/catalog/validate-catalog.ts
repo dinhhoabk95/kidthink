@@ -1,5 +1,11 @@
 import { CURRICULUM_CATALOG } from "#src/catalog/registry";
 import {
+  collectKindPhaseIssues,
+  collectRealWorldDurationIssues,
+  collectUnitRuleIssues,
+} from "#src/catalog/unit-rules";
+import {
+  validateLiteracyTargetUniqueness,
   validateMilestoneSkillKeyUniqueness,
   validatePlayerActivityPayloads,
 } from "#src/catalog/validate-player-payloads";
@@ -447,10 +453,23 @@ export function validateCatalog(
   });
   catalog.activities.forEach((activity, index) => {
     validateActivity(activity, index, registry, issues);
+    collectKindPhaseIssues(activity, `activities[${index}]`, issues);
+    collectRealWorldDurationIssues(activity, `activities[${index}]`, issues);
   });
   validateMilestoneSkillKeyUniqueness(catalog.activities, issues);
+  validateLiteracyTargetUniqueness(catalog.activities, issues);
+  const activityByKey = new Map(
+    catalog.activities.map((activity) => [activity.key, activity])
+  );
   catalog.units.forEach((unit, index) => {
     validateUnit(unit, index, registry, issues);
+    collectUnitRuleIssues(
+      unit,
+      `units[${index}] (${unit.key})`,
+      activityByKey,
+      catalog.age_stages,
+      issues
+    );
   });
   catalog.programs.forEach((program, index) => {
     validateProgram(program, index, registry, issues);

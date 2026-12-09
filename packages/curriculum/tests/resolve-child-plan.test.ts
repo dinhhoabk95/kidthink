@@ -62,9 +62,16 @@ describe("Seam 1 — resolveChildPlan, computeBalanceMetrics & listCatalogByFilt
 
     expect(plan.weekly_target).toBe(6);
     expect(plan.hidden_unit_keys).toEqual(["prek-traffic-logic-premium"]);
-    expect(plan.ordered_units.map((entry) => entry.unit.key)).toEqual([
+    const reordered = [
       "prek-heritage-story-standard",
       "prek-vietnamese-letters-garden",
+    ];
+    expect(plan.ordered_units.map((entry) => entry.unit.key)).toEqual([
+      ...reordered,
+      ...blueprint.unit_keys.filter(
+        (key) =>
+          key !== "prek-traffic-logic-premium" && !reordered.includes(key)
+      ),
       "choi-water-float-sink",
     ]);
 
@@ -132,6 +139,9 @@ describe("Seam 1 — resolveChildPlan, computeBalanceMetrics & listCatalogByFilt
     expect(plan.ordered_units.map((entry) => entry.unit.key)).toEqual([
       "mam-body-senses-login",
       "mam-animals-voices",
+      ...base.unit_keys.filter(
+        (key) => key !== "mam-body-senses-login" && key !== "mam-animals-voices"
+      ),
       "choi-water-float-sink",
     ]);
 
@@ -172,14 +182,26 @@ describe("Seam 1 — resolveChildPlan, computeBalanceMetrics & listCatalogByFilt
       today_limit: 2,
     });
     expect(midPlan.ordered_units[0]?.status).toBe("completed");
-    expect(midPlan.today_units.map((entry) => entry.unit.key)).toEqual([
-      "prek-heritage-story-standard",
-      "prek-traffic-logic-premium",
-    ]);
+    expect(midPlan.today_units.map((entry) => entry.unit.key)).toEqual(
+      blueprint.unit_keys.slice(1, 3)
+    );
     expect(midPlan.all_completed).toBe(false);
 
     const allProgress: readonly ActivityProgressRecord[] = [
       ...firstUnitProgress,
+      ...blueprint.unit_keys.flatMap((unitKey) =>
+        (
+          CURRICULUM_CATALOG.units.find((unit) => unit.key === unitKey)
+            ?.activity_keys ?? []
+        ).map(
+          (activityKey): ActivityProgressRecord => ({
+            unit_key: unitKey,
+            activity_key: activityKey,
+            status: "completed",
+            completed_count: 1,
+          })
+        )
+      ),
       {
         unit_key: "prek-heritage-story-standard",
         activity_key: "prek-heritage-story-rhyme",
@@ -250,29 +272,94 @@ describe("Seam 1 — resolveChildPlan, computeBalanceMetrics & listCatalogByFilt
   });
 
   it("filters catalog units by age_stage, access_tier, theme_key, domain_key, ring, activity_kind, and program_key", () => {
-    expect(listCatalogByFilter({ access_tier: "free" })).toHaveLength(4);
+    const units = CURRICULUM_CATALOG.units;
+    const keysOf = (list: readonly { readonly key: string }[]): string[] =>
+      list.map((unit) => unit.key);
+
+    const freeKeys = keysOf(
+      units.filter((unit) => unit.access_tier === "free")
+    );
+    expect(freeKeys.length).toBeGreaterThan(0);
+    expect(keysOf(listCatalogByFilter({ access_tier: "free" }))).toEqual(
+      freeKeys
+    );
+
+    const toddlerFreeKeys = keysOf(
+      units.filter(
+        (unit) =>
+          unit.age_stage === "toddler-2-3" && unit.access_tier === "free"
+      )
+    );
+    expect(toddlerFreeKeys.length).toBeGreaterThan(0);
     expect(
-      listCatalogByFilter({ age_stage: "toddler-2-3", access_tier: "free" })
-    ).toHaveLength(1);
-    expect(listCatalogByFilter({ ring: 1 })).toHaveLength(
-      CURRICULUM_CATALOG.units.length
+      keysOf(
+        listCatalogByFilter({ age_stage: "toddler-2-3", access_tier: "free" })
+      )
+    ).toEqual(toddlerFreeKeys);
+
+    const ringOneThemeKeys = new Set(
+      CURRICULUM_CATALOG.themes
+        .filter((theme) => theme.ring === 1)
+        .map((theme) => theme.key)
+    );
+    expect(keysOf(listCatalogByFilter({ ring: 1 }))).toEqual(
+      keysOf(units.filter((unit) => ringOneThemeKeys.has(unit.theme_key)))
+    );
+
+    const familyKeys = keysOf(
+      units.filter((unit) => unit.theme_key === "family-home")
+    );
+    expect(familyKeys.length).toBeGreaterThan(0);
+    expect(keysOf(listCatalogByFilter({ theme_key: "family-home" }))).toEqual(
+      familyKeys
+    );
+
+    const mathKeys = keysOf(
+      units.filter((unit) => unit.domain_keys.includes("mathematics"))
+    );
+    expect(mathKeys.length).toBeGreaterThan(0);
+    expect(keysOf(listCatalogByFilter({ domain_key: "mathematics" }))).toEqual(
+      mathKeys
+    );
+
+    const activityByKey = new Map(
+      CURRICULUM_CATALOG.activities.map((activity) => [activity.key, activity])
+    );
+    const storyKeys = keysOf(
+      units.filter((unit) =>
+        unit.activity_keys.some(
+          (activityKey) =>
+            activityByKey.get(activityKey)?.kind === "story-rhyme"
+        )
+      )
+    );
+    expect(storyKeys).toEqual(
+      expect.arrayContaining([
+        "prek-heritage-story-standard",
+        "toddler-think-story-duck",
+        "mam-think-puzzle-rhyme",
+        "choi-think-garden-moon",
+        "prek-think-robot-grid",
+      ])
     );
     expect(
-      listCatalogByFilter({ activity_kind: "story-rhyme" }).map(
-        (unit) => unit.key
-      )
-    ).toEqual([
-      "prek-heritage-story-standard",
-      "toddler-think-story-duck",
-      "mam-think-puzzle-rhyme",
-      "choi-think-garden-moon",
-      "prek-think-robot-grid",
-    ]);
+      keysOf(listCatalogByFilter({ activity_kind: "story-rhyme" }))
+    ).toEqual(storyKeys);
+
+    const toddlerProgram = getProgram("toddler-rhythm-2-3");
+    expect(toddlerProgram).toBeDefined();
+    if (!toddlerProgram) {
+      return;
+    }
+    const programKeys = keysOf(
+      units.filter((unit) => toddlerProgram.unit_keys.includes(unit.key))
+    );
+    expect(programKeys).toEqual(
+      expect.arrayContaining(["toddler-family-sounds", "mam-body-senses-login"])
+    );
     expect(
-      listCatalogByFilter({ program_key: "toddler-rhythm-2-3" }).map(
-        (unit) => unit.key
-      )
-    ).toEqual(["toddler-family-sounds", "mam-body-senses-login"]);
+      keysOf(listCatalogByFilter({ program_key: "toddler-rhythm-2-3" }))
+    ).toEqual(programKeys);
     expect(listCatalogByFilter({ program_key: "unknown-program" })).toEqual([]);
   });
 

@@ -18,6 +18,7 @@ export {
 } from "#src/catalog/registry";
 export { SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities";
 export { SAMPLE_UNITS } from "#src/catalog/sample-units";
+export { auditThemeCoverage } from "#src/catalog/theme-coverage";
 export {
   type CatalogValidationIssue,
   type CatalogValidationResult,

@@ -864,3 +864,37 @@ export function validateMilestoneSkillKeyUniqueness(
     });
   });
 }
+
+/**
+ * Hai literacy-trace cùng (mode, đích) là nội dung lặp: đích là `base_syllable`
+ * (tone-mark), `blend.result` (syllable-blend) hoặc `target_grapheme` còn lại.
+ */
+export function validateLiteracyTargetUniqueness(
+  activities: readonly Activity[],
+  issues: CatalogValidationIssue[]
+): void {
+  const ownerByTarget = new Map<string, string>();
+  activities.forEach((activity, index) => {
+    if (activity.kind !== "literacy-trace") {
+      return;
+    }
+    const payload = activity.payload;
+    let target = payload.target_grapheme;
+    if (payload.mode === "tone-mark") {
+      target = payload.base_syllable;
+    } else if (payload.mode === "syllable-blend") {
+      target = payload.blend.result;
+    }
+    const id = `${payload.mode}|${target.normalize("NFC").toLowerCase()}`;
+    const owner = ownerByTarget.get(id);
+    if (owner === undefined) {
+      ownerByTarget.set(id, activity.key);
+    } else {
+      issues.push({
+        code: "DUPLICATE_LITERACY_TARGET",
+        path: `activities[${index}].payload`,
+        message: `literacy-trace "${activity.key}" trùng chế độ "${payload.mode}" và đích "${target}" với "${owner}"`,
+      });
+    }
+  });
+}

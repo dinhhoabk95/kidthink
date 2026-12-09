@@ -1,6 +1,6 @@
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
-import type { ProgramPatchInput } from "@mindkid/curriculum";
+import { getProgram, type ProgramPatchInput } from "@mindkid/curriculum";
 import {
   CHILD_STATUS,
   childActivityProgress,
@@ -388,7 +388,9 @@ describe("UserProgram Fork & Tweak + Multi-Child Sharing API (Ticket 04 — Seam
       params: { uuid: programUuid },
       body: {
         patch: {
-          hidden_unit_keys: ["toddler-family-sounds", "mam-body-senses-login"],
+          hidden_unit_keys: [
+            ...(getProgram("toddler-rhythm-2-3")?.unit_keys ?? []),
+          ],
         },
       },
     });
@@ -584,6 +586,10 @@ describe("UserProgram Fork & Tweak + Multi-Child Sharing API (Ticket 04 — Seam
     expect(overview1.units.map((u) => u.unit_key)).toEqual([
       "mam-animals-voices",
       "toddler-family-sounds",
+      ...(getProgram("toddler-rhythm-2-3")?.unit_keys ?? []).filter(
+        (key) =>
+          key !== "mam-body-senses-login" && key !== "toddler-family-sounds"
+      ),
     ]);
     expect(overview1.units[1]?.adult_note).toBe("Ghi chú riêng cho bố mẹ");
 
@@ -596,7 +602,8 @@ describe("UserProgram Fork & Tweak + Multi-Child Sharing API (Ticket 04 — Seam
         activeChildUuid: childA1Uuid,
       }).event
     );
-    expect(today1.today_units).toHaveLength(2);
+    // Mặc định today_limit = 3; lộ trình giờ có > 3 unit nên đầy giới hạn.
+    expect(today1.today_units).toHaveLength(3);
     const familyUnit1 = today1.today_units[1];
     expect(familyUnit1?.locked).toBe(false);
     expect(familyUnit1?.adult_note).toBe("Ghi chú riêng cho bố mẹ");

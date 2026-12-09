@@ -1,5 +1,6 @@
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
+import { ACCESS_TIER_RANK, CURRICULUM_CATALOG } from "@mindkid/curriculum";
 import {
   CHILD_STATUS,
   childProfiles,
@@ -312,7 +313,7 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
     });
     const allResult = await explorePlayHandler(allUnitsCall.event);
     expect(allUnitsCall.res.getHeader("cache-control")).toBe("no-store");
-    expect(allResult.total_units_count).toBe(19);
+    expect(allResult.total_units_count).toBe(CURRICULUM_CATALOG.units.length);
     expect(allResult.applied_filter).toEqual({
       theme: null,
       domain: null,
@@ -324,6 +325,24 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
     expect(allResult.filter_options.activity_kinds.length).toBeGreaterThan(0);
     expect(allResult.filter_options.age_stages.length).toBe(4);
 
+    const catalogUnits = CURRICULUM_CATALOG.units;
+    const activityKindByKey = new Map(
+      CURRICULUM_CATALOG.activities.map((activity) => [
+        activity.key,
+        activity.kind,
+      ])
+    );
+    const unitKeysWhere = (
+      predicate: (unit: (typeof catalogUnits)[number]) => boolean
+    ): string[] => catalogUnits.filter(predicate).map((unit) => unit.key);
+    const hasKind = (
+      unit: (typeof catalogUnits)[number],
+      kind: string
+    ): boolean =>
+      unit.activity_keys.some(
+        (activityKey) => activityKindByKey.get(activityKey) === kind
+      );
+
     // 2-year-old child can freely browse pre-k-5-6 units (no age lock)
     const preKFilterCall = createApiEvent({
       method: "GET",
@@ -334,16 +353,13 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
     });
     const preKResult = await explorePlayHandler(preKFilterCall.event);
     expect(preKResult.applied_filter.age_stage).toBe("pre-k-5-6");
-    expect(preKResult.units.map((u) => u.unit.key)).toEqual([
-      "prek-vietnamese-letters-garden",
-      "prek-heritage-story-standard",
-      "prek-traffic-logic-premium",
-      "prek-think-robot-grid",
-      "prek-letters-tones-blend",
-      "prek-garden-free-draw",
-      "prek-dialogue-ai-and-feelings",
-      "prek-observe-folk-rhymes-standard",
-    ]);
+    const expected_preKResult = unitKeysWhere(
+      (unit) => unit.age_stage === "pre-k-5-6"
+    );
+    expect(expected_preKResult.length).toBeGreaterThan(0);
+    expect(preKResult.units.map((u) => u.unit.key)).toEqual(
+      expected_preKResult
+    );
 
     // Filter by theme
     const themeResult = await explorePlayHandler(
@@ -355,11 +371,13 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
         activeChildUuid: toddlerChildAUuid,
       }).event
     );
-    expect(themeResult.units.map((u) => u.unit.key)).toEqual([
-      "mam-animals-voices",
-      "toddler-think-story-duck",
-      "mam-think-puzzle-rhyme",
-    ]);
+    const expected_themeResult = unitKeysWhere(
+      (unit) => unit.theme_key === "animals-around"
+    );
+    expect(expected_themeResult.length).toBeGreaterThan(0);
+    expect(themeResult.units.map((u) => u.unit.key)).toEqual(
+      expected_themeResult
+    );
 
     // Filter by domain
     const domainResult = await explorePlayHandler(
@@ -371,11 +389,13 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
         activeChildUuid: toddlerChildAUuid,
       }).event
     );
-    expect(domainResult.units.map((u) => u.unit.key)).toEqual([
-      "mam-animals-voices",
-      "prek-heritage-story-standard",
-      "choi-music-collage-studio",
-    ]);
+    const expected_domainResult = unitKeysWhere((unit) =>
+      unit.domain_keys.includes("music-rhythm")
+    );
+    expect(expected_domainResult.length).toBeGreaterThan(0);
+    expect(domainResult.units.map((u) => u.unit.key)).toEqual(
+      expected_domainResult
+    );
 
     // Filter by activity_kind
     const kindResult = await explorePlayHandler(
@@ -387,13 +407,13 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
         activeChildUuid: toddlerChildAUuid,
       }).event
     );
-    expect(kindResult.units.map((u) => u.unit.key)).toEqual([
-      "prek-heritage-story-standard",
-      "toddler-think-story-duck",
-      "mam-think-puzzle-rhyme",
-      "choi-think-garden-moon",
-      "prek-think-robot-grid",
-    ]);
+    const expected_kindResult = unitKeysWhere((unit) =>
+      hasKind(unit, "story-rhyme")
+    );
+    expect(expected_kindResult.length).toBeGreaterThan(0);
+    expect(kindResult.units.map((u) => u.unit.key)).toEqual(
+      expected_kindResult
+    );
 
     // Filter by activity_kind: hai kind phản tư mới (oracle là catalog, thứ tự theo sample-units)
     const inquiryResult = await explorePlayHandler(
@@ -405,12 +425,13 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
         activeChildUuid: toddlerChildAUuid,
       }).event
     );
-    expect(inquiryResult.units.map((u) => u.unit.key)).toEqual([
-      "mam-dialogue-turn-taking",
-      "choi-dialogue-share-and-tet",
-      "prek-dialogue-ai-and-feelings",
-      "prek-observe-folk-rhymes-standard",
-    ]);
+    const expected_inquiryResult = unitKeysWhere((unit) =>
+      hasKind(unit, "inquiry-dialogue")
+    );
+    expect(expected_inquiryResult.length).toBeGreaterThan(0);
+    expect(inquiryResult.units.map((u) => u.unit.key)).toEqual(
+      expected_inquiryResult
+    );
 
     const milestoneResult = await explorePlayHandler(
       createApiEvent({
@@ -421,12 +442,13 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
         activeChildUuid: toddlerChildAUuid,
       }).event
     );
-    expect(milestoneResult.units.map((u) => u.unit.key)).toEqual([
-      "mam-dialogue-turn-taking",
-      "choi-dialogue-share-and-tet",
-      "prek-dialogue-ai-and-feelings",
-      "prek-observe-folk-rhymes-standard",
-    ]);
+    const expected_milestoneResult = unitKeysWhere((unit) =>
+      hasKind(unit, "milestone-check")
+    );
+    expect(expected_milestoneResult.length).toBeGreaterThan(0);
+    expect(milestoneResult.units.map((u) => u.unit.key)).toEqual(
+      expected_milestoneResult
+    );
 
     // Combined filter: domain + age_stage
     const combinedResult = await explorePlayHandler(
@@ -444,9 +466,15 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       activity_kind: null,
       age_stage: "choi-4-5",
     });
-    expect(combinedResult.units.map((u) => u.unit.key)).toEqual([
-      "choi-water-float-sink",
-    ]);
+    const expected_combinedResult = unitKeysWhere(
+      (unit) =>
+        unit.domain_keys.includes("science-steam") &&
+        unit.age_stage === "choi-4-5"
+    );
+    expect(expected_combinedResult.length).toBeGreaterThan(0);
+    expect(combinedResult.units.map((u) => u.unit.key)).toEqual(
+      expected_combinedResult
+    );
   });
 
   it("strips locked unit payloads across login, standard, and premium tiers", async () => {
@@ -463,23 +491,33 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       }).event
     );
     expect(loginRes.user_access_tier).toBe("login");
-    expect(loginRes.total_units_count).toBe(19);
-    expect(loginRes.unlocked_units_count).toBe(15);
-    expect(loginRes.locked_units_count).toBe(4);
+    const totalUnits = CURRICULUM_CATALOG.units.length;
+    const tierLockedCount = (maxRank: number): number =>
+      CURRICULUM_CATALOG.units.filter(
+        (unit) => ACCESS_TIER_RANK[unit.access_tier] > maxRank
+      ).length;
+    const loginLockedCount = tierLockedCount(ACCESS_TIER_RANK.login);
+    expect(loginRes.total_units_count).toBe(totalUnits);
+    expect(loginRes.unlocked_units_count).toBe(totalUnits - loginLockedCount);
+    expect(loginRes.locked_units_count).toBe(loginLockedCount);
 
     const loginLocked = loginRes.units.filter((u) => u.locked);
-    expect(loginLocked.map((u) => u.unit.key)).toEqual([
-      "choi-shokuiku-veggie-standard",
-      "prek-heritage-story-standard",
-      "prek-traffic-logic-premium",
-      "prek-observe-folk-rhymes-standard",
-    ]);
+    const expectedLoginLockedKeys = CURRICULUM_CATALOG.units
+      .filter(
+        (unit) => ACCESS_TIER_RANK[unit.access_tier] > ACCESS_TIER_RANK.login
+      )
+      .map((unit) => unit.key);
+    expect(expectedLoginLockedKeys.length).toBeGreaterThan(0);
+    expect(loginLocked.map((u) => u.unit.key)).toEqual(expectedLoginLockedKeys);
     for (const lockedUnit of loginLocked) {
       assertNoStrippedPayloadLeaks(JSON.stringify(lockedUnit));
       expect(lockedUnit.required_tier).toBe(lockedUnit.unit.access_tier);
       for (const act of lockedUnit.activity_items) {
-        expect(act.locked).toBe(true);
-        expect(act.required_tier).toBe(act.access_tier);
+        // Khoá theo hạng của chính activity (unit khoá có thể chứa activity hạng thấp hơn).
+        const actLocked =
+          ACCESS_TIER_RANK[act.access_tier] > ACCESS_TIER_RANK.login;
+        expect(act.locked).toBe(actLocked);
+        expect(act.required_tier).toBe(actLocked ? act.access_tier : null);
       }
     }
 
@@ -512,8 +550,11 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       }).event
     );
     expect(standardRes.user_access_tier).toBe("standard");
-    expect(standardRes.unlocked_units_count).toBe(18);
-    expect(standardRes.locked_units_count).toBe(1);
+    const standardLockedCount = tierLockedCount(ACCESS_TIER_RANK.standard);
+    expect(standardRes.unlocked_units_count).toBe(
+      totalUnits - standardLockedCount
+    );
+    expect(standardRes.locked_units_count).toBe(standardLockedCount);
     const standardLocked = standardRes.units.filter((u) => u.locked);
     expect(standardLocked[0]?.unit.key).toBe("prek-traffic-logic-premium");
     expect(standardLocked[0]?.required_tier).toBe("premium");
@@ -548,7 +589,7 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       }).event
     );
     expect(premiumRes.user_access_tier).toBe("premium");
-    expect(premiumRes.unlocked_units_count).toBe(19);
+    expect(premiumRes.unlocked_units_count).toBe(totalUnits);
     expect(premiumRes.locked_units_count).toBe(0);
     for (const unitEntry of premiumRes.units) {
       expect(unitEntry.locked).toBe(false);

@@ -466,7 +466,12 @@ describe("Seam 3 — ActivityPlayer & Guest Curriculum UI", () => {
     const filteredCards = activeWrapper.findAll(
       '[data-testid^="free-unit-card-"]'
     );
-    expect(filteredCards).toHaveLength(1);
+    expect(filteredCards).toHaveLength(
+      CURRICULUM_CATALOG.units.filter(
+        (unit) =>
+          unit.age_stage === "toddler-2-3" && unit.access_tier === "free"
+      ).length
+    );
     expect(
       activeWrapper
         .get('[data-testid="try-free-unit-toddler-family-sounds"]')

@@ -85,7 +85,7 @@ export const FREE_SAMPLE_ACTIVITIES: readonly Activity[] = [
     key: "toddler-family-hug-real-world",
     title_vi: "Trò chơi chiếc ôm ấm áp",
     summary_vi:
-      "Hoạt động ngoài màn hình 3 phút giúp bé 2–3 tuổi gắn kết cảm xúc và nghe hiểu lời gọi.",
+      "Hoạt động ngoài màn hình 2 phút giúp bé 2–3 tuổi gắn kết cảm xúc và nghe hiểu lời gọi.",
     kind: "real-world",
     phase: "apply-reflect",
     domain_key: "sel-life-skills",
@@ -93,7 +93,7 @@ export const FREE_SAMPLE_ACTIVITIES: readonly Activity[] = [
     age_stage: "toddler-2-3",
     disposition_keys: ["empathy-agency", "curiosity"],
     access_tier: "free",
-    estimated_minutes: 3,
+    estimated_minutes: 2,
     cognitive_load: {
       object_count: 2,
       criteria_count: 1,
@@ -108,7 +108,7 @@ export const FREE_SAMPLE_ACTIVITIES: readonly Activity[] = [
       audio_cue: "breeze-gentle",
     },
     payload: {
-      duration_minutes: 4,
+      duration_minutes: 2,
       materials: [
         "Một chú gấu bông hoặc chiếc gối mềm",
         "Không gian ngồi thoải mái trên thảm",
@@ -240,7 +240,7 @@ export const FREE_SAMPLE_ACTIVITIES: readonly Activity[] = [
     age_stage: "mam-3-4",
     disposition_keys: ["creativity", "multiliteracy"],
     access_tier: "free",
-    estimated_minutes: 5,
+    estimated_minutes: 6,
     cognitive_load: {
       object_count: 3,
       criteria_count: 1,
@@ -390,7 +390,7 @@ export const FREE_SAMPLE_ACTIVITIES: readonly Activity[] = [
     age_stage: "choi-4-5",
     disposition_keys: ["curiosity", "reflectiveness", "growth-mindset"],
     access_tier: "free",
-    estimated_minutes: 8,
+    estimated_minutes: 10,
     cognitive_load: {
       object_count: 6,
       criteria_count: 2,
@@ -561,7 +561,7 @@ export const FREE_SAMPLE_ACTIVITIES: readonly Activity[] = [
     age_stage: "pre-k-5-6",
     disposition_keys: ["persistence", "reflectiveness", "curiosity"],
     access_tier: "free",
-    estimated_minutes: 10,
+    estimated_minutes: 12,
     cognitive_load: {
       object_count: 5,
       criteria_count: 2,

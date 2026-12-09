@@ -1,3 +1,4 @@
+import { RING_1_ACTIVITIES } from "#src/catalog/ring-1/index";
 import { EXPRESSIVE_SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities-expressive";
 import { FREE_SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities-free";
 import { LOCKED_SAMPLE_ACTIVITIES } from "#src/catalog/sample-activities-locked";
@@ -11,4 +12,5 @@ export const SAMPLE_ACTIVITIES: readonly Activity[] = [
   ...PLAYER_SAMPLE_ACTIVITIES,
   ...EXPRESSIVE_SAMPLE_ACTIVITIES,
   ...REFLECTIVE_SAMPLE_ACTIVITIES,
+  ...RING_1_ACTIVITIES,
 ];

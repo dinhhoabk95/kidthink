@@ -83,7 +83,7 @@ export const LOCKED_SAMPLE_ACTIVITIES: readonly Activity[] = [
     age_stage: "mam-3-4",
     disposition_keys: ["curiosity", "growth-mindset"],
     access_tier: "login",
-    estimated_minutes: 5,
+    estimated_minutes: 6,
     cognitive_load: {
       object_count: 3,
       criteria_count: 1,
@@ -327,7 +327,7 @@ export const LOCKED_SAMPLE_ACTIVITIES: readonly Activity[] = [
     age_stage: "pre-k-5-6",
     disposition_keys: ["persistence", "creativity", "reflectiveness"],
     access_tier: "premium",
-    estimated_minutes: 12,
+    estimated_minutes: 15,
     cognitive_load: {
       object_count: 6,
       criteria_count: 3,

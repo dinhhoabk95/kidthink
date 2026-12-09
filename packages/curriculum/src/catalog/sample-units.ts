@@ -1,3 +1,4 @@
+import { RING_1_UNITS } from "#src/catalog/ring-1/index";
 import type { LearningUnit } from "#src/schema/activity";
 
 export const SAMPLE_UNITS: readonly LearningUnit[] = [
@@ -13,7 +14,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["vietnamese-language", "sel-life-skills"],
     disposition_keys: ["curiosity", "empathy-agency"],
     access_tier: "free",
-    estimated_minutes: 6,
+    estimated_minutes: 5,
     activity_keys: [
       "toddler-family-explore-card",
       "toddler-family-hug-real-world",
@@ -39,7 +40,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["science-steam", "music-rhythm"],
     disposition_keys: ["curiosity", "creativity", "multiliteracy"],
     access_tier: "free",
-    estimated_minutes: 9,
+    estimated_minutes: 10,
     activity_keys: ["mam-animals-explore-card", "mam-animals-move-real-world"],
     adult_guidance_vi:
       "Khuyến khích bé vừa chạm nghe vừa bắt chước âm thanh, sau đó rời màn hình chơi vũ điệu động vật cùng cả nhà.",
@@ -62,7 +63,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["science-steam", "thinking-ef"],
     disposition_keys: ["curiosity", "growth-mindset", "reflectiveness"],
     access_tier: "free",
-    estimated_minutes: 13,
+    estimated_minutes: 15,
     activity_keys: ["choi-water-explore-card", "choi-water-lab-real-world"],
     adult_guidance_vi:
       "Luôn để bé nói lời dự đoán trước khi thả vật vào nước; đón nhận dự đoán sai như một phát hiện khoa học thú vị.",
@@ -85,7 +86,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["vietnamese-language", "mathematics", "science-steam"],
     disposition_keys: ["persistence", "multiliteracy", "reflectiveness"],
     access_tier: "free",
-    estimated_minutes: 16,
+    estimated_minutes: 18,
     activity_keys: ["prek-garden-explore-card", "prek-sprout-jar-real-world"],
     adult_guidance_vi:
       "Gợi ý bé phát âm rõ chữ cái đầu của từng bộ phận cây và kiên trì quan sát lọ hạt đậu xanh vào mỗi buổi sáng.",
@@ -110,7 +111,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["physical-health", "sel-life-skills"],
     disposition_keys: ["curiosity", "reflectiveness"],
     access_tier: "login",
-    estimated_minutes: 9,
+    estimated_minutes: 10,
     activity_keys: ["mam-senses-explore-card", "mam-senses-touch-real-world"],
     adult_guidance_vi:
       "Cùng bé gọi tên từng giác quan rồi thực hành nhận diện đồ vật bằng đôi tay khi nhắm mắt.",
@@ -185,7 +186,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["thinking-ef", "world-culture"],
     disposition_keys: ["persistence", "creativity", "reflectiveness"],
     access_tier: "premium",
-    estimated_minutes: 18,
+    estimated_minutes: 21,
     activity_keys: [
       "prek-traffic-explore-card",
       "prek-traffic-sign-real-world",
@@ -211,8 +212,8 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["thinking-ef", "vietnamese-language"],
     disposition_keys: ["curiosity", "empathy-agency"],
     access_tier: "login",
-    estimated_minutes: 6,
-    activity_keys: ["toddler-think-pick", "toddler-story-little-duck"],
+    estimated_minutes: 5,
+    activity_keys: ["toddler-story-little-duck", "toddler-think-pick"],
     adult_guidance_vi:
       "Ngồi cạnh bé, để bé tự thử và thử lại thoải mái; khen nỗ lực thay vì kết quả.",
     fallback: {
@@ -225,29 +226,47 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
   },
   {
     key: "mam-think-puzzle-rhyme",
-    title_vi: "Ghép Hình Và Đồng Dao Con Cò",
+    title_vi: "Ghép Đôi Và Đồng Dao Con Cò",
     summary_vi:
-      "Bé 3–4 tuổi chơi ghép đôi, lật thẻ, ghép hình rồi đọc đồng dao.",
+      "Bé 3–4 tuổi đọc đồng dao Con cò bé bé rồi chơi ghép đôi vật quen thuộc.",
     theme_key: "animals-around",
     age_stage: "mam-3-4",
     primary_domain_key: "thinking-ef",
     domain_keys: ["thinking-ef", "mathematics", "vietnamese-language"],
     disposition_keys: ["curiosity", "persistence"],
     access_tier: "login",
-    estimated_minutes: 12,
-    activity_keys: [
-      "mam-think-pair-match",
-      "mam-think-memory-cards",
-      "mam-think-shape-puzzle",
-      "mam-rhyme-con-co",
-    ],
+    estimated_minutes: 10,
+    activity_keys: ["mam-rhyme-con-co", "mam-think-pair-match"],
     adult_guidance_vi:
       "Ngồi cạnh bé, để bé tự thử và thử lại thoải mái; khen nỗ lực thay vì kết quả.",
     fallback: {
       svg_shape: "diamond",
       palette_token: "lavender-soft",
       symbol: "🧩",
-      label: "Ghép Hình Và Đồng Dao Con Cò",
+      label: "Ghép Đôi Và Đồng Dao Con Cò",
+      audio_cue: "chime-soft",
+    },
+  },
+  {
+    key: "mam-think-memory-shape-puzzle",
+    title_vi: "Lật Thẻ Và Ghép Hình",
+    summary_vi:
+      "Bé 3–4 tuổi chơi lật thẻ trí nhớ rồi ghép hình thành bức tranh.",
+    theme_key: "animals-around",
+    age_stage: "mam-3-4",
+    primary_domain_key: "thinking-ef",
+    domain_keys: ["thinking-ef", "mathematics"],
+    disposition_keys: ["curiosity", "persistence"],
+    access_tier: "login",
+    estimated_minutes: 9,
+    activity_keys: ["mam-think-memory-cards", "mam-think-shape-puzzle"],
+    adult_guidance_vi:
+      "Ngồi cạnh bé, để bé tự thử và thử lại thoải mái; khen nỗ lực thay vì kết quả.",
+    fallback: {
+      svg_shape: "diamond",
+      palette_token: "lavender-soft",
+      symbol: "🃏",
+      label: "Lật Thẻ Và Ghép Hình",
       audio_cue: "chime-soft",
     },
   },
@@ -261,11 +280,11 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["thinking-ef", "mathematics", "vietnamese-language"],
     disposition_keys: ["persistence", "reflectiveness"],
     access_tier: "login",
-    estimated_minutes: 14,
+    estimated_minutes: 15,
     activity_keys: [
+      "choi-story-moon-friend",
       "choi-think-sort-groups",
       "choi-think-sequence-pattern",
-      "choi-story-moon-friend",
     ],
     adult_guidance_vi:
       "Ngồi cạnh bé, để bé tự thử và thử lại thoải mái; khen nỗ lực thay vì kết quả.",
@@ -288,7 +307,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     disposition_keys: ["persistence", "creativity"],
     access_tier: "login",
     estimated_minutes: 14,
-    activity_keys: ["prek-think-grid-command", "prek-story-robot-friend"],
+    activity_keys: ["prek-story-robot-friend", "prek-think-grid-command"],
     adult_guidance_vi:
       "Ngồi cạnh bé, để bé tự thử và thử lại thoải mái; khen nỗ lực thay vì kết quả.",
     fallback: {
@@ -310,7 +329,7 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
     domain_keys: ["vietnamese-language"],
     disposition_keys: ["multiliteracy", "persistence"],
     access_tier: "login",
-    estimated_minutes: 18,
+    estimated_minutes: 20,
     activity_keys: [
       "prek-literacy-letter-a",
       "prek-literacy-tone-ma",
@@ -468,4 +487,5 @@ export const SAMPLE_UNITS: readonly LearningUnit[] = [
       audio_cue: "breeze-gentle",
     },
   },
+  ...RING_1_UNITS,
 ];

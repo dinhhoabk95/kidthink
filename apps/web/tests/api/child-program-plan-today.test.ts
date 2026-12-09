@@ -1,5 +1,6 @@
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
+import { CURRICULUM_CATALOG, getProgram } from "@mindkid/curriculum";
 import {
   CHILD_STATUS,
   childProfiles,
@@ -484,8 +485,53 @@ describe("Child Program Plan & Today Play API (Ticket 02 — Seam 2)", () => {
     );
     expect(freeUnit?.locked).toBe(false);
 
-    const lockedStandard = loginToday.today_units.find(
-      (u) => u.unit.key === "prek-heritage-story-standard"
+    // Lộ trình xếp unit free/login trước standard/premium: hoàn thành hết phần
+    // free/login để "hôm nay" chạm tới unit standard bị khoá.
+    const blueprint = getProgram("pre-k-readiness-5-6");
+    expect(blueprint).toBeDefined();
+    const unitByKey = new Map(
+      CURRICULUM_CATALOG.units.map((unit) => [unit.key, unit])
+    );
+    const standardUnitKey = (blueprint?.unit_keys ?? []).find(
+      (key) => unitByKey.get(key)?.access_tier === "standard"
+    );
+    expect(standardUnitKey).toBeDefined();
+    const standardIndex = (blueprint?.unit_keys ?? []).indexOf(
+      standardUnitKey ?? ""
+    );
+    for (const unitKey of (blueprint?.unit_keys ?? []).slice(
+      0,
+      standardIndex
+    )) {
+      for (const activityKey of unitByKey.get(unitKey)?.activity_keys ?? []) {
+        await recordProgressHandler(
+          createApiEvent({
+            method: "POST",
+            path: `/api/users/children/${childA2Uuid}/progress`,
+            userId: userAId,
+            params: { uuid: childA2Uuid },
+            body: {
+              unit_key: unitKey,
+              activity_key: activityKey,
+              status: "completed",
+            },
+            activeChildUuid: childA2Uuid,
+          }).event
+        );
+      }
+    }
+
+    const laterToday = await todayPlayHandler(
+      createApiEvent({
+        method: "GET",
+        path: `/api/users/children/${childA2Uuid}/play/today`,
+        userId: userAId,
+        params: { uuid: childA2Uuid },
+        activeChildUuid: childA2Uuid,
+      }).event
+    );
+    const lockedStandard = laterToday.today_units.find(
+      (u) => u.unit.key === standardUnitKey
     );
     expect(lockedStandard?.locked).toBe(true);
     expect(lockedStandard?.required_tier).toBe("standard");

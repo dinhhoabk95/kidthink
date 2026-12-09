@@ -341,6 +341,7 @@ describe("ProgramCustomizer component", () => {
     expect(sentBody.patch.reordered_unit_keys).toEqual([
       secondUnitKey,
       firstUnitKey,
+      ...(PROGRAMS[0]?.unit_keys.slice(2) ?? []),
     ]);
     expect(sentBody.patch.hidden_unit_keys).toEqual([]);
     expect(sentBody.patch.swapped_activities[firstUnitKey]).toEqual({

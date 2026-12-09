@@ -32,6 +32,7 @@ import {
   ThinkPlayItemSchema,
   validateCatalog,
 } from "#src/index";
+import type { LearningUnit } from "#src/schema/activity";
 
 describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate", () => {
   it("validates 100% of default CURRICULUM_CATALOG with zero issues", () => {
@@ -1093,11 +1094,13 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
     type LiteracyAct = Extract<Activity, { kind: "literacy-trace" }>;
     type CreativeAct = Extract<Activity, { kind: "creative-lab" }>;
 
+    // Fixture cố ý dùng âm tiết mẫu "ma" trùng literacy thật; luật trùng đích
+    // có test riêng (DUPLICATE_LITERACY_TARGET) nên ở đây bỏ khỏi kết quả.
     const checkLiteracy = (
       payload: LiteracyAct["payload"],
       ageStage: LiteracyAct["age_stage"] = "pre-k-5-6"
-    ) =>
-      validateCatalog({
+    ) => {
+      const result = validateCatalog({
         ...CURRICULUM_CATALOG,
         activities: [
           ...CURRICULUM_CATALOG.activities,
@@ -1124,6 +1127,13 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
           },
         ],
       });
+      return {
+        ...result,
+        issues: result.issues.filter(
+          (issue) => issue.code !== "DUPLICATE_LITERACY_TARGET"
+        ),
+      };
+    };
 
     const checkCreative = (
       payload: CreativeAct["payload"],
@@ -1630,18 +1640,20 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
       const creative = CURRICULUM_CATALOG.activities.filter(
         (a): a is CreativeAct => a.kind === "creative-lab"
       );
-      expect(literacy.map((a) => a.payload.mode).sort()).toEqual([
-        "letter-recognition",
-        "stroke-trace",
-        "syllable-blend",
-        "tone-mark",
-      ]);
+      expect([...new Set(literacy.map((a) => a.payload.mode))].sort()).toEqual(
+        expect.arrayContaining([
+          "letter-recognition",
+          "stroke-trace",
+          "syllable-blend",
+          "tone-mark",
+        ])
+      );
       expect(literacy.every((a) => a.age_stage === "pre-k-5-6")).toBe(true);
-      expect(creative.map((a) => a.payload.studio).sort()).toEqual([
-        "collage-mix",
-        "free-draw",
-        "music-pad",
-      ]);
+      expect(
+        [...new Set(creative.map((a) => a.payload.studio))].sort()
+      ).toEqual(
+        expect.arrayContaining(["collage-mix", "free-draw", "music-pad"])
+      );
       expect(new Set(creative.map((a) => a.age_stage)).size).toBeGreaterThan(1);
       const usedKeys = new Set(
         CURRICULUM_CATALOG.units.flatMap((u) => u.activity_keys)
@@ -1961,6 +1973,275 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
         expect(usedKeys.has(activity.key)).toBe(true);
       }
       expect(validateCatalog().issues).toEqual([]);
+    });
+  });
+  describe("luật cấp unit trong validateCatalog (UNIT_PHASE_ORDER / UNIT_STAGE_MISMATCH / UNIT_TIER_BELOW_ACTIVITY)", () => {
+    const issueCodes = (catalog: CurriculumCatalog): string[] =>
+      validateCatalog(catalog).issues.map((issue) => issue.code);
+
+    const activityOf = (key: string): Activity => {
+      const found = CURRICULUM_CATALOG.activities.find((a) => a.key === key);
+      if (!found) {
+        throw new Error(`fixture: thiếu activity ${key}`);
+      }
+      return found;
+    };
+
+    const replaceUnit = (
+      unitKey: string,
+      patch: Partial<LearningUnit>
+    ): CurriculumCatalog => ({
+      ...CURRICULUM_CATALOG,
+      units: CURRICULUM_CATALOG.units.map((unit) =>
+        unit.key === unitKey ? { ...unit, ...patch } : unit
+      ),
+    });
+
+    it("catalog gốc không dính mã luật cấp unit", () => {
+      const codes = issueCodes(CURRICULUM_CATALOG);
+      expect(codes).not.toContain("UNIT_PHASE_ORDER");
+      expect(codes).not.toContain("UNIT_STAGE_MISMATCH");
+      expect(codes).not.toContain("UNIT_TIER_BELOW_ACTIVITY");
+      expect(codes).not.toContain("UNIT_MINUTES_MISMATCH");
+      expect(codes).not.toContain("UNIT_MINUTES_OVER_SESSION");
+      expect(codes).not.toContain("KIND_PHASE_MISMATCH");
+      expect(codes).not.toContain("REAL_WORLD_DURATION_MISMATCH");
+      expect(codes).not.toContain("DUPLICATE_LITERACY_TARGET");
+    });
+
+    it("UNIT_PHASE_ORDER khi activity_keys của unit đảo thứ tự phase", () => {
+      const unit = CURRICULUM_CATALOG.units.find(
+        (u) =>
+          new Set(u.activity_keys.map((key) => activityOf(key).phase)).size > 1
+      );
+      expect(unit).toBeDefined();
+      if (!unit) {
+        return;
+      }
+      const catalog = replaceUnit(unit.key, {
+        activity_keys: [...unit.activity_keys].reverse(),
+      });
+      expect(issueCodes(catalog)).toContain("UNIT_PHASE_ORDER");
+    });
+
+    it("UNIT_STAGE_MISMATCH khi activity khác nấc tuổi với unit", () => {
+      const unit = CURRICULUM_CATALOG.units[0];
+      const activityKey = unit?.activity_keys[0];
+      expect(unit && activityKey).toBeTruthy();
+      if (!(unit && activityKey)) {
+        return;
+      }
+      const otherStage = unit.age_stage === "mam-3-4" ? "choi-4-5" : "mam-3-4";
+      const catalog: CurriculumCatalog = {
+        ...CURRICULUM_CATALOG,
+        activities: CURRICULUM_CATALOG.activities.map((a) =>
+          a.key === activityKey ? { ...a, age_stage: otherStage } : a
+        ),
+      };
+      expect(issueCodes(catalog)).toContain("UNIT_STAGE_MISMATCH");
+    });
+
+    it("UNIT_TIER_BELOW_ACTIVITY khi unit free chứa activity hạng cao hơn", () => {
+      const unit = CURRICULUM_CATALOG.units.find((u) =>
+        u.activity_keys.some((key) => activityOf(key).access_tier !== "free")
+      );
+      expect(unit).toBeDefined();
+      if (!unit) {
+        return;
+      }
+      const catalog = replaceUnit(unit.key, { access_tier: "free" });
+      expect(issueCodes(catalog)).toContain("UNIT_TIER_BELOW_ACTIVITY");
+    });
+
+    const withMinutes = (
+      minutesByActivity: ReadonlyMap<string, number>,
+      unitKey: string,
+      unitMinutes: number
+    ): CurriculumCatalog => ({
+      ...CURRICULUM_CATALOG,
+      activities: CURRICULUM_CATALOG.activities.map((activity) => {
+        const minutes = minutesByActivity.get(activity.key);
+        return minutes === undefined
+          ? activity
+          : { ...activity, estimated_minutes: minutes };
+      }),
+      units: CURRICULUM_CATALOG.units.map((unit) =>
+        unit.key === unitKey
+          ? { ...unit, estimated_minutes: unitMinutes }
+          : unit
+      ),
+    });
+
+    it("UNIT_MINUTES_MISMATCH khi estimated_minutes của unit khác tổng activity", () => {
+      const unit = CURRICULUM_CATALOG.units[0];
+      expect(unit).toBeDefined();
+      if (!unit) {
+        return;
+      }
+      const catalog = replaceUnit(unit.key, {
+        estimated_minutes: unit.estimated_minutes + 1,
+      });
+      expect(issueCodes(catalog)).toContain("UNIT_MINUTES_MISMATCH");
+    });
+
+    it("UNIT_MINUTES_OVER_SESSION khi tổng phút vượt trần phiên của nấc (dù unit khai đúng tổng)", () => {
+      const unit = CURRICULUM_CATALOG.units.find(
+        (u) => u.age_stage === "toddler-2-3"
+      );
+      expect(unit).toBeDefined();
+      if (!unit) {
+        return;
+      }
+      const ceiling = AGE_STAGES.find((stage) => stage.key === unit.age_stage)
+        ?.session_minutes_range[1];
+      expect(ceiling).toBeDefined();
+      if (ceiling === undefined) {
+        return;
+      }
+      const minutesByActivity = new Map<string, number>();
+      unit.activity_keys.forEach((key, index) => {
+        minutesByActivity.set(key, index === 0 ? ceiling + 1 : 1);
+      });
+      const total = ceiling + 1 + (unit.activity_keys.length - 1);
+      const codes = validateCatalog(
+        withMinutes(minutesByActivity, unit.key, total)
+      )
+        .issues.filter((issue) => issue.message.includes(`"${unit.key}"`))
+        .map((issue) => issue.code);
+      expect(codes).toContain("UNIT_MINUTES_OVER_SESSION");
+      expect(codes).not.toContain("UNIT_MINUTES_MISMATCH");
+    });
+
+    it("core programs: unit free/login đứng trước mọi unit standard/premium", () => {
+      const tierOf = (key: string): number => {
+        const found = CURRICULUM_CATALOG.units.find((u) => u.key === key);
+        return found &&
+          found.access_tier !== "free" &&
+          found.access_tier !== "login"
+          ? 1
+          : 0;
+      };
+      for (const program of PROGRAMS.filter((p) => p.group === "core")) {
+        const flags = program.unit_keys.map(tierOf);
+        const firstPaid = flags.indexOf(1);
+        if (firstPaid !== -1) {
+          expect(
+            flags.slice(firstPaid).every((flag) => flag === 1),
+            `chương trình "${program.key}"`
+          ).toBe(true);
+        }
+      }
+    });
+
+    it("UNIT_MINUTES_OVER_SESSION đọc trần phiên từ catalog truyền vào, không từ AGE_STAGES toàn cục", () => {
+      const withCeiling = (
+        stageKey: string,
+        ceiling: number
+      ): CurriculumCatalog => ({
+        ...CURRICULUM_CATALOG,
+        age_stages: CURRICULUM_CATALOG.age_stages.map((stage) =>
+          stage.key === stageKey
+            ? { ...stage, session_minutes_range: [3, ceiling] }
+            : stage
+        ),
+      });
+      const overToddler = validateCatalog(withCeiling("toddler-2-3", 4))
+        .issues.filter((issue) => issue.code === "UNIT_MINUTES_OVER_SESSION")
+        .map((issue) => issue.message);
+      expect(overToddler.length).toBeGreaterThan(0);
+      const relaxed = validateCatalog(withCeiling("pre-k-5-6", 30)).issues;
+      expect(
+        relaxed.filter((issue) => issue.code === "UNIT_MINUTES_OVER_SESSION")
+      ).toEqual([]);
+    });
+
+    it("REAL_WORLD_DURATION_MISMATCH khi payload.duration_minutes khác estimated_minutes", () => {
+      const activity = CURRICULUM_CATALOG.activities.find(
+        (a) => a.kind === "real-world"
+      );
+      expect(activity).toBeDefined();
+      if (activity?.kind !== "real-world") {
+        return;
+      }
+      const catalog: CurriculumCatalog = {
+        ...CURRICULUM_CATALOG,
+        activities: CURRICULUM_CATALOG.activities.map((a) =>
+          a.key === activity.key && a.kind === "real-world"
+            ? {
+                ...a,
+                payload: {
+                  ...a.payload,
+                  duration_minutes: a.estimated_minutes + 1,
+                },
+              }
+            : a
+        ),
+      };
+      expect(issueCodes(catalog)).toContain("REAL_WORLD_DURATION_MISMATCH");
+    });
+
+    it("KIND_PHASE_MISMATCH khi explore-card không ở phase discover", () => {
+      const activity = CURRICULUM_CATALOG.activities.find(
+        (a) => a.kind === "explore-card"
+      );
+      expect(activity).toBeDefined();
+      if (!activity) {
+        return;
+      }
+      const catalog: CurriculumCatalog = {
+        ...CURRICULUM_CATALOG,
+        activities: CURRICULUM_CATALOG.activities.map((a) =>
+          a.key === activity.key ? { ...a, phase: "play-create" } : a
+        ),
+      };
+      expect(issueCodes(catalog)).toContain("KIND_PHASE_MISMATCH");
+    });
+
+    it("KIND_PHASE_MISMATCH khi milestone-check không ở phase apply-reflect", () => {
+      const activity = CURRICULUM_CATALOG.activities.find(
+        (a) => a.kind === "milestone-check"
+      );
+      expect(activity).toBeDefined();
+      if (!activity) {
+        return;
+      }
+      const catalog: CurriculumCatalog = {
+        ...CURRICULUM_CATALOG,
+        activities: CURRICULUM_CATALOG.activities.map((a) =>
+          a.key === activity.key ? { ...a, phase: "discover" } : a
+        ),
+      };
+      expect(issueCodes(catalog)).toContain("KIND_PHASE_MISMATCH");
+    });
+
+    it("DUPLICATE_LITERACY_TARGET khi hai literacy-trace cùng (mode, đích)", () => {
+      const toneActivities = CURRICULUM_CATALOG.activities.filter(
+        (a) => a.kind === "literacy-trace" && a.payload.mode === "tone-mark"
+      );
+      const [first, second] = toneActivities;
+      expect(first && second).toBeTruthy();
+      if (
+        !(first && second) ||
+        first.kind !== "literacy-trace" ||
+        first.payload.mode !== "tone-mark"
+      ) {
+        return;
+      }
+      const duplicatedSyllable = first.payload.base_syllable;
+      const catalog: CurriculumCatalog = {
+        ...CURRICULUM_CATALOG,
+        activities: CURRICULUM_CATALOG.activities.map((a) =>
+          a.key === second.key &&
+          a.kind === "literacy-trace" &&
+          a.payload.mode === "tone-mark"
+            ? {
+                ...a,
+                payload: { ...a.payload, base_syllable: duplicatedSyllable },
+              }
+            : a
+        ),
+      };
+      expect(issueCodes(catalog)).toContain("DUPLICATE_LITERACY_TARGET");
     });
   });
 });
