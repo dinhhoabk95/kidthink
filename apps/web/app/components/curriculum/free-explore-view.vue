@@ -79,6 +79,7 @@
 
       <ActivityPlayer
         back-label="Khám phá tự do"
+        :child-uuid="childUuid"
         :initial-activity-key="selectedActivityKey"
         :initial-completed-activity-keys="completedKeysForSelected"
         :is-guest="false"

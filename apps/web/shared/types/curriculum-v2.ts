@@ -264,3 +264,26 @@ export interface DeleteUserProgramResponse {
   readonly deleted_uuid: string;
   readonly quota: UserProgramQuotaDto;
 }
+
+export type MilestoneLevelDto = "not_yet" | "with_prompt" | "confident";
+
+export interface MilestoneObservationDto {
+  readonly skill_key: string;
+  readonly activity_key: string | null;
+  readonly observation_key: string | null;
+  readonly behavior_vi: string | null;
+  /** `null` khi trạng thái DB (`emerging`) không có mức tương ứng ở UI v2. */
+  readonly level: MilestoneLevelDto | null;
+  readonly observed_at: string;
+  readonly note: string | null;
+}
+
+export interface RecordMilestoneObservationResponse {
+  readonly child_uuid: string;
+  readonly observation: MilestoneObservationDto;
+}
+
+export interface ListMilestoneObservationsResponse {
+  readonly child_uuid: string;
+  readonly observations: readonly MilestoneObservationDto[];
+}

@@ -266,7 +266,21 @@
         @complete="handleActivityComplete"
       />
 
-      <!-- Fallback sạch cho các thể loại hoạt động chưa mở ở Ticket 01 -->
+      <InquiryDialogueActivity
+        v-else-if="currentActivity.kind === 'inquiry-dialogue'"
+        :activity="currentActivity"
+        @complete="handleActivityComplete"
+      />
+
+      <MilestoneCheckActivity
+        v-else-if="currentActivity.kind === 'milestone-check'"
+        :activity="currentActivity"
+        :child-uuid="childUuid"
+        :is-guest="isGuest"
+        @complete="handleActivityComplete"
+      />
+
+      <!-- Fallback sạch cho thể loại hoạt động lạ (API / client cũ) — US-29: không bao giờ màn trắng -->
       <section
         aria-label="Hoạt động đang được hoàn thiện"
         class="bg-surface-0 border-4 border-brand-200 rounded-3xl p-6 sm:p-8 text-center space-y-5"
@@ -276,14 +290,14 @@
         <div
           class="w-20 h-20 rounded-3xl bg-brand-50 border-3 border-brand-200 mx-auto flex items-center justify-center text-4xl select-none fallback-symbol"
         >
-          {{ currentActivity.fallback.symbol }}
+          {{ fallbackView.symbol }}
         </div>
         <div class="space-y-2 max-w-xl mx-auto">
           <h2 class="font-heading text-2xl font-bold text-surface-900">
-            {{ currentActivity.title_vi }}
+            {{ fallbackView.title }}
           </h2>
           <p class="text-base leading-relaxed text-surface-700">
-            {{ currentActivity.summary_vi }}
+            {{ fallbackView.summary }}
           </p>
           <p class="text-base leading-relaxed text-brand-700 font-semibold">
             Thể loại hoạt động này đang được chuẩn bị ở đợt nâng cấp kế tiếp. Bé
@@ -294,7 +308,7 @@
           class="min-h-16 min-w-16 px-7 py-4 rounded-2xl border-[3px] border-cta-700 bg-cta text-surface-0 font-heading text-lg font-bold inline-flex items-center justify-center gap-2 transition-transform duration-150 active:translate-y-1 cursor-pointer"
           data-testid="unsupported-activity-continue-btn"
           type="button"
-          @click="handleActivityComplete(currentActivity.key)"
+          @click="handleActivityComplete(fallbackView.key)"
         >
           <span>Tiếp tục</span>
           <UIcon
@@ -317,7 +331,9 @@
   import { computed, ref, watch } from "vue";
   import CreativeLabActivity from "~/components/curriculum/creative-lab-activity.vue";
   import ExploreCardActivity from "~/components/curriculum/explore-card-activity.vue";
+  import InquiryDialogueActivity from "~/components/curriculum/inquiry-dialogue-activity.vue";
   import LiteracyTraceActivity from "~/components/curriculum/literacy-trace-activity.vue";
+  import MilestoneCheckActivity from "~/components/curriculum/milestone-check-activity.vue";
   import RealWorldActivity from "~/components/curriculum/real-world-activity.vue";
   import StoryRhymeActivity from "~/components/curriculum/story-rhyme-activity.vue";
   import ThinkPlayActivity from "~/components/curriculum/think-play-activity.vue";
@@ -334,6 +350,7 @@
     defineProps<{
       unit: HydratedLearningUnit;
       isGuest?: boolean;
+      childUuid?: string | null;
       backTo?: string;
       backLabel?: string;
       adultNote?: string | null;
@@ -344,6 +361,7 @@
     }>(),
     {
       isGuest: true,
+      childUuid: null,
       backTo: "/curriculum",
       backLabel: "Danh sách bài",
       adultNote: null,
@@ -392,6 +410,24 @@
   const currentActivity = computed<Activity | undefined>(
     () => props.unit.activities[currentStepIndex.value]
   );
+
+  interface FallbackView {
+    key: string;
+    summary: string;
+    symbol: string;
+    title: string;
+  }
+
+  /** Đọc qua computed riêng để không bị thu hẹp về `never` khi mọi kind đã được xử lý. */
+  const fallbackView = computed<FallbackView>(() => {
+    const raw = props.unit.activities[currentStepIndex.value];
+    return {
+      key: raw?.key ?? "",
+      summary: raw?.summary_vi ?? "",
+      symbol: raw?.fallback?.symbol ?? "✨",
+      title: raw?.title_vi ?? "",
+    };
+  });
 
   watch(
     () =>

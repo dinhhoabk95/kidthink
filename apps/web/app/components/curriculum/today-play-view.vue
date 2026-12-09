@@ -119,6 +119,7 @@
         back-label="Hôm nay của bé"
         v-if="!selectedUnit.locked"
         :adult-note="selectedUnit.adult_note"
+        :child-uuid="childUuid"
         :initial-completed-activity-keys="completedKeysForSelected"
         :is-guest="false"
         :unit="selectedUnit.unit"

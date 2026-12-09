@@ -307,15 +307,34 @@ export const CreativeLabPayloadSchema = z.discriminatedUnion("studio", [
 export type CreativeLabPayload = z.infer<typeof CreativeLabPayloadSchema>;
 export type CreativeLabStudio = CreativeLabPayload["studio"];
 
+export const INQUIRY_DIALOGUE_FOCUSES = [
+  "p4c",
+  "sel",
+  "show-tell",
+  "media-literacy",
+] as const;
+export const InquiryDialogueFocusSchema = z.enum(INQUIRY_DIALOGUE_FOCUSES);
+export type InquiryDialogueFocus = z.infer<typeof InquiryDialogueFocusSchema>;
+
 export const InquiryDialoguePayloadSchema = z.object({
   scenario_vi: z.string().trim().min(1),
-  open_questions: z.array(z.string().trim().min(1)).min(2),
-  thought_starters: z.array(z.string().trim().min(1)).min(2),
+  focus: InquiryDialogueFocusSchema,
+  scene_symbols: z.array(z.string().trim().min(1)).min(1).max(4),
+  open_questions: z.array(z.string().trim().min(1)).length(3),
+  thought_starters: z.array(z.string().trim().min(1)).min(2).max(4),
   adult_facilitation_tip_vi: z.string().trim().min(1),
+  closing_message_vi: z.string().trim().min(1),
 });
 export type InquiryDialoguePayload = z.infer<
   typeof InquiryDialoguePayloadSchema
 >;
+
+export const MILESTONE_LEVELS = [
+  "not_yet",
+  "with_prompt",
+  "confident",
+] as const;
+export type MilestoneLevel = (typeof MILESTONE_LEVELS)[number];
 
 export const MilestoneObservationItemSchema = z.object({
   observation_key: SlugKeySchema,
@@ -332,7 +351,7 @@ export type MilestoneObservationItem = z.infer<
 
 export const MilestoneCheckPayloadSchema = z.object({
   domain_context_vi: z.string().trim().min(1),
-  observations: z.array(MilestoneObservationItemSchema).min(1),
+  observations: z.array(MilestoneObservationItemSchema).min(1).max(3),
 });
 export type MilestoneCheckPayload = z.infer<typeof MilestoneCheckPayloadSchema>;
 
@@ -403,6 +422,13 @@ export const MilestoneCheckActivitySchema = ActivityBaseSchema.extend({
 export type MilestoneCheckActivity = z.infer<
   typeof MilestoneCheckActivitySchema
 >;
+
+export function buildMilestoneSkillKey(
+  activity: Pick<MilestoneCheckActivity, "domain_key" | "strand_key">,
+  observationKey: string
+): string {
+  return `${activity.domain_key}.${activity.strand_key}.${observationKey}`;
+}
 
 export const ActivitySchema = z.discriminatedUnion("kind", [
   ExploreCardActivitySchema,

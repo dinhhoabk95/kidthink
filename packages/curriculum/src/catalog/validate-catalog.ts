@@ -1,5 +1,8 @@
 import { CURRICULUM_CATALOG } from "#src/catalog/registry";
-import { validatePlayerActivityPayloads } from "#src/catalog/validate-player-payloads";
+import {
+  validateMilestoneSkillKeyUniqueness,
+  validatePlayerActivityPayloads,
+} from "#src/catalog/validate-player-payloads";
 import type { CatalogValidationIssue } from "#src/catalog/validation-issue";
 import {
   type Activity,
@@ -445,6 +448,7 @@ export function validateCatalog(
   catalog.activities.forEach((activity, index) => {
     validateActivity(activity, index, registry, issues);
   });
+  validateMilestoneSkillKeyUniqueness(catalog.activities, issues);
   catalog.units.forEach((unit, index) => {
     validateUnit(unit, index, registry, issues);
   });

@@ -3,13 +3,23 @@ import type {
   Activity,
   CreativeLabActivity,
   GridCoord,
+  InquiryDialogueActivity,
   LiteracyTraceActivity,
+  MilestoneCheckActivity,
   StoryRhymeActivity,
   ThinkPlayActivity,
   ThinkPlayGridConfig,
   ThinkPlayItem,
 } from "#src/schema/activity";
+import { buildMilestoneSkillKey } from "#src/schema/activity";
 import type { AgeStageDefinition } from "#src/schema/registry";
+
+// Sao chép từ `SKILL_KEY_PATTERN` ở packages/shared/src/milestone-observation.ts
+// (curriculum không được import @mindkid/shared). Đổi một nơi phải đổi nơi kia.
+const MILESTONE_SKILL_SEGMENT = "[a-z]+(?:-[a-z]+)*";
+const MILESTONE_SKILL_KEY_PATTERN = new RegExp(
+  `^${MILESTONE_SKILL_SEGMENT}(?:\\.${MILESTONE_SKILL_SEGMENT}){2}$`
+);
 
 function checkUniqueStringKeys(
   keys: readonly string[],
@@ -688,6 +698,115 @@ function validateCreativeLabPayload(
   }
 }
 
+function normalizeText(text: string): string {
+  return text.trim().normalize("NFC");
+}
+
+function validateInquiryDialoguePayload(
+  activity: InquiryDialogueActivity,
+  basePath: string,
+  stage: AgeStageDefinition | undefined,
+  issues: CatalogValidationIssue[]
+): void {
+  const { open_questions, thought_starters, scene_symbols } = activity.payload;
+  const seen = new Set<string>();
+  for (let i = 0; i < open_questions.length; i++) {
+    const question = normalizeText(open_questions[i] ?? "");
+    const path = `${basePath}.payload.open_questions[${i}]`;
+    if (seen.has(question)) {
+      issues.push({
+        code: "INVALID_INQUIRY_QUESTIONS",
+        path,
+        message: `Câu hỏi trùng nhau trong inquiry-dialogue "${activity.key}"`,
+      });
+    }
+    seen.add(question);
+    if (!question.endsWith("?")) {
+      issues.push({
+        code: "INVALID_INQUIRY_QUESTIONS",
+        path,
+        message: "Mỗi câu hỏi mở phải kết thúc bằng dấu ?",
+      });
+    }
+  }
+  const startersSeen = new Set<string>();
+  for (let i = 0; i < thought_starters.length; i++) {
+    const starter = normalizeText(thought_starters[i] ?? "");
+    if (startersSeen.has(starter)) {
+      issues.push({
+        code: "DUPLICATE_KEY",
+        path: `${basePath}.payload.thought_starters[${i}]`,
+        message: `Trùng thought_starter "${starter}" trong inquiry-dialogue "${activity.key}"`,
+      });
+    }
+    startersSeen.add(starter);
+  }
+  if (stage && scene_symbols.length > stage.max_objects) {
+    issues.push({
+      code: "COGNITIVE_CEILING_EXCEEDED",
+      path: `${basePath}.payload.scene_symbols`,
+      message: `Số scene_symbols (${scene_symbols.length}) vượt trần vật thể ${stage.max_objects} của nấc "${stage.key}"`,
+    });
+  }
+}
+
+function validateMilestoneCheckPayload(
+  activity: MilestoneCheckActivity,
+  basePath: string,
+  issues: CatalogValidationIssue[]
+): void {
+  const { observations } = activity.payload;
+  checkUniqueStringKeys(
+    observations.map((item) => item.observation_key),
+    `${basePath}.payload.observations`,
+    "observation_key",
+    `milestone-check "${activity.key}"`,
+    issues
+  );
+  for (let i = 0; i < observations.length; i++) {
+    const levels = observations[i]?.levels;
+    if (!levels) {
+      continue;
+    }
+    const texts = [
+      levels.not_yet_vi,
+      levels.with_prompt_vi,
+      levels.confident_vi,
+    ].map(normalizeText);
+    if (new Set(texts).size !== texts.length) {
+      issues.push({
+        code: "INVALID_MILESTONE_LEVELS",
+        path: `${basePath}.payload.observations[${i}].levels`,
+        message: "Ba mô tả mức quan sát trong một hành vi phải khác nhau",
+      });
+    }
+  }
+  for (let i = 0; i < observations.length; i++) {
+    const observation = observations[i];
+    if (!observation) {
+      continue;
+    }
+    const skillKey = buildMilestoneSkillKey(
+      activity,
+      observation.observation_key
+    );
+    if (!MILESTONE_SKILL_KEY_PATTERN.test(skillKey)) {
+      issues.push({
+        code: "INVALID_MILESTONE_SKILL_KEY",
+        path: `${basePath}.payload.observations[${i}].observation_key`,
+        message: `skill_key suy ra "${skillKey}" của milestone-check "${activity.key}" không khớp mẫu domain.strand.observation (mỗi đoạn chữ thường a-z, nối bằng "-", không chữ số)`,
+      });
+    }
+  }
+  if (activity.access_tier === "free") {
+    issues.push({
+      code: "MILESTONE_CHECK_REQUIRES_LOGIN",
+      path: `${basePath}.access_tier`,
+      message: `milestone-check "${activity.key}" cần đăng nhập để lưu quan sát, không được đặt access_tier "free"`,
+    });
+  }
+}
+
 export function validatePlayerActivityPayloads(
   activity: Activity,
   basePath: string,
@@ -702,5 +821,46 @@ export function validatePlayerActivityPayloads(
     validateLiteracyTracePayload(activity, basePath, issues);
   } else if (activity.kind === "creative-lab") {
     validateCreativeLabPayload(activity, basePath, stage, issues);
+  } else if (activity.kind === "inquiry-dialogue") {
+    validateInquiryDialoguePayload(activity, basePath, stage, issues);
+  } else if (activity.kind === "milestone-check") {
+    validateMilestoneCheckPayload(activity, basePath, issues);
   }
+}
+
+/**
+ * Khoá kỹ năng suy ra phải duy nhất trên toàn catalog: hai hoạt động cùng
+ * domain/strand/observation sẽ ghi đè quan sát của nhau.
+ */
+export function validateMilestoneSkillKeyUniqueness(
+  activities: readonly Activity[],
+  issues: CatalogValidationIssue[]
+): void {
+  const ownerBySkillKey = new Map<string, string>();
+  activities.forEach((activity, activityIndex) => {
+    if (activity.kind !== "milestone-check") {
+      return;
+    }
+    const localKeys = new Set<string>();
+    activity.payload.observations.forEach((observation, obsIndex) => {
+      const skillKey = buildMilestoneSkillKey(
+        activity,
+        observation.observation_key
+      );
+      if (localKeys.has(skillKey)) {
+        return; // trùng trong cùng hoạt động đã được checkUniqueStringKeys báo
+      }
+      localKeys.add(skillKey);
+      const owner = ownerBySkillKey.get(skillKey);
+      if (owner === undefined) {
+        ownerBySkillKey.set(skillKey, activity.key);
+      } else {
+        issues.push({
+          code: "DUPLICATE_KEY",
+          path: `activities[${activityIndex}].payload.observations[${obsIndex}].observation_key`,
+          message: `skill_key suy ra "${skillKey}" của "${activity.key}" trùng với "${owner}"`,
+        });
+      }
+    });
+  });
 }

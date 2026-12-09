@@ -5,6 +5,7 @@ import {
   ActivitySchema,
   AGE_STAGE_KEYS,
   AGE_STAGES,
+  buildMilestoneSkillKey,
   CreativeLabPayloadSchema,
   CURRICULUM_CATALOG,
   type CurriculumCatalog,
@@ -16,7 +17,10 @@ import {
   getProgram,
   getTheme,
   getUnit,
+  InquiryDialoguePayloadSchema,
   LiteracyTracePayloadSchema,
+  MILESTONE_LEVELS,
+  MilestoneCheckPayloadSchema,
   PROGRAMS,
   SAMPLE_UNITS,
   StoryRhymeEmotionChoiceSchema,
@@ -298,9 +302,12 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
         payload: {
           scenario_vi:
             "Ở góc đồ chơi chỉ còn 1 chiếc xe cứu hỏa mà cả hai bạn đều muốn chơi ngay.",
+          focus: "p4c",
+          scene_symbols: ["🚒", "🧒"],
           open_questions: [
             "Theo bé, có những cách nào để cả hai bạn đều thấy vui?",
             "Nếu là người đến sau, bé sẽ nói với bạn thế nào?",
+            "Bé thấy thế nào khi phải chờ đến lượt mình?",
           ],
           thought_starters: [
             "Chơi luân phiên theo đồng hồ cát",
@@ -308,6 +315,7 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
           ],
           adult_facilitation_tip_vi:
             "Lắng nghe trọn vẹn ý kiến của bé và tránh áp đặt một đáp án đúng duy nhất.",
+          closing_message_vi: "Cảm ơn bé đã chia sẻ suy nghĩ của mình nhé!",
         },
       },
       {
@@ -1639,6 +1647,317 @@ describe("Seam 1 — @mindkid/curriculum static registry & validateCatalog gate"
         CURRICULUM_CATALOG.units.flatMap((u) => u.activity_keys)
       );
       for (const activity of [...literacy, ...creative]) {
+        expect(usedKeys.has(activity.key)).toBe(true);
+      }
+      expect(validateCatalog().issues).toEqual([]);
+    });
+  });
+
+  describe("ticket 07 — inquiry-dialogue & milestone-check", () => {
+    const fb = {
+      svg_shape: "star" as const,
+      palette_token: "sky-blue" as const,
+      symbol: "⭐",
+      label: "Ngôi sao",
+      audio_cue: "chime-soft" as const,
+    };
+    type InquiryAct = Extract<Activity, { kind: "inquiry-dialogue" }>;
+    type MilestoneAct = Extract<Activity, { kind: "milestone-check" }>;
+
+    const inquiryPayload = (
+      overrides: Partial<InquiryAct["payload"]> = {}
+    ): InquiryAct["payload"] => ({
+      scenario_vi: "Hai bạn cùng muốn một món đồ chơi.",
+      focus: "p4c",
+      scene_symbols: ["🚒", "🧒"],
+      open_questions: [
+        "Theo bé, mình có thể làm gì để cả hai cùng vui?",
+        "Nếu là bạn nhỏ ấy, bé sẽ nói gì?",
+        "Bé thấy thế nào khi phải chờ?",
+      ],
+      thought_starters: ["Chơi luân phiên", "Chơi cùng nhau"],
+      adult_facilitation_tip_vi: "Lắng nghe trọn vẹn, không áp đặt đáp án.",
+      closing_message_vi: "Cảm ơn bé đã chia sẻ nhé!",
+      ...overrides,
+    });
+
+    const level = (suffix: string) => ({
+      not_yet_vi: `Chưa thấy ${suffix}`,
+      with_prompt_vi: `Cần nhắc ${suffix}`,
+      confident_vi: `Tự làm ${suffix}`,
+    });
+    const observation = (key: string, levels = level(key)) => ({
+      observation_key: key,
+      behavior_vi: `Hành vi ${key}`,
+      levels,
+    });
+    const milestonePayload = (
+      observations: MilestoneAct["payload"]["observations"],
+      domain_context_vi = "Quan sát nhẹ nhàng."
+    ): MilestoneAct["payload"] => ({ domain_context_vi, observations });
+
+    const checkInquiry = (
+      payload: InquiryAct["payload"],
+      ageStage: InquiryAct["age_stage"] = "choi-4-5"
+    ) =>
+      validateCatalog({
+        ...CURRICULUM_CATALOG,
+        activities: [
+          ...CURRICULUM_CATALOG.activities,
+          {
+            key: "gate-inquiry-sample",
+            title_vi: "Đối thoại mẫu",
+            summary_vi: "Kiểm cổng.",
+            kind: "inquiry-dialogue",
+            phase: "apply-reflect",
+            domain_key: "sel-life-skills",
+            strand_key: "p4c-tokkatsu",
+            age_stage: ageStage,
+            disposition_keys: ["reflectiveness"],
+            access_tier: "free",
+            estimated_minutes: 4,
+            cognitive_load: {
+              object_count: 2,
+              criteria_count: 1,
+              step_count: 2,
+              difficulty: 1,
+            },
+            fallback: fb,
+            payload,
+          },
+        ],
+      });
+
+    const checkMilestone = (
+      payload: MilestoneAct["payload"],
+      accessTier: MilestoneAct["access_tier"] = "login"
+    ) =>
+      validateCatalog({
+        ...CURRICULUM_CATALOG,
+        activities: [
+          ...CURRICULUM_CATALOG.activities,
+          {
+            key: "gate-milestone-sample",
+            title_vi: "Quan sát mẫu",
+            summary_vi: "Kiểm cổng.",
+            kind: "milestone-check",
+            phase: "apply-reflect",
+            domain_key: "thinking-ef",
+            strand_key: "planning-steps",
+            age_stage: "pre-k-5-6",
+            disposition_keys: ["persistence"],
+            access_tier: accessTier,
+            estimated_minutes: 2,
+            cognitive_load: {
+              object_count: 2,
+              criteria_count: 1,
+              step_count: 1,
+              difficulty: 1,
+            },
+            fallback: fb,
+            payload,
+          },
+        ],
+      });
+
+    const codes = (result: ReturnType<typeof validateCatalog>): string[] =>
+      result.issues.map((issue) => issue.code);
+
+    it("schema: inquiry cần đúng 3 câu hỏi, 1-4 scene_symbols, focus hợp lệ", () => {
+      expect(
+        InquiryDialoguePayloadSchema.safeParse(inquiryPayload()).success
+      ).toBe(true);
+      expect(
+        InquiryDialoguePayloadSchema.safeParse(
+          inquiryPayload({ open_questions: ["a?", "b?"] })
+        ).success
+      ).toBe(false);
+      expect(
+        InquiryDialoguePayloadSchema.safeParse(
+          inquiryPayload({ scene_symbols: [] })
+        ).success
+      ).toBe(false);
+      expect(
+        InquiryDialoguePayloadSchema.safeParse({
+          ...inquiryPayload(),
+          focus: "quiz",
+        }).success
+      ).toBe(false);
+      expect(
+        MilestoneCheckPayloadSchema.safeParse(
+          milestonePayload([
+            observation("obs-a"),
+            observation("obs-b"),
+            observation("obs-c"),
+            observation("obs-d"),
+          ])
+        ).success
+      ).toBe(false);
+      expect([...MILESTONE_LEVELS]).toEqual([
+        "not_yet",
+        "with_prompt",
+        "confident",
+      ]);
+    });
+
+    it("buildMilestoneSkillKey ghép domain.strand.observation", () => {
+      const activity = CURRICULUM_CATALOG.activities.find(
+        (a): a is MilestoneAct => a.kind === "milestone-check"
+      );
+      expect(activity).toBeDefined();
+      if (!activity) {
+        return;
+      }
+      const first = activity.payload.observations[0];
+      expect(first).toBeDefined();
+      if (!first) {
+        return;
+      }
+      expect(buildMilestoneSkillKey(activity, first.observation_key)).toBe(
+        `${activity.domain_key}.${activity.strand_key}.${first.observation_key}`
+      );
+    });
+
+    it("inquiry: câu hỏi không trùng và phải kết thúc bằng ?", () => {
+      expect(checkInquiry(inquiryPayload()).issues).toEqual([]);
+      expect(
+        codes(
+          checkInquiry(
+            inquiryPayload({
+              open_questions: ["Bé nghĩ sao?", " Bé nghĩ sao? ", "Vì sao vậy?"],
+            })
+          )
+        )
+      ).toContain("INVALID_INQUIRY_QUESTIONS");
+      expect(
+        codes(
+          checkInquiry(
+            inquiryPayload({
+              open_questions: ["Bé nghĩ sao?", "Hãy kể đi.", "Vì sao vậy?"],
+            })
+          )
+        )
+      ).toContain("INVALID_INQUIRY_QUESTIONS");
+    });
+
+    it("inquiry: thought_starters không trùng, scene_symbols không vượt trần nấc tuổi", () => {
+      expect(
+        codes(
+          checkInquiry(
+            inquiryPayload({ thought_starters: ["Chia sẻ", "Chia sẻ"] })
+          )
+        )
+      ).toContain("DUPLICATE_KEY");
+      expect(
+        codes(
+          checkInquiry(
+            inquiryPayload({ scene_symbols: ["🚒", "🧒", "🧸", "🌳"] }),
+            "toddler-2-3"
+          )
+        )
+      ).toContain("COGNITIVE_CEILING_EXCEEDED");
+    });
+
+    it("milestone: observation_key không trùng, 3 mô tả mức khác nhau", () => {
+      expect(
+        checkMilestone(
+          milestonePayload([observation("obs-a"), observation("obs-b")])
+        ).issues
+      ).toEqual([]);
+      expect(
+        codes(
+          checkMilestone(
+            milestonePayload([observation("obs-a"), observation("obs-a")])
+          )
+        )
+      ).toContain("DUPLICATE_KEY");
+      expect(
+        codes(
+          checkMilestone(
+            milestonePayload([
+              observation("obs-a", {
+                not_yet_vi: "Giống nhau",
+                with_prompt_vi: "Giống nhau",
+                confident_vi: "Khác",
+              }),
+            ])
+          )
+        )
+      ).toContain("INVALID_MILESTONE_LEVELS");
+    });
+
+    it("milestone: skill_key suy ra phải khớp mẫu của @mindkid/shared (không chữ số)", () => {
+      const result = checkMilestone(
+        milestonePayload([observation("obs-a"), observation("obs-2")])
+      );
+      expect(codes(result)).toContain("INVALID_MILESTONE_SKILL_KEY");
+      const bad = result.issues.filter(
+        (i) => i.code === "INVALID_MILESTONE_SKILL_KEY"
+      );
+      expect(bad).toHaveLength(1);
+      expect(bad[0]?.path).toContain("observations[1]");
+    });
+
+    it("milestone: skill_key suy ra phải duy nhất giữa các hoạt động trong catalog", () => {
+      const base = CURRICULUM_CATALOG.activities.find(
+        (a): a is MilestoneAct => a.kind === "milestone-check"
+      );
+      if (!base) {
+        throw new Error("thiếu mẫu milestone-check");
+      }
+      const firstObservation = base.payload.observations[0];
+      if (!firstObservation) {
+        throw new Error("mẫu milestone-check không có observation");
+      }
+      const clone: MilestoneAct = {
+        ...base,
+        key: "gate-milestone-duplicate-skill",
+        payload: {
+          ...base.payload,
+          observations: [firstObservation],
+        },
+      };
+      const result = validateCatalog({
+        ...CURRICULUM_CATALOG,
+        activities: [...CURRICULUM_CATALOG.activities, clone],
+      });
+      const dup = result.issues.filter(
+        (i) =>
+          i.code === "DUPLICATE_KEY" &&
+          i.message.includes("gate-milestone-duplicate-skill")
+      );
+      expect(dup).toHaveLength(1);
+    });
+
+    it("milestone: gói free bị chặn vì guest không lưu được quan sát", () => {
+      expect(
+        codes(checkMilestone(milestonePayload([observation("obs-a")]), "free"))
+      ).toContain("MILESTONE_CHECK_REQUIRES_LOGIN");
+    });
+
+    it("có mẫu inquiry (>= 3 focus, >= 2 nấc tuổi) và milestone (>= 2 nấc tuổi, login), catalog sạch", () => {
+      const inquiries = CURRICULUM_CATALOG.activities.filter(
+        (a): a is InquiryAct => a.kind === "inquiry-dialogue"
+      );
+      const milestones = CURRICULUM_CATALOG.activities.filter(
+        (a): a is MilestoneAct => a.kind === "milestone-check"
+      );
+      expect(inquiries.length).toBeGreaterThanOrEqual(3);
+      expect(
+        new Set(inquiries.map((a) => a.payload.focus)).size
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        new Set(inquiries.map((a) => a.age_stage)).size
+      ).toBeGreaterThanOrEqual(2);
+      expect(milestones.length).toBeGreaterThanOrEqual(2);
+      expect(
+        new Set(milestones.map((a) => a.age_stage)).size
+      ).toBeGreaterThanOrEqual(2);
+      expect(milestones.every((a) => a.access_tier !== "free")).toBe(true);
+      const usedKeys = new Set(
+        CURRICULUM_CATALOG.units.flatMap((u) => u.activity_keys)
+      );
+      for (const activity of [...inquiries, ...milestones]) {
         expect(usedKeys.has(activity.key)).toBe(true);
       }
       expect(validateCatalog().issues).toEqual([]);

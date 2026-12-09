@@ -14,6 +14,7 @@ import ActivityPlayer from "~/components/curriculum/activity-player.vue";
 import ExploreCardActivity from "~/components/curriculum/explore-card-activity.vue";
 import LockedUnitPrompt from "~/components/curriculum/locked-unit-prompt.vue";
 import { resetCurriculumAudioContext } from "~/utils/curriculum-sound";
+import { buildUnitWithUnknownKind } from "./fixtures/unknown-kind-unit";
 
 const pageMetaMock = vi.fn();
 const seoMetaMock = vi.fn();
@@ -39,8 +40,10 @@ const mockCatalogData = ref<{
 vi.stubGlobal("definePageMeta", pageMetaMock);
 
 vi.mock("#imports", () => ({
-  definePageMeta: pageMetaMock,
-  useSeoMeta: seoMetaMock,
+  // Lazy: ActivityPlayer kéo `use-api` (import `#imports`) trước khi các const trên khởi tạo.
+  definePageMeta: (...args: Parameters<typeof pageMetaMock>) =>
+    pageMetaMock(...args),
+  useSeoMeta: (...args: Parameters<typeof seoMetaMock>) => seoMetaMock(...args),
   useRoute: () => ({
     params: mockRouteParams.value,
   }),
@@ -541,5 +544,94 @@ describe("Seam 3 — ActivityPlayer & Guest Curriculum UI", () => {
       activeWrapper.find('[data-testid="creative-lab-activity"]').exists()
     ).toBe(true);
     expect(activeWrapper.text()).toContain("Pha màu và ghép tranh");
+  });
+
+  it("ActivityPlayer route inquiry-dialogue và milestone-check vào trình chạy riêng, truyền childUuid xuống milestone-check", async () => {
+    vi.stubGlobal("AudioContext", MockAudioContext);
+    const childUuid = "22222222-2222-4222-8222-222222222222";
+    const fetchMock = vi.fn().mockResolvedValue({
+      child_uuid: childUuid,
+      observations: [],
+    });
+    vi.stubGlobal("$fetch", fetchMock);
+
+    const unit = requireHydratedUnit("prek-dialogue-ai-and-feelings");
+    activeWrapper = mount(ActivityPlayer, {
+      props: { unit, isGuest: false, childUuid },
+      global: { stubs: COMMON_STUBS },
+    });
+    await flushPromises();
+    expect(
+      activeWrapper.find('[data-testid="inquiry-dialogue-activity"]').exists()
+    ).toBe(true);
+    expect(
+      activeWrapper
+        .find('[data-testid="unsupported-activity-fallback"]')
+        .exists()
+    ).toBe(false);
+    await activeWrapper
+      .get('[data-testid="inquiry-complete-btn"]')
+      .trigger("click");
+    await activeWrapper
+      .get('[data-testid="inquiry-continue-btn"]')
+      .trigger("click");
+    await flushPromises();
+    expect(
+      activeWrapper.find('[data-testid="milestone-check-activity"]').exists()
+    ).toBe(true);
+    expect(
+      activeWrapper
+        .find('[data-testid="unsupported-activity-fallback"]')
+        .exists()
+    ).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `/api/users/children/${childUuid}/milestone-observations`
+    );
+  });
+
+  it("ActivityPlayer chế độ khách: milestone-check không gọi API", async () => {
+    vi.stubGlobal("AudioContext", MockAudioContext);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("$fetch", fetchMock);
+    const unit = requireHydratedUnit("mam-dialogue-turn-taking");
+    activeWrapper = mount(ActivityPlayer, {
+      props: { unit, isGuest: true },
+      global: { stubs: COMMON_STUBS },
+    });
+    await flushPromises();
+    await activeWrapper
+      .get('[data-testid="inquiry-complete-btn"]')
+      .trigger("click");
+    await activeWrapper
+      .get('[data-testid="inquiry-continue-btn"]')
+      .trigger("click");
+    await flushPromises();
+    expect(
+      activeWrapper.find('[data-testid="milestone-guest-invite"]').exists()
+    ).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("US-29: hoạt động có kind lạ hiện fallback (không màn trắng) và 'Tiếp tục' emit activity-complete", async () => {
+    const unit = buildUnitWithUnknownKind(
+      "prek-dialogue-ai-and-feelings",
+      "future-kind"
+    );
+    const firstKey = unit.activities[0]?.key;
+    activeWrapper = mount(ActivityPlayer, {
+      props: { unit, isGuest: true },
+      global: { stubs: COMMON_STUBS },
+    });
+    await flushPromises();
+    expect(
+      activeWrapper
+        .find('[data-testid="unsupported-activity-fallback"]')
+        .exists()
+    ).toBe(true);
+    await activeWrapper
+      .get('[data-testid="unsupported-activity-continue-btn"]')
+      .trigger("click");
+    expect(activeWrapper.emitted("activity-complete")).toEqual([[firstKey]]);
   });
 });

@@ -312,7 +312,7 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
     });
     const allResult = await explorePlayHandler(allUnitsCall.event);
     expect(allUnitsCall.res.getHeader("cache-control")).toBe("no-store");
-    expect(allResult.total_units_count).toBe(8);
+    expect(allResult.total_units_count).toBe(19);
     expect(allResult.applied_filter).toEqual({
       theme: null,
       domain: null,
@@ -338,6 +338,11 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       "prek-vietnamese-letters-garden",
       "prek-heritage-story-standard",
       "prek-traffic-logic-premium",
+      "prek-think-robot-grid",
+      "prek-letters-tones-blend",
+      "prek-garden-free-draw",
+      "prek-dialogue-ai-and-feelings",
+      "prek-observe-folk-rhymes-standard",
     ]);
 
     // Filter by theme
@@ -352,6 +357,8 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
     );
     expect(themeResult.units.map((u) => u.unit.key)).toEqual([
       "mam-animals-voices",
+      "toddler-think-story-duck",
+      "mam-think-puzzle-rhyme",
     ]);
 
     // Filter by domain
@@ -367,6 +374,7 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
     expect(domainResult.units.map((u) => u.unit.key)).toEqual([
       "mam-animals-voices",
       "prek-heritage-story-standard",
+      "choi-music-collage-studio",
     ]);
 
     // Filter by activity_kind
@@ -381,6 +389,43 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
     );
     expect(kindResult.units.map((u) => u.unit.key)).toEqual([
       "prek-heritage-story-standard",
+      "toddler-think-story-duck",
+      "mam-think-puzzle-rhyme",
+      "choi-think-garden-moon",
+      "prek-think-robot-grid",
+    ]);
+
+    // Filter by activity_kind: hai kind phản tư mới (oracle là catalog, thứ tự theo sample-units)
+    const inquiryResult = await explorePlayHandler(
+      createApiEvent({
+        method: "GET",
+        path: `/api/users/children/${toddlerChildAUuid}/play/explore?activity_kind=inquiry-dialogue`,
+        userId: userAId,
+        params: { uuid: toddlerChildAUuid },
+        activeChildUuid: toddlerChildAUuid,
+      }).event
+    );
+    expect(inquiryResult.units.map((u) => u.unit.key)).toEqual([
+      "mam-dialogue-turn-taking",
+      "choi-dialogue-share-and-tet",
+      "prek-dialogue-ai-and-feelings",
+      "prek-observe-folk-rhymes-standard",
+    ]);
+
+    const milestoneResult = await explorePlayHandler(
+      createApiEvent({
+        method: "GET",
+        path: `/api/users/children/${toddlerChildAUuid}/play/explore?activity_kind=milestone-check`,
+        userId: userAId,
+        params: { uuid: toddlerChildAUuid },
+        activeChildUuid: toddlerChildAUuid,
+      }).event
+    );
+    expect(milestoneResult.units.map((u) => u.unit.key)).toEqual([
+      "mam-dialogue-turn-taking",
+      "choi-dialogue-share-and-tet",
+      "prek-dialogue-ai-and-feelings",
+      "prek-observe-folk-rhymes-standard",
     ]);
 
     // Combined filter: domain + age_stage
@@ -418,15 +463,16 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       }).event
     );
     expect(loginRes.user_access_tier).toBe("login");
-    expect(loginRes.total_units_count).toBe(8);
-    expect(loginRes.unlocked_units_count).toBe(5);
-    expect(loginRes.locked_units_count).toBe(3);
+    expect(loginRes.total_units_count).toBe(19);
+    expect(loginRes.unlocked_units_count).toBe(15);
+    expect(loginRes.locked_units_count).toBe(4);
 
     const loginLocked = loginRes.units.filter((u) => u.locked);
     expect(loginLocked.map((u) => u.unit.key)).toEqual([
       "choi-shokuiku-veggie-standard",
       "prek-heritage-story-standard",
       "prek-traffic-logic-premium",
+      "prek-observe-folk-rhymes-standard",
     ]);
     for (const lockedUnit of loginLocked) {
       assertNoStrippedPayloadLeaks(JSON.stringify(lockedUnit));
@@ -466,7 +512,7 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       }).event
     );
     expect(standardRes.user_access_tier).toBe("standard");
-    expect(standardRes.unlocked_units_count).toBe(7);
+    expect(standardRes.unlocked_units_count).toBe(18);
     expect(standardRes.locked_units_count).toBe(1);
     const standardLocked = standardRes.units.filter((u) => u.locked);
     expect(standardLocked[0]?.unit.key).toBe("prek-traffic-logic-premium");
@@ -502,7 +548,7 @@ describe("Child Free Explore Play API (Ticket 03 — Seam 2)", () => {
       }).event
     );
     expect(premiumRes.user_access_tier).toBe("premium");
-    expect(premiumRes.unlocked_units_count).toBe(8);
+    expect(premiumRes.unlocked_units_count).toBe(19);
     expect(premiumRes.locked_units_count).toBe(0);
     for (const unitEntry of premiumRes.units) {
       expect(unitEntry.locked).toBe(false);
